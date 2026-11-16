@@ -319,6 +319,8 @@ const CORE_ASSETS = [
   versioned("./manifest.webmanifest"),
   versioned("./assets/manifest.json"),
   versioned("./src/config.js"),
+  versioned("./src/ads-config.js"),
+  versioned("./src/ads-rewarded.js"),
   versioned("./src/daily.js"),
   versioned("./src/daily-ui.js"),
   versioned("./src/heirloom.js"),
