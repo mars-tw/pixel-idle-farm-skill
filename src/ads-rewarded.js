@@ -238,9 +238,10 @@
       }
     }
 
-    // Google Play 上本作的目標對象含兒童（家庭政策）：安卓一律標記兒童導向、
-    // 未達同意年齡，只要求非個人化、普遍級廣告。iOS 依 ATT 結果決定。
-    function childSafe() { return platform() === "android"; }
+    // 本作在 App Store 為 4+、Google Play 目標對象含兒童（家庭政策）：兩個平台都不追蹤，
+    // 不跳 App 追蹤透明度（ATT）詢問，一律標記兒童導向、未達同意年齡，只要求非個人化、普遍級廣告。
+    // 2026-11-23 Apple 以 2.1 退回「宣告追蹤卻找不到 ATT 詢問」後，使用者選擇 iPhone 也不追蹤。
+    function childSafe() { return true; }
 
     async function initializeFlow() {
       if (!AdMob) return false;
@@ -256,21 +257,6 @@
         return false;
       }
       if (!consent || consent.canRequestAds !== true) return false;
-
-      nonPersonalized = false;
-      if (platform() === "ios") {
-        let tracking = null;
-        try {
-          tracking = await AdMob.trackingAuthorizationStatus();
-        } catch (_) {
-          tracking = null;
-        }
-        if (tracking && tracking.status === "notDetermined") {
-          try { await AdMob.requestTrackingAuthorization(); } catch (_) { /* Continue with npa. */ }
-          try { tracking = await AdMob.trackingAuthorizationStatus(); } catch (_) { tracking = null; }
-        }
-        nonPersonalized = !tracking || tracking.status !== "authorized";
-      }
 
       if (childSafe()) nonPersonalized = true;
       try {

@@ -229,13 +229,15 @@ async function run() {
   }
 
   {
+    // 2026-11-23 規則改變：Apple 以 2.1 退回後改成 iPhone 也不追蹤，不再依 ATT 決定個人化。
     const { env, calls } = makeEnv({ platform: "ios", tracking: "authorized" });
     const controller = Ads.createController(env, { now: () => 1000 });
     assert.equal((await controller.watchAd()).ok, true);
     const init = calls.find(([name]) => name === "initialize");
-    assert.equal(init[1], undefined);
-    assert.equal(calls.find(([name]) => name === "prepareRewardVideoAd")[1].npa, false);
-    console.log("✓ iOS 允許追蹤時不加兒童導向標記，可要求個人化廣告");
+    assert.deepEqual(init[1], { tagForChildDirectedTreatment: true, tagForUnderAgeOfConsent: true, maxAdContentRating: "General" });
+    assert.equal(calls.find(([name]) => name === "prepareRewardVideoAd")[1].npa, true);
+    assert.ok(!calls.some(([name]) => name === "requestTrackingAuthorization" || name === "trackingAuthorizationStatus"));
+    console.log("✓ iOS 不跳追蹤詢問，同樣標記兒童導向、普遍級，只要求非個人化廣告");
   }
 
   console.log("\n✅ 獎勵式廣告單元測試通過");

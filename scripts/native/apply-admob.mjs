@@ -5,7 +5,6 @@ import path from "node:path";
 const ADMOB_VERSION = "8.3.2";
 const IOS_TEST_APP_ID = "ca-app-pub-3940256099942544~1458002511";
 const ANDROID_TEST_APP_ID = "ca-app-pub-3940256099942544~3347511713";
-const TRACKING_DESCRIPTION = "用來決定廣告是否依你的興趣顯示";
 
 // Google Mobile Ads iOS quick-start list, checked 2026-11-16.
 // Refresh this list from Google's official guide before an ad-enabled release.
@@ -88,9 +87,10 @@ function updateInfoPlist(file) {
     text = insertBeforeRootDictClose(text, plistEntry("GADApplicationIdentifier", IOS_TEST_APP_ID));
     details.push(`Info.plist：新增 GADApplicationIdentifier（Google 測試 App ID）`);
   }
-  if (!plistHasKey(text, "NSUserTrackingUsageDescription")) {
-    text = insertBeforeRootDictClose(text, plistEntry("NSUserTrackingUsageDescription", TRACKING_DESCRIPTION));
-    details.push("Info.plist：新增 NSUserTrackingUsageDescription");
+  // 本作不追蹤使用者（不使用 ATT）：追蹤說明文字若存在就移除，避免 App Store 以為會要求追蹤。
+  if (plistHasKey(text, "NSUserTrackingUsageDescription")) {
+    text = text.replace(/\s*<key>\s*NSUserTrackingUsageDescription\s*<\/key>\s*<string>[^<]*<\/string>/, "");
+    details.push("Info.plist：移除 NSUserTrackingUsageDescription（不追蹤）");
   }
 
   const missing = SK_AD_NETWORK_IDS.filter((id) => !text.includes(`<string>${id}</string>`));
