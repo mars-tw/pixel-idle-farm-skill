@@ -238,11 +238,15 @@
       }
     }
 
+    // Google Play 上本作的目標對象含兒童（家庭政策）：安卓一律標記兒童導向、
+    // 未達同意年齡，只要求非個人化、普遍級廣告。iOS 依 ATT 結果決定。
+    function childSafe() { return platform() === "android"; }
+
     async function initializeFlow() {
       if (!AdMob) return false;
       let consent = null;
       try {
-        consent = await AdMob.requestConsentInfo();
+        consent = await AdMob.requestConsentInfo(childSafe() ? { tagForUnderAgeOfConsent: true } : undefined);
       } catch (_) {
         return false;
       }
@@ -268,8 +272,9 @@
         nonPersonalized = !tracking || tracking.status !== "authorized";
       }
 
+      if (childSafe()) nonPersonalized = true;
       try {
-        await AdMob.initialize();
+        await AdMob.initialize(childSafe() ? { tagForChildDirectedTreatment: true, tagForUnderAgeOfConsent: true, maxAdContentRating: "General" } : undefined);
       } catch (_) {
         return false;
       }

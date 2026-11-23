@@ -62,15 +62,15 @@ function makeEnv(options = {}) {
   const listeners = new Map();
   const toasts = [];
   const plugin = {
-    async requestConsentInfo() {
-      calls.push(["requestConsentInfo"]);
+    async requestConsentInfo(consentOptions) {
+      calls.push(["requestConsentInfo", consentOptions]);
       if (options.throwAt === "consent") throw new Error("native consent failure");
       return { status: options.consentRequired ? "REQUIRED" : "NOT_REQUIRED", isConsentFormAvailable: !!options.consentRequired, canRequestAds: true };
     },
     async showConsentForm() { calls.push(["showConsentForm"]); return { status: "OBTAINED", canRequestAds: true }; },
     async trackingAuthorizationStatus() { calls.push(["trackingAuthorizationStatus"]); return { status: options.tracking || "authorized" }; },
     async requestTrackingAuthorization() { calls.push(["requestTrackingAuthorization"]); },
-    async initialize() { calls.push(["initialize"]); if (options.throwAt === "initialize") throw new Error("native initialize failure"); },
+    async initialize(initOptions) { calls.push(["initialize", initOptions]); if (options.throwAt === "initialize") throw new Error("native initialize failure"); },
     async addListener(name, fn) { calls.push(["addListener", name]); listeners.set(name, fn); return { remove: async () => listeners.delete(name) }; },
     async prepareRewardVideoAd(adOptions) {
       calls.push(["prepareRewardVideoAd", adOptions]);
@@ -212,6 +212,30 @@ async function run() {
     assert.equal(prepare[1].npa, true);
     assert.equal(prepare[1].adId, "ios-test");
     console.log("✓ iOS 拒絕追蹤時使用測試編號並要求非個人化廣告");
+  }
+
+  {
+    const { env, calls } = makeEnv({ platform: "android" });
+    const controller = Ads.createController(env, { now: () => 1000 });
+    assert.equal((await controller.watchAd()).ok, true);
+    const consent = calls.find(([name]) => name === "requestConsentInfo");
+    const init = calls.find(([name]) => name === "initialize");
+    const prepare = calls.find(([name]) => name === "prepareRewardVideoAd");
+    assert.deepEqual(consent[1], { tagForUnderAgeOfConsent: true });
+    assert.deepEqual(init[1], { tagForChildDirectedTreatment: true, tagForUnderAgeOfConsent: true, maxAdContentRating: "General" });
+    assert.equal(prepare[1].npa, true);
+    assert.ok(!calls.some(([name]) => name === "requestTrackingAuthorization"));
+    console.log("✓ 安卓（家庭政策）標記兒童導向、未達同意年齡、普遍級，只要求非個人化廣告");
+  }
+
+  {
+    const { env, calls } = makeEnv({ platform: "ios", tracking: "authorized" });
+    const controller = Ads.createController(env, { now: () => 1000 });
+    assert.equal((await controller.watchAd()).ok, true);
+    const init = calls.find(([name]) => name === "initialize");
+    assert.equal(init[1], undefined);
+    assert.equal(calls.find(([name]) => name === "prepareRewardVideoAd")[1].npa, false);
+    console.log("✓ iOS 允許追蹤時不加兒童導向標記，可要求個人化廣告");
   }
 
   console.log("\n✅ 獎勵式廣告單元測試通過");
