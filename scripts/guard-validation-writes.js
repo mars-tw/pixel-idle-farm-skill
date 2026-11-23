@@ -165,6 +165,7 @@ const unit=[
   "node scripts/test-content-r80-world-layout.js",
   "node scripts/test-content-r80-first.js",
   "node scripts/test-content-r80-first-layout.js",
+  "node scripts/test-ads-rewarded.js",
   "node scripts/test-content-r81-numbers.js",
   "node scripts/test-content-r81-first.js",
   "node scripts/test-content-r81-first-layout.js",
