@@ -1,70 +1,52 @@
 {
   "asset": "app icon",
-  "model": "gpt-image-2-2026-04-21",
-  "endpoint": "OpenAI images/generations",
-  "quality": "high",
+  "model": null,
+  "model_note": "Grok 內建 image_gen。工具沒有回報模型 slug，不記成 gpt-image-2 或 OpenAI。",
+  "endpoint": "Grok image_gen",
+  "quality": "default",
   "size": "1024x1024",
-  "created_utc": "2026-11-05T08:46:25.231277+00:00",
-  "prompt": "Mobile app icon for a cozy pixel-art farming RPG called Sunny Farm. Crisp, clean high-quality pixel art with a limited warm palette, bold 1px dark outlines, clear hue-shifted shading, no dithering noise, no text, no letters. Centered close-up of a cheerful young farmer girl with a wide straw hat, two red braids, cream blouse and green overalls, hugging a woven basket of fresh carrots, tomatoes and a sunflower. Behind her a big golden sun with soft rays on a clean warm sky gradient and a gentle green field line. Simple uncluttered background, strong silhouette, high contrast, reads clearly at 64x64. Full-bleed square, no border, no rounded corners.",
+  "created_utc": "2026-11-27T00:00:00+00:00",
+  "prompt": "A square full-bleed mobile app icon of a cozy farm, with every important subject clustered in the exact center and a wide margin of background around the cluster. In the middle, a small red wooden barn with white trim stands beside a small white windmill, and in front of them a large smiling sunflower and a plump round cream lamb stand side by side, all four fully contained in the central half of the square so nothing important nears the edges. A short band of golden wheat sits at their feet, still inside that central cluster. Bright blue sky, a soft golden sun away from the corner, and simple emerald terraces fill every edge as background. Modern hand-painted pixel illustration, high saturation, crisp outlines, bold simple shapes, warm morning light. No text, no logo, no border.",
   "candidates": 3,
-  "chosen": "pixel_2",
-  "chosen_source_sha256": "957d6099c9487eefc9d0bbf68eb8f8222c314dcd1d05668a6e05c39181403534",
-  "selection": "Picked from 3 pixel-art and 3 painterly candidates: pixel style matches the game; face, straw hat and sun stay readable at 64 and 32 px.",
-  "post_processing": "Lanczos downscale only; no edits.",
+  "chosen": "centered_cluster",
+  "selection": "前兩張把向日葵與小羊貼在底邊，圓形遮罩會切到臉。採用第三張：紅白穀倉、風車、微笑向日葵、奶油小羊與麥穗都落在中央 76% 內。64 與 32 px 仍看得出穀倉、向日葵與小羊。右上太陽靠近角落，圓形遮罩可能淡掉，不影響主體。",
+  "post_processing": "1024 RGB 原圖以 Pillow Image.Resampling.LANCZOS 縮成其餘尺寸；存成不透明 RGB PNG，無透明底、無文字、無手繪修改。",
   "files": [
     {
       "path": "assets/brand/app-icon-1024.png",
-      "size": [
-        1024,
-        1024
-      ],
-      "bytes": 1290688,
-      "sha256": "a5210bbf7da026027271d919ccb8a16957df920c6d61a3339f0cd95ca1cd737e"
+      "size": [1024, 1024],
+      "bytes": 1303824,
+      "sha256": "1a4046456f9685eb4eac2822ec98e73d5f5a253c7f4c13d7f42bc4f595f647ab"
     },
     {
       "path": "assets/brand/app-icon-512.png",
-      "size": [
-        512,
-        512
-      ],
-      "bytes": 386573,
-      "sha256": "817ce395f3f74c3a9f394097919bf8915ed83a48a54c2b7dc7ba8e0b8c6b7c97"
+      "size": [512, 512],
+      "bytes": 399497,
+      "sha256": "4f3983a271561ad75cf70171570bbf3c52337c87d96ed4ead7ac4e09ed16b5bb"
     },
     {
       "path": "assets/brand/app-icon-192.png",
-      "size": [
-        192,
-        192
-      ],
-      "bytes": 73551,
-      "sha256": "c43e7484588ed7adbbcf4d723aca98b5c97c73c29c3585accaa988e72b74eac5"
+      "size": [192, 192],
+      "bytes": 73226,
+      "sha256": "f2e5f7130b9662e8805d6a4ac3b2d266c18e177c19a7222be2576f310dbba2d1"
     },
     {
       "path": "assets/brand/app-icon-180.png",
-      "size": [
-        180,
-        180
-      ],
-      "bytes": 65634,
-      "sha256": "b45b746aafac2788d19f791e1d2d8ffb4c3e57b12fcc9e6d55ea504a019430bb"
+      "size": [180, 180],
+      "bytes": 65129,
+      "sha256": "d51ad3e62dfed4b30bdb68ff661a5857282bff1b429dab69bd2a13c8792efc48"
     },
     {
       "path": "assets/brand/app-icon-64.png",
-      "size": [
-        64,
-        64
-      ],
-      "bytes": 9835,
-      "sha256": "2370d7eb353915ee6a3ab75fff43f45f4ed43c4dbe3ca5e5932bcb3464806c72"
+      "size": [64, 64],
+      "bytes": 9027,
+      "sha256": "f336aaf22b0f8b5dd452761b9e142d7c4e3f729d3d1be8560d471d6377acc38a"
     },
     {
       "path": "assets/brand/app-icon-32.png",
-      "size": [
-        32,
-        32
-      ],
-      "bytes": 2686,
-      "sha256": "21f2a2a8b9991b897c70689e1fd5813a1bd4e74557775bb10ab2f355c6914a23"
+      "size": [32, 32],
+      "bytes": 2428,
+      "sha256": "7957c2fb76240362ed1d2c87f6c9c5ec962e5e52c2f412a8cbf5ca1def1d1c71"
     }
   ]
 }

@@ -142,7 +142,7 @@
 
 ## App 圖示重製（2026-11-05）
 
-- `assets/brand/app-icon-{1024,512,192,180,64,32}.png`：OpenAI `gpt-image-2-2026-04-21`（images/generations，quality high，1024×1024）生成。像素風 3 張與插畫風 3 張候選中選像素版第 2 張：與遊戲畫風一致，縮到 64／32 px 仍看得出草帽女孩、菜籃與太陽。只做縮放，未修圖。
+- `assets/brand/app-icon-{1024,512,192,180,64,32}.png`：2026-11-27 以 Grok 內建 `image_gen` 重製（工具未回報模型 slug，不是 OpenAI `gpt-image-2`）。三張候選中選主體聚中的一張：金黃晨光、藍天、紅白穀倉、風車、微笑向日葵與奶油小羊。1024 原圖只以 Lanczos 縮放，未手繪修改；存成不透明 RGB PNG。
 - 完整提示詞、候選數與來源雜湊見 [assets/brand/manifest.json](assets/brand/manifest.json)。
 
 ## 河畔池塘重繪（2026-11-06）
