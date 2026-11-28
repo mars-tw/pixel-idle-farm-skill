@@ -103,7 +103,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/configure-pages@v5
@@ -113,9 +113,21 @@ jobs:
           cp index.html offline.html manifest.webmanifest sw.js LICENSE CREDITS.md _site/
           cp -R src assets _site/
       - name: 上傳網站
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: "_site"
+      # 2026-11-28：45977481547 上傳成功後，deploy-pages 立刻查到兩份同名 github-pages。
+      # 稍候再查只會看到定稿的那一份。只重試部署，不重新上傳。
+      - name: 等頁面產物登錄完成
+        run: sleep 20
       - name: 部署
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - name: 部署稍候重試
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 20
+      - name: 再次部署
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v5
