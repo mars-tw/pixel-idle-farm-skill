@@ -2,7 +2,7 @@ name: CI & Deploy Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, codex/r87-market]
   pull_request:
     branches: [main]
 
@@ -56,6 +56,8 @@ jobs:
         run: node scripts/test-content-r9.js
       - name: R86 雨後手記資料與存檔
         run: node scripts/test-content-r86-rain-journal.js
+      - name: R87 救援單與完整廣告獎勵
+        run: node scripts/test-ads-rewarded.js && node scripts/test-rescue-r87.js
       - name: 檢查執行時與快取版本一致
         run: node scripts/test-version-chain.js
       - name: UI 煙霧測試（mock DOM）
@@ -96,9 +98,50 @@ jobs:
       - name: 世界主畫面、四視口、真 UI 第一章、後段互動與防重複結算
         run: npm run test:e2e
 
+  market:
+    name: R87 救援訂單與跨尺寸實測
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - run: npm ci && npx playwright install --with-deps chromium
+      - name: 試玩市集與訂單看板
+        run: |
+          python -m http.server 8123 --bind 127.0.0.1 >/dev/null 2>&1 &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          node scripts/test-rescue-r87-browser.js
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: farm-r87-views
+          path: artifacts/market-r87/
+          retention-days: 7
+
+  baseline:
+    name: 舊版回歸清冊
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/codex/r87-market'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - run: npm ci && npx playwright install --with-deps chromium && python -m pip install Pillow
+      - name: 完整單元測試
+        run: npm test
+      - name: 版面矩陣
+        if: always()
+        run: node scripts/test-rwd-matrix.js
+      - name: 控制可達性
+        if: always()
+        run: node scripts/test-controls-reachability.js
+
   deploy:
     name: 部署 GitHub Pages
-    needs: [test]
+    needs: [test, market]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     environment:
@@ -110,7 +153,7 @@ jobs:
       - name: 準備網站檔案（僅 runtime 與授權文件）
         run: |
           mkdir -p _site
-          cp index.html offline.html manifest.webmanifest sw.js LICENSE CREDITS.md _site/
+          cp index.html privacy.html support.html offline.html manifest.webmanifest sw.js LICENSE CREDITS.md _site/
           cp -R src assets _site/
       - name: 上傳網站
         uses: actions/upload-pages-artifact@v5

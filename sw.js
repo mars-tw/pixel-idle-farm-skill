@@ -1,10 +1,11 @@
-const CACHE_VERSION = "content-r86-20261127-1";
+const CACHE_VERSION = "content-r87-20261216-1";
 const CACHE_PREFIX = "pixel-farm-rpg-";
 const HTML_CACHE = CACHE_PREFIX + CACHE_VERSION + "-html";
 const STATIC_CACHE = CACHE_PREFIX + CACHE_VERSION + "-static";
 const VERSION_QUERY = "?v=" + CACHE_VERSION;
 const OFFLINE_URL = versioned("./offline.html");
 const CORE_ASSETS = [
+  versioned("./src/sunny-paws.js"),
   versioned("./assets/generated/content-r63/bunting.svg"),
   versioned("./assets/generated/content-r63/lanterns.svg"),
   versioned("./assets/generated/content-r63/stall.svg"),

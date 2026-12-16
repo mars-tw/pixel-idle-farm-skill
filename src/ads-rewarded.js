@@ -68,6 +68,7 @@
       const oldDay = Number.isSafeInteger(old.day) && old.day >= 0 ? old.day : null;
       const oldCount = Number.isFinite(old.count) ? Math.max(0, Math.min(MAX_DAILY_REWARDS, Math.floor(old.count))) : 0;
       const usage = oldDay === null || today > oldDay ? { day: today, count: 0 } : { day: oldDay, count: oldCount };
+      if (Number.isInteger(old.pending) && old.pending > 0) usage.pending = Math.min(SUNLIGHT_REWARD, old.pending);
       if (state) state.adsRewarded = usage;
       return usage;
     }
@@ -92,17 +93,23 @@
       const remaining = Math.max(0, MAX_DAILY_REWARDS - usage.count);
       const sun = sunlightStatus(state);
       if (!sun) return { visible: true, allowed: false, reason: "state", remaining };
+      if (unsaved === state) return { visible: true, allowed: false, reason: "unsaved", remaining, sun };
+      if (usage.pending) return { visible: true, allowed: false, reason: "pending", pending: usage.pending, remaining, sun };
       if (sun.amount >= sun.capacity) return { visible: true, allowed: false, reason: "full", remaining, sun };
+      if (sun.capacity - sun.amount < SUNLIGHT_REWARD) return { visible: true, allowed: false, reason: "space", remaining, sun };
       if (remaining <= 0) return { visible: true, allowed: false, reason: "limit", remaining: 0, sun };
       return { visible: true, allowed: !busy, reason: busy ? "busy" : "", remaining, sun };
     }
 
     function buttonCopy(status) {
+      if (status.reason === "pending") return "還有 " + status.pending + " 點陽光，騰出空間就會補上";
+      if (status.reason === "unsaved") return "陽光還沒存好，請確認裝置空間";
+      if (status.reason === "space") return "再用掉 1 點陽光，就能領 2 點";
       if (status.reason === "full") return "蓄光瓶已滿，先用掉一些陽光";
       if (status.reason === "limit") return "今天已領完 3 次，明天再來";
       if (status.reason === "busy") return "廣告準備中…";
       if (status.reason === "state") return "蓄光瓶暫時讀不到";
-      return `看廣告領陽光（今天還能 ${status.remaining} 次）`;
+      return `看廣告領 2 點陽光（今天還能 ${status.remaining} 次）`;
     }
 
     function removeButton() {
@@ -112,9 +119,32 @@
       } catch (_) { /* UI cleanup is best effort. */ }
     }
 
+    let unsaved = null;
+    function storeReward(state) {
+      try {
+        const result = env.__farm && typeof env.__farm.safeSaveNow === "function" ? env.__farm.safeSaveNow() :
+          typeof env.safeSave === "function" ? env.safeSave(state) : env.save(state);
+        unsaved = result && result.ok === false ? state : null;
+      } catch (_) { unsaved = state; }
+    }
     function syncButton() {
       try {
         const state = gameState();
+        if (state && unsaved === state) storeReward(state);
+        if (state && state.adsRewarded && state.adsRewarded.pending && tutorialComplete(state)) {
+          const usage = normalizeUsage(state);
+          const sun = sunlightStatus(state);
+          if (usage.pending && sun && sun.amount < sun.capacity) {
+            const added = env.FarmSunplay.addSunlight(state, usage.pending);
+            if (added > 0) {
+              usage.pending -= added;
+              if (!usage.pending) delete usage.pending;
+              storeReward(state);
+              toast("補上了 " + added + " 點陽光。");
+              if (env.__farm.refreshResources) env.__farm.refreshResources();
+            }
+          }
+        }
         const status = eligibility(state);
         if (!status.visible || !env.document) { removeButton(); return status; }
         const host = env.document.getElementById("resBar");
@@ -144,10 +174,7 @@
     }
 
     function persistAndRefresh(state) {
-      try {
-        if (env.__farm && typeof env.__farm.safeSaveNow === "function") env.__farm.safeSaveNow();
-        else if (typeof env.save === "function") env.save(state);
-      } catch (_) { /* Reward is already in memory; autosave can retry later. */ }
+      storeReward(state);
       try {
         if (env.__farm && typeof env.__farm.refresh === "function") env.__farm.refresh();
       } catch (_) { /* Rendering failures must not roll back an earned reward. */ }
@@ -160,23 +187,21 @@
       attempt.rewarded = true;
       const state = gameState();
       const status = eligibility(state);
-      if (!state || !status.visible || status.reason === "limit") return false;
+      if (!state || state !== attempt.owner || !status.visible || status.remaining < 1) return false;
       let gained = 0;
       try {
         gained = env.FarmSunplay.addSunlight(state, SUNLIGHT_REWARD);
       } catch (_) {
         gained = 0;
       }
-      if (gained <= 0) {
-        toast("蓄光瓶已滿，先用掉一些陽光。");
-        return false;
-      }
       const usage = normalizeUsage(state);
+      if (gained < SUNLIGHT_REWARD) usage.pending = SUNLIGHT_REWARD - gained;
       usage.count = Math.min(MAX_DAILY_REWARDS, usage.count + 1);
       state.adsRewarded = usage;
       persistAndRefresh(state);
       const after = sunlightStatus(state);
-      toast(gained === 1 ? "看完了，蓄光瓶收到 1 點陽光，現在滿了。" : "看完了，蓄光瓶收到 2 點陽光。");
+      toast(unsaved === state ? buttonCopy({reason:"unsaved"}) : usage.pending ?
+        "已獲得 2 點陽光，騰出空間後會補上剩下的 " + usage.pending + " 點。" : "蓄光瓶收到 2 點陽光。");
       if (after && after.amount >= after.capacity) syncButton();
       return true;
     }
@@ -286,8 +311,9 @@
         if (status.reason === "limit") { toast("今天的 3 次都領完了，明天再來。"); return { ok: false, reason: "limit" }; }
         if (busy) return { ok: false, reason: "busy" };
 
+        if (!status.allowed) { toast(buttonCopy(status)); return { ok: false, reason: status.reason }; }
         busy = true;
-        activeAttempt = { rewarded: false, failureShown: false, ended: false };
+        activeAttempt = { owner: state, rewarded: false, failureShown: false, ended: false };
         syncButton();
         if (!await ensureInitialized()) { failAttempt(); return { ok: false, reason: "initialize" }; }
         const adId = rewardedAdId();
@@ -305,6 +331,11 @@
           return { ok: false, reason: "load" };
         }
         try {
+          const current = sunlightStatus(state);
+          if (state !== gameState() || !current || current.capacity - current.amount < SUNLIGHT_REWARD) {
+            activeAttempt.ended = true; busy = false; syncButton();
+            return { ok: false, reason: "space" };
+          }
           const showOptions = loaded && loaded.adId ? { adId: loaded.adId } : undefined;
           await AdMob.showRewardVideoAd(showOptions);
         } catch (_) {
@@ -329,7 +360,7 @@
         if (!env.document || env.document.getElementById(STYLE_ID)) return;
         const style = env.document.createElement("style");
         style.id = STYLE_ID;
-        style.textContent = ".rewarded-sunlight-btn{min-height:34px;padding:6px 9px;border:1.5px solid #b77924;border-radius:9px;background:#fff4bf;color:#4d3514;font:800 11px/1.2 system-ui,sans-serif;cursor:pointer;white-space:normal}.rewarded-sunlight-btn:disabled{cursor:default;opacity:.72;background:#f2ead6;color:#6f6248}@media(max-width:520px){.rewarded-sunlight-btn{max-width:170px;font-size:10px;padding:5px 7px}}";
+        style.textContent = ".rewarded-sunlight-btn{min-height:44px;padding:6px 9px;border:1.5px solid #b77924;border-radius:9px;background:#fff4bf;color:#4d3514;font:800 11px/1.2 system-ui,sans-serif;cursor:pointer;white-space:normal}.rewarded-sunlight-btn:disabled{cursor:default;opacity:.72;background:#f2ead6;color:#6f6248}@media(max-width:520px){.rewarded-sunlight-btn{max-width:170px;font-size:10px;padding:5px 7px}}";
         (env.document.head || env.document.body).appendChild(style);
       } catch (_) { /* Style is optional. */ }
     }

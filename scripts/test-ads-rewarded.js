@@ -183,17 +183,45 @@ async function run() {
   }
 
   {
-    const { env, state } = makeEnv({ sunlight: 4, capacity: 5 });
-    const controller = Ads.createController(env, { now: () => 1000 });
-    assert.equal((await controller.watchAd()).ok, true);
-    assert.equal(state.r75Sunplay.sunlight, 5);
-    assert.equal(state.adsRewarded.count, 1);
-    assert.match(env.document.getElementById("rewardedSunlightBtn").textContent, /蓄光瓶已滿/);
-    assert.equal((await controller.watchAd()).reason, "full");
-    assert.equal(state.adsRewarded.count, 1);
-    console.log("✓ 獎勵只加到蓄光瓶上限，滿瓶後寫明原因");
+    for (const capacity of [5, 8, 10]) for (const initial of [0, capacity - 2, capacity - 1, capacity]) {
+      const { env, state, calls } = makeEnv({sunlight: initial, capacity});
+      const controller = Ads.createController(env, {now:()=>1000});
+      const ok = initial <= capacity-2;
+      assert.equal((await controller.watchAd()).ok, ok);
+      assert.equal(state.r75Sunplay.sunlight, initial+(ok?2:0));
+      assert.equal(state.adsRewarded.count, ok?1:0);
+      assert.equal(calls.some(([name])=>name==="prepareRewardVideoAd"),ok);
+      controller.syncButton();
+      if (initial===capacity-1) assert.match(env.document.getElementById("rewardedSunlightBtn").textContent,/再用掉 1 點/);
+      if (initial===capacity) assert.equal((await controller.watchAd()).reason,"full");
+    }
+    console.log("✓ 只在有兩格空間時請求廣告");
   }
-
+  for(const during of [4,5]){
+    const {env,state,plugin,listeners}=makeEnv({sunlight:3,capacity:5});
+    let day=1000,saves=0;
+    const controller=Ads.createController(env,{now:()=>day});
+    env.__farm.safeSaveNow=()=>({ok:++saves>2});
+    plugin.showRewardVideoAd=async()=>{
+      state.r75Sunplay.sunlight=during;
+      const grant=listeners.get("onRewardedVideoAdReward");
+      grant({});grant({});
+    };
+    assert.equal((await controller.watchAd()).ok,true);
+    assert.equal(state.adsRewarded.count,1);
+    assert.equal(state.adsRewarded.pending,during-3);
+    assert.equal(state.r75Sunplay.sunlight,5);
+    assert.ok(saves>=3);
+    const restored=JSON.parse(JSON.stringify(state));
+    env.__farm.state=()=>restored;
+    day=2000;
+    const fresh=Ads.createController(env,{now:()=>day});
+    restored.r75Sunplay.sunlight=3;
+    fresh.syncButton();fresh.syncButton();
+    assert.equal(restored.r75Sunplay.sunlight,during);
+    assert.equal(restored.adsRewarded.pending,undefined);
+    assert.equal(restored.adsRewarded.count,0);
+  }
   {
     const { env, state } = makeEnv({ throwAt: "consent" });
     const controller = Ads.createController(env, { now: () => 1000 });

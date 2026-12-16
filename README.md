@@ -1,6 +1,6 @@
 # 阿軒割割陽光農場開源遊戲世界
 
-![晨光農場封面](assets/cover.png)
+![陽光農場封面](assets/cover.png)
 
 [![CI & Deploy Pages](https://github.com/mars-tw/pixel-idle-farm-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/mars-tw/pixel-idle-farm-skill/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -8,9 +8,17 @@
 
 《陽光農場》是一款原生 HTML、CSS 與 JavaScript 的像素農場 RPG。接下祖母留下的田地，替鎮民準備食物、修復河畔、照顧動物，讓這座農場重新有人來。作物與動物保留離線成長，主動遊玩則能做料理、釣魚、交付餐籃與探索東林。
 
-**[線上遊玩](https://mars-tw.github.io/pixel-idle-farm-skill/)**。本機開發版為 **0.1.109**（`content-r86-20261119-1`）。
+**[線上遊玩](https://mars-tw.github.io/pixel-idle-farm-skill/)**。本機開發版為 **0.1.110**（`content-r87-20261216-1`）。
 
 在追光手冊裡可以翻閱「雨後手記」。用雨水澆到作物、等虹光落到田裡，再趁虹光收成，手記會記下你收的第一種作物。[R86 計畫](docs/OPTIM_PLAN_CONTENT_R86.md)
+
+## R87 動物救援隊
+
+到「蘿拉的市集」或「市集訂單」選一隻動物，交出 2、4 或 6 份小麥。遊戲先留下主線和其他可交付訂單所需的份量。按「推薦怎麼算？」可查看合成資料推估的完成率，自己換份量或切換中英文。配捐簿只記錄遊戲裡的模擬額度，沒有真實捐款。
+
+App 在蓄光瓶能裝下完整 2 點獎勵時才開放觀看。看完時若容量改變，空出位置後會再補上。網頁版沒有廣告。
+
+[遊戲支援](https://mars-tw.github.io/pixel-idle-farm-skill/support.html) · [隱私政策](https://mars-tw.github.io/pixel-idle-farm-skill/privacy.html) · [後續優化計畫](docs/OPTIM_PLAN_CONTENT_R87.md)
 
 ## R80 晨光日誌與單手收成
 
