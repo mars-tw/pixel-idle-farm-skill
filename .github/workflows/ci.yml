@@ -12,7 +12,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -133,9 +133,11 @@ jobs:
       - name: 完整單元測試
         run: npm test
       - name: 版面矩陣
+        timeout-minutes: 5
         if: always()
         run: node scripts/test-rwd-matrix.js
       - name: 控制可達性
+        timeout-minutes: 5
         if: always()
         run: node scripts/test-controls-reachability.js
 

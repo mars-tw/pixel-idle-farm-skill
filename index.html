@@ -1286,6 +1286,17 @@ body:has(#worldDialogue:not([hidden])) #mobileControls { visibility: visible; }
 <link rel="stylesheet" href="src/content-r55b.css?v=content-r87-20261216-1">
 <link rel="stylesheet" href="src/content-r58b.css?v=content-r87-20261216-1">
 <link rel="stylesheet" href="src/content-r85b.css?v=content-r87-20261216-1">
+<style id="farm-market-viewport">
+@media (orientation:landscape) and (max-height:560px) {
+  html body .side-panel.world-panel-open .side-body:has(> .side-pane[data-pane="orders"].sel) {
+    top: max(8px,env(safe-area-inset-top,0px)) !important;
+    bottom: auto !important;
+    min-height: 0 !important; max-height: calc(100dvh - 80px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px)) !important; height:auto !important;
+    overflow-y:auto !important; scroll-padding: 8px !important; overscroll-behavior:contain;
+  }
+  html body .side-panel.world-panel-open .side-body > .side-pane[data-pane="orders"].sel { min-height:0 !important; max-height:none !important; }
+}
+</style>
 </head>
 <body class="r68-loading">
 <div class="startup-loading" id="startupLoading" data-season="spring" data-audit="r68-loading" role="status" aria-live="polite" aria-busy="true" aria-label="陽光農場載入中">

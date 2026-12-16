@@ -79,7 +79,10 @@ async function main(){
           return [f.storage.items.wheat,f.sunnyPaws.ledger.length,f.sunnyPaws.totals.mango];
         });
         assert.deepEqual(data.result,[12,1,2]);
-        await page.locator(".side-pane [data-paws-market]").click();
+        const second=page.locator(".side-pane [data-paws-market]");
+        const pos=await second.boundingBox();
+        assert.ok(pos&&pos.y>=0&&pos.y+pos.height<=height&&pos.height>=44,"Order control outside viewport");
+        await second.click();
         assert.equal(await page.locator("#name").textContent(),"Help Mango");
         await page.locator("#leave").click();
         await dialog.waitFor({state:"detached"});

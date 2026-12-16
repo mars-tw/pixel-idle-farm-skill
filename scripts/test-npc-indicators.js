@@ -50,6 +50,15 @@ async function main() {
       await page.evaluate(() => { __farm.state().settings.mapViewMode = "natural"; dispatchEvent(new Event("resize")); window.MOVE_MS = 10; });
       await page.waitForTimeout(150);
       await page.locator("#questDock [data-world-go]").click();
+      // Opening choices now precede a normal repeat visit. Exercise both real interactions.
+      await page.locator(".r76b-dialogue-card").waitFor({state:"visible",timeout:10000});
+      for (let i=0;i<12 && !(await page.locator("[data-r76b-choice]").count());i++) {
+        await page.locator("[data-r76b-next]").click({timeout:3000});
+      }
+      await page.locator("[data-r76b-choice]").first().click({timeout:3000});
+      for(let i=0;i<8 && await page.locator("[data-r76b-next]").isVisible();i++)await page.locator("[data-r76b-next]").click();
+      await page.locator(".r76b-dialogue-card").waitFor({state:"hidden",timeout:6000});
+      await page.locator('.ob[data-kind="npc"][data-npc="mayor"]').click({timeout:5000});
       await page.waitForFunction(() => __farm.state().story.dialogueSeen.mayor && document.querySelector('.npc-bubble[data-npc="mayor"]'));
       await page.waitForTimeout(220);
       const speechGap = await page.evaluate(() => {
