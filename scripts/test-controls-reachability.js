@@ -5,7 +5,7 @@ const http = require("http");
 const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
-const EVIDENCE = path.join(ROOT, "docs", "evidence", "r80-mobile", "controls");
+const EVIDENCE = path.join(ROOT, "artifacts", "controls-r87");
 const MIME = {
   ".html": "text/html", ".js": "application/javascript", ".json": "application/json",
   ".webmanifest": "application/manifest+json", ".png": "image/png", ".css": "text/css",
@@ -189,7 +189,9 @@ async function assertBuildingUpgradeControls(page, tag) {
   for (const id of ["b_coop", "b_barn"]) {
     const selector = `#buildingUpgrades .building-upgrade-btn[data-building-id="${id}"]`;
     const button = page.locator(selector);
-    await button.scrollIntoViewIfNeeded();
+    const more=page.locator('.side-pane[data-pane="upgrades"] .r32-show-more, .side-pane[data-pane="upgrades"] .r60-show-more').first();
+    if(!await button.isVisible() && await more.isVisible()) await more.click();
+    await button.scrollIntoViewIfNeeded({timeout:4500});
     assertReachable(`${tag} ${id} 建物卡升級鈕`, await controlMetrics(page, selector));
   }
   await page.evaluate(() => {
@@ -469,7 +471,7 @@ async function run() {
   catch (error) { console.error("需要 devDependency: playwright"); process.exit(2); }
   const server = await startServer();
   const base = `http://127.0.0.1:${server.address().port}/index.html`;
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, args:["--disable-gpu","--mute-audio"] });
   try {
     console.log("== farm R68 控制與選單守門 ==");
     const viewportFilter = String(process.env.CONTROLS_VIEWPORT || "").trim();
@@ -479,9 +481,9 @@ async function run() {
     if (!viewportFilter) {
       assert(reachableControlsChecked === EXPECTED_REACHABLE_CONTROLS,
         `控制可達性精確覆蓋 ${EXPECTED_REACHABLE_CONTROLS} 項（實測 ${reachableControlsChecked}）`);
-      fs.mkdirSync(path.join(ROOT, "docs", "evidence", "r80-mobile"), { recursive: true });
-      fs.writeFileSync(path.join(ROOT, "docs", "evidence", "r80-mobile", "controls-summary.json"), JSON.stringify({
-        release: "R80",
+      fs.mkdirSync(path.join(ROOT, "artifacts", "controls-r87"), { recursive: true });
+      fs.writeFileSync(path.join(ROOT, "artifacts", "controls-r87", "controls-summary.json"), JSON.stringify({
+        release: "R87",
         viewports: VIEWPORTS.length,
         reachableControls: reachableControlsChecked,
         expectedReachableControls: EXPECTED_REACHABLE_CONTROLS,

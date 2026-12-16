@@ -19,12 +19,17 @@ async function checkMarkers(page, tag) {
   const rows = await page.evaluate(() => [...document.querySelectorAll('.ob[data-kind="npc"]')].map((npc) => {
     const bounds = npc.getBoundingClientRect();
     const marks = [...document.querySelectorAll('.ob-dot[data-kind="npc-indicator"], .qmarker[data-npc]')].filter((m) => m.dataset.npc === npc.dataset.npc);
-    return { npc: npc.dataset.npc, count: marks.length, gaps: marks.map((m) => bounds.top - m.getBoundingClientRect().bottom), pointers: marks.map((m) => getComputedStyle(m).pointerEvents) };
+    return { npc: npc.dataset.npc, count: marks.length, gaps: marks.filter(m=>!m.classList.contains("ob-dot-ground-ring")).map(m=>bounds.top-m.getBoundingClientRect().bottom),
+      ground: marks.filter(m=>m.classList.contains("ob-dot-ground-ring")).map(m=>{
+        const r=m.getBoundingClientRect();
+        return {centerOffset:Math.abs((r.left+r.right-bounds.left-bounds.right)/2),top:r.top-bounds.top,height:bounds.height,width:bounds.width};
+      }), pointers: marks.map((m) => getComputedStyle(m).pointerEvents) };
   }));
   assert.equal(rows.length, 4);
   for (const row of rows) {
     assert(row.count <= 1, tag + " " + row.npc + ": duplicate indicators");
     assert(row.gaps.every((gap) => gap >= 10), tag + " " + row.npc + ": glow overlaps the full sprite bounds " + JSON.stringify(row));
+    for(const r of row.ground)assert(r.centerOffset<=r.width/2 && r.top>r.height/2 && r.top<=r.height+10,tag+" ready ring should be at the feet "+JSON.stringify(r));
     assert(row.pointers.every((value) => value === "none"), tag + " " + row.npc + ": marker intercepts clicks");
   }
   return rows;
@@ -78,7 +83,7 @@ async function main() {
         s.npcRequests.merchant = { id: "marker_ready_fixture", npcId: "merchant", wants: { wheat: 1 }, createdAt: Date.now(), rewardCoins: 1, rewardXp: 1 };
         __farm.refresh();
       });
-      assert.equal(await page.locator('.ob-dot-ready[data-npc="merchant"]').count(), 1);
+      assert.equal(await page.locator('.ob-dot-ground-ring[data-npc="merchant"]').count(), 1);
       await checkMarkers(page, name + " ready");
       if (name === "desktop") {
         const icons = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/generated/r66/manifest.json"), "utf8")).assets.filter((a) => a.outputs.native.endsWith("-32.png"));
@@ -86,12 +91,13 @@ async function main() {
           const host = document.createElement("div"); host.style.cssText = "position:fixed;left:-1000px;top:0"; document.body.appendChild(host);
           const result = [];
           for (const icon of icons) {
-            const expected = "assets/generated/r66/" + icon.outputs.native;
+            const hd = ["tool_plant","tool_water","tool_clear","tool_build","tool_inspect"].includes(icon.slug);
+            const expected = hd?"assets/generated/r49/"+icon.slug+"-64.png":"assets/generated/r66/" + icon.outputs.native;
             const node = document.createElement("span"); node.className = "ui-icon i-" + icon.slug.replace(/_/g, "-"); host.appendChild(node);
             const style = getComputedStyle(node), url = style.backgroundImage.slice(5, -2);
             const image = new Image(); image.src = url; await image.decode();
             const canvas = document.createElement("canvas"); canvas.width = canvas.height = 32;
-            const context = canvas.getContext("2d"); context.drawImage(image, 0, 0);
+            const context = canvas.getContext("2d"); context.drawImage(image, 0, 0,32,32);
             const data = context.getImageData(0, 0, 32, 32).data;
             const alpha = [0, 31, 31 * 32, 32 * 32 - 1].map((i) => data[i * 4 + 3]);
             const sizes = [];
@@ -100,13 +106,13 @@ async function main() {
               const cs = getComputedStyle(node), rect = node.getBoundingClientRect();
               sizes.push(rect.width === size && rect.height === size && cs.backgroundSize === "contain" && cs.backgroundPosition === "50% 50%" && cs.backgroundColor === "rgba(0, 0, 0, 0)");
             }
-            result.push({ slug: icon.slug, correctFile: new URL(url, location.href).pathname.endsWith(expected), dimensions: [image.width, image.height], alpha, sizes });
+            result.push({ slug: icon.slug, expectedPixels:hd?64:32, correctFile: new URL(url, location.href).pathname.endsWith(expected), dimensions: [image.width, image.height], alpha, sizes });
             node.remove();
           }
           host.remove(); return result;
         }, icons);
         assert.equal(iconResults.length, 32);
-        for (const icon of iconResults) { assert(icon.correctFile, icon.slug); assert.deepEqual(icon.dimensions, [32, 32]); assert(icon.alpha.every((a) => a === 0), icon.slug + " opaque background"); assert(icon.sizes.every(Boolean), icon.slug + " responsive clipping"); }
+        for (const icon of iconResults) { assert(icon.correctFile, icon.slug); assert.deepEqual(icon.dimensions, [icon.expectedPixels, icon.expectedPixels]); assert(icon.alpha.every((a) => a === 0), icon.slug + " opaque background"); assert(icon.sizes.every(Boolean), icon.slug + " responsive clipping"); }
       }
       assert.deepEqual(errors, []);
       await page.close(); console.log("PASS " + name + ": unread/ready/quest/talking NPC markers stay clear of sprites, at natural and fit zoom.");

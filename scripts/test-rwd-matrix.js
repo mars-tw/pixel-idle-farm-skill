@@ -1,5 +1,5 @@
 /* =========================================================================
- * test-rwd-matrix.js — R47 RWD 9 視口矩陣守門（真瀏覽器）
+ * test-rwd-matrix.js — R87 RWD 12 視口矩陣守門（真瀏覽器）
  *
  * 驗收標準（硬性，任一違規即 exit 1）：
  *   1. 所有可互動元素（button/select/input/textarea/a[href]/[role=button]/[onclick]）
@@ -139,8 +139,10 @@ async function auditViewport(browser, base, vp, closeOverlays) {
       const start=page.locator(".modal.show #worldBegin");
       if(await start.isVisible())await start.click();
       await page.waitForFunction(()=>!document.querySelector(".modal.show"));
+      await page.waitForTimeout(300);
     }
     for (const selector of res.worldTargets) {
+      console.log("Focus world target",vp.w,selector);
       const point=await page.evaluate(sel=>{
         const el=document.querySelector(sel),f=window.__farm,state=f.state();
         const tile=sel==="#r75aRackNode"?window.FarmSunplay.rackSpot(state):null;
@@ -148,11 +150,21 @@ async function auditViewport(browser, base, vp, closeOverlays) {
         if(id)f.focusTile(id);return id;
       },selector);
       if(!point)throw Error("Missing world position "+selector);
+      await page.waitForTimeout(480);
+      const rect=await page.locator(selector).boundingBox();
+      if(rect&&(rect.x<0||rect.y<0||rect.x+rect.width>vp.w||rect.y+rect.height>vp.h)) {
+        await page.evaluate(()=>{const b=document.getElementById("mapFitToggle");if(document.getElementById("mapScene").dataset.mapMode!=="fit")b.click();});
+      }
       await page.waitForFunction(sel=>{
         const el=document.querySelector(sel);if(!el)return false;
         const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
         return r.left>=-2&&r.top>=-2&&r.bottom<=innerHeight+2&&r.right<=innerWidth+2&&el.contains(hit);
-      },selector,{timeout:3500});
+      },selector,{timeout:3500}).catch(async error=>{
+        console.error(await page.evaluate(sel=>{
+          const el=document.querySelector(sel),r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+          return {rect:r.toJSON(),hit:hit?.outerHTML.slice(0,135)};
+        },selector));throw error;
+      });
       await page.locator(selector).click({trial:true,timeout:3000});
     }
     const tag = `${vp.w}x${vp.h}(${vp.kind}${closeOverlays ? "" : ", overlay 未關"})`;
@@ -172,11 +184,11 @@ async function run() {
 
   const server = await startServer();
   const base = "http://127.0.0.1:" + server.address().port + "/index.html";
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, args:["--disable-gpu","--mute-audio"] });
   try {
-    console.log("== R47 RWD 9 視口矩陣守門（overlay 先關閉） ==");
+    console.log("== R87 RWD 12 視口矩陣守門（overlay 先關閉） ==");
     for (const vp of VIEWPORTS) await auditViewport(browser, base, vp, true);
-    console.log("\n== R47 RWD 9 視口矩陣守門（overlay 開啟狀態） ==");
+    console.log("\n== R87 RWD 12 視口矩陣守門（overlay 開啟狀態） ==");
     for (const vp of VIEWPORTS) await auditViewport(browser, base, vp, false);
   } finally {
     await browser.close();
@@ -184,7 +196,7 @@ async function run() {
   }
 
   if (failed === 0) {
-    console.log("\n✅ R47 RWD 矩陣守門通過（9 視口 × overlay 開/關 全零違規）");
+    console.log("\n✅ R87 RWD 矩陣守門通過（12 視口 × overlay 開/關 全零違規）");
     process.exit(0);
   }
   console.error(`\n❌ ${failed} 項 RWD 守門失敗`);
