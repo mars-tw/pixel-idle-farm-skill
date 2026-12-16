@@ -212,6 +212,17 @@ async function assertBuildingUpgradeControls(page, tag) {
 
 async function assertDailyControls(page, tag) {
   await page.locator("#dailyOpen").click();
+  const thumbs=page.locator('.daily-task-thumb');
+  const locked=page.locator('.daily-locked-row');
+  assert((await thumbs.count())+(await locked.count())===3,tag+" 三張牌都有開放狀態");
+  if(await locked.count()){
+    assert((await thumbs.count())===2 && (await locked.count())===1,tag+" 初期兩項農務加鎖定市集");
+    assertReachable(tag+" 初期農務",await controlMetrics(page,".daily-task-thumb, #dailyClose"));
+    await page.locator("#dailyClose").click();
+    await page.evaluate(()=>{const s=window.__farm.state();s.adventure.claimed.c1_first_harvest=true;window.__farm.refresh();});
+    await page.locator("#dailyOpen").click();
+  }
+  assert((await thumbs.count())===3,tag+" 市集開放後三張牌均可操作");
   assertReachable(`${tag} 日誌三張農務牌`, await controlMetrics(page, "#dailyToday, #dailyCollection, .daily-task-thumb, #dailyClose"));
   for (let i=0;i<3;i++) {
     await page.locator('.daily-task-thumb').nth(i).click();

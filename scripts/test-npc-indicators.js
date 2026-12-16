@@ -58,7 +58,12 @@ async function main() {
       await page.locator("[data-r76b-choice]").first().click({timeout:3000});
       for(let i=0;i<8 && await page.locator("[data-r76b-next]").isVisible();i++)await page.locator("[data-r76b-next]").click();
       await page.locator(".r76b-dialogue-card").waitFor({state:"hidden",timeout:6000});
-      await page.locator('.ob[data-kind="npc"][data-npc="mayor"]').click({timeout:5000});
+      for(let repeat=0;repeat<4;repeat++){
+        await page.evaluate(()=>window.__farm.clickTile(document.querySelector('.ob[data-kind="npc"][data-npc="mayor"]').dataset.tileId));
+        await page.waitForFunction(()=>document.querySelector('.npc-bubble[data-npc="mayor"],.r76b-dialogue-card'),null,{timeout:5000});
+        if(await page.locator('.npc-bubble[data-npc="mayor"]').count())break;
+        for(let j=0;j<12 && await page.locator("[data-r76b-next]").isVisible();j++) await page.locator("[data-r76b-next]").click();
+      }
       await page.waitForFunction(() => __farm.state().story.dialogueSeen.mayor && document.querySelector('.npc-bubble[data-npc="mayor"]'));
       await page.waitForTimeout(220);
       const speechGap = await page.evaluate(() => {

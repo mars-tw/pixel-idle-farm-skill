@@ -66,7 +66,7 @@ async function auditPage(page) {
     const tol = 2;
     const iw = window.innerWidth, ih = window.innerHeight;
     const els = [...document.querySelectorAll('button, select, input, textarea, a[href], [role="button"], [onclick]')];
-    const violations = [];
+    const violations = [], worldTargets=[];
     const seen = new Set();
     for (const el of els) {
       if (seen.has(el)) continue; seen.add(el);
@@ -94,11 +94,17 @@ async function auditPage(page) {
       if (status !== "OK" && status !== "SCROLLABLE_OK") {
         const label = (el.id ? "#" + el.id : "") ||
           (el.getAttribute("aria-label") || el.textContent || el.className || el.tagName).toString().trim().slice(0, 28);
+        // World-space items travel with the camera. Verify that bringing each into view
+        // actually makes it visible and hit-testable after the modal closes.
+        if (el.closest("#mapWorld") && (el.id==="r75aRackNode"||el.hasAttribute("data-r66b-treasure"))) {
+          worldTargets.push(el.id==="r75aRackNode"?"#r75aRackNode":"[data-r66b-treasure]");
+          continue;
+        }
         violations.push(`${label}[${status} t${Math.round(r.top)} b${Math.round(r.bottom)} l${Math.round(r.left)} r${Math.round(r.right)}]`);
       }
     }
     return {
-      violations,
+      violations,worldTargets,
       pageScrollY: Math.max(0, document.documentElement.scrollHeight - ih),
       overflowX: Math.max(0, document.documentElement.scrollWidth - iw),
       total: seen.size,
@@ -129,6 +135,26 @@ async function auditViewport(browser, base, vp, closeOverlays) {
       await page.waitForTimeout(300);
     }
     const res = await auditPage(page);
+    if(res.worldTargets.length&&!closeOverlays) {
+      const start=page.locator(".modal.show #worldBegin");
+      if(await start.isVisible())await start.click();
+      await page.waitForFunction(()=>!document.querySelector(".modal.show"));
+    }
+    for (const selector of res.worldTargets) {
+      const point=await page.evaluate(sel=>{
+        const el=document.querySelector(sel),f=window.__farm,state=f.state();
+        const tile=sel==="#r75aRackNode"?window.FarmSunplay.rackSpot(state):null;
+        const id=tile?state.map.tiles.find(t=>t.x===Math.round(tile.x)&&t.y===Math.round(tile.y))?.id:el.dataset.r66bTreasure;
+        if(id)f.focusTile(id);return id;
+      },selector);
+      if(!point)throw Error("Missing world position "+selector);
+      await page.waitForFunction(sel=>{
+        const el=document.querySelector(sel);if(!el)return false;
+        const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+        return r.left>=-2&&r.top>=-2&&r.bottom<=innerHeight+2&&r.right<=innerWidth+2&&el.contains(hit);
+      },selector,{timeout:3500});
+      await page.locator(selector).click({trial:true,timeout:3000});
+    }
     const tag = `${vp.w}x${vp.h}(${vp.kind}${closeOverlays ? "" : ", overlay 未關"})`;
     assert(res.total > 10, `${tag} 可互動元素已載入（${res.total} 個）`);
     assert(res.violations.length === 0, `${tag} 互動元素零出界（違規 ${res.violations.length}）` + (res.violations.length ? "：\n    " + res.violations.join("\n    ") : ""));

@@ -129,9 +129,25 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: "22"
-      - run: npm ci && npx playwright install --with-deps chromium && python -m pip install Pillow
+      - run: npm ci && npx playwright install --with-deps chromium && python -m pip install Pillow numpy
       - name: 完整單元測試
         run: npm test
+      - name: 列出其他尚未跑到的舊測試
+        if: failure()
+        run: |
+          python - <<'PY'
+          import subprocess, re, pathlib
+          units=pathlib.Path('scripts/guard-validation-writes.js').read_text().split('const unit=[')[1].split('];')[0]
+          failures=[]
+          tasks=re.findall(r'"((?:node|python) [^"]+)"',units)
+          for cmd in tasks:
+              p=subprocess.run(cmd.split(),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=100)
+              if p.returncode:
+                  failures.append(cmd)
+                  print(cmd,p.stdout.decode(errors='replace')[-500:])
+          print('All scheduled checks',len(tasks),'failed',failures)
+          if failures:raise SystemExit(1)
+          PY
       - name: 版面矩陣
         timeout-minutes: 5
         if: always()
