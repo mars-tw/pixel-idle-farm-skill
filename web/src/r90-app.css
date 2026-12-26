@@ -1,0 +1,148 @@
+/* Mobile scene chrome. The map, movement and input elements are shared across layouts. */
+:root{--r90-wood:#734321;--r90-paper:#fff3d5;--r90-leaf:#276045;--r90-night:#362317;--r90-hi:#ffdb79;--r90-base:var(--sun-texture),linear-gradient(#fff9e5,#f8e4b9)}
+body .modal.show:has(#stoveWelcome),body .modal.show:has(#stoveScene){background:rgba(24,33,19,.39);backdrop-filter:blur(2px)}
+html body #worldModal.show:has(#stoveWelcome) .modal-card,
+html body #worldModal.show:has(#stoveScene) .modal-card{
+  border-radius:19px!important;border:3px solid var(--r90-wood)!important;background-color:var(--r90-paper);
+  box-shadow:inset 0 0 0 2px #fff9dd,0 4px 0 #482a18,0 12px 30px #27180555;overscroll-behavior:contain;
+}
+html body #worldModal.show:has(#stoveWelcome) .modal-card{
+  padding:0!important;display:flex;align-items:stretch;flex-direction:column;gap:0;
+  overflow:auto;max-height:calc(100dvh - 26px - env(safe-area-inset-top) - env(safe-area-inset-bottom));width:min(94vw,464px)
+}
+html body #worldModal.show:has(#stoveWelcome) .sun-welcome{
+  display:block!important;position:relative;border-radius:14px 14px 0 0;
+  flex:none;width:100%!important;height:min(45vw,25dvh,226px)!important;max-height:none;overflow:hidden;
+  padding:0!important;margin:0!important;border-bottom:3px solid #744524
+}
+html body #worldModal.show:has(#stoveWelcome) .sun-welcome-scene{
+  width:100%!important;height:100%!important;max-height:none;display:block;object-fit:cover;object-position:50% 50%;
+  image-rendering:auto;position:absolute;inset:0
+}
+#worldModal:has(#stoveWelcome) .sun-portrait{display:none!important}
+#worldModal:has(#stoveWelcome) .sun-titlebar{margin:8px 14px 0!important;padding:0!important;min-height:46px;width:auto;display:flex!important;align-items:center;justify-content:space-between;gap:5px;flex:none}
+#worldModal:has(#stoveWelcome) .sun-titlebar #worldModalTitle{
+  margin:0!important;padding:0!important;color:#5e3318;letter-spacing:.04em;font:900 clamp(17px,4.6vw,22px)/1.4 system-ui;border:0
+}
+#worldModal:has(#stoveWelcome) .world-modal-close{position:static!important;box-shadow:none;padding:0;border-radius:12px;flex:none;margin:0}
+html body #worldModal.show:has(#stoveWelcome) .modal-body{
+  margin:0!important;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;padding:4px 16px 18px!important;
+  flex:none;max-height:none;overflow:visible;line-height:1.6
+}
+#worldModal:has(#stoveWelcome) .project-desc,#worldModal:has(#stoveWelcome) .r81c-mystery,#worldModal #stoveWelcome{grid-column:1/-1}
+#worldModal:has(#stoveWelcome) .modal-body .project-desc{font:600 calc(16px * var(--ui-font-scale,1))/1.6 system-ui;color:#472913;margin:0}
+#worldModal:has(#stoveWelcome) .modal-body .r81c-mystery{
+  color:#654923;font-size:13px;line-height:1.55;background:#f3dfb8;border-radius:4px 10px 10px 4px;border-left:4px solid #c38d40;margin:0;padding:8px 12px
+}
+#worldModal:has(#stoveWelcome) .modal-body .btn{width:100%;min-width:0!important;min-height:46px;border-radius:11px!important;color:#5e3819;background:#ffe7ae!important;font-weight:800;font-size:14px;padding:7px 3px!important;box-shadow:0 2px #8c5727;border:1px solid #a87131!important}
+html body #worldModal #stoveWelcome{background:var(--r90-leaf)!important;border:2px solid #194e39!important;color:#fff7d8;min-height:54px;font-size:17px;letter-spacing:.05em;box-shadow:0 3px 0 #153824}
+html body #worldModal #stoveWelcome::before{content:"";display:inline-block;width:27px;height:27px;image-rendering:pixelated;background:url("../assets/generated/r89/wheat-32.png") center/contain no-repeat;vertical-align:middle;margin-right:7px}
+#worldModal #stoveScene button{border-radius:11px!important}
+#stoveScene .stove-book:empty{display:none}
+#stoveScene .stove-hint{min-height:1.6em}
+#stoveScene .stove-art{border:2px solid #7c4927;box-shadow:0 2px #ffe5a8}
+#stoveScene .stove-art>img:first-child[src*="homecoming"]{image-rendering:auto}
+#stoveScene .stove-controls button[data-stove="river"],#stoveScene [data-stove="harvest"]{background:var(--r90-leaf);color:var(--r90-paper);border-color:#173d2d;box-shadow:0 3px #183527}
+#stoveScene .stove-controls button[data-stove=river]{flex:1.7}
+#stoveScene .stove-controls:has([data-stove=river]) button{font-size:14px;padding-inline:5px;min-width:0}
+#stoveScene .r90-guest{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#stoveScene .r90-guest button{font-size:14px;min-height:50px;padding:6px 3px;line-height:1.4}
+#stoveScene .r90-guest button[aria-pressed=true]{background:#315d3a;border-color:#194331;color:#fff6d4}
+#stoveScene .stove-plots .r90-touch{pointer-events:auto;cursor:pointer;touch-action:manipulation}
+#stoveScene .stove-plots .r90-touch img{pointer-events:none}
+#farmDock,#farmMenu{border-radius:14px!important;box-shadow:0 3px 0 #52331f,0 5px 12px #30190230!important}
+html body #farmDock{background-color:var(--r90-paper);border:2px solid var(--r90-wood);padding:3px;gap:1px}
+html body #farmDock .tool,html body #farmDock #dailyOpen,html body #farmDock #farmMore{border-radius:9px}
+html body #farmDock .tool.sel{background:#ffda7e}
+html body #stoveLaunch{border-radius:13px;background:#fff3c9;box-shadow:0 2px #72401b}
+html body #farmMenu:not([hidden]){overflow-y:auto;overscroll-behavior:contain;max-height:calc(100dvh - 104px - env(safe-area-inset-top) - env(safe-area-inset-bottom));background-color:var(--r90-paper);padding:10px;scroll-padding-block:12px}
+.wrap>header .title img.farm-logo[role=button]{pointer-events:auto;cursor:pointer}
+#r90Paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;border-bottom:1px dashed #b2894d;margin-bottom:8px;padding-bottom:9px}
+#r90Paths button.r90-tool{min-width:0;min-height:60px;border:1px solid #a06532;border-radius:10px;box-shadow:0 2px #704222;background:#ffebbd;color:#512d17;font-size:14px;line-height:1.25;font-weight:750;display:grid;place-items:center;gap:3px;padding:5px 1px}
+#r90Paths button.r90-tool img{image-rendering:pixelated}
+#r90Paths [data-r90=collection],#r90Paths [data-r90=decor]{background:#deedb7!important}
+#r90Paths button.r90-tool[hidden]{display:none!important}
+#r90Paths button.r90-tool:active{box-shadow:none;transform:translateY(2px)}
+#r90Recovery{background:var(--r90-paper);color:#482711;border:3px solid var(--r90-wood);padding:22px;border-radius:17px;width:min(90vw,400px);height:fit-content;max-height:92dvh;inset:0;margin:auto}
+#r90Recovery h1{font-size:22px}
+#r90Recovery p{line-height:1.6;margin:8px 0}
+#r90Recovery::backdrop{background:#26331fee}
+.r90-journal{display:flex;align-items:center;gap:6px;margin:6px 0 12px}
+#questDock.r90-quest{display:flex;align-items:center;gap:5px;min-height:58px;background:#fff3d6;border:2px solid var(--r90-wood);border-radius:14px;padding:6px 7px;box-shadow:0 2px #794a22;pointer-events:auto}
+#questDock.r90-quest>div{flex:1;min-width:0;padding-left:4px}
+#questDock.r90-quest strong,#questDock.r90-quest small{display:block;line-height:1.35;color:#583116;font-size:14px}
+#questDock.r90-quest small{font-size:12px;color:#704922}
+#questDock .r90-solid,#questDock .r90-soft,.r90-journal button,#r90Recovery button{border:1px solid var(--r90-wood);border-radius:9px;min-height:44px;font-size:14px;font-weight:750;padding:5px 9px;background:var(--r90-leaf);color:#fff8dc;box-shadow:0 2px #55351b}
+#questDock .r90-soft,#r90Recovery button.r90-soft{color:#573517;background:#ffe6b1}
+#r90Recovery button{display:block;width:100%;margin:8px 0 0}
+html body #actionA:not([hidden]){border-radius:20px;background-color:#315b37}
+html body #mapScene #seedHud .seed{border-radius:10px}
+@media(max-width:355px){#questDock.r90-quest>div{padding-left:0}#questDock.r90-quest strong{font-size:13px}#questDock .r90-solid,#questDock .r90-soft{font-size:13px;padding:4px 6px}}
+@media (max-height:680px){html body #worldModal.show:has(#stoveWelcome) .sun-welcome{height:min(37vw,20dvh)!important}#worldModal:has(#stoveWelcome) .modal-body .r81c-mystery{font-size:12px;line-height:1.35;padding:5px 9px}}
+@media (orientation:landscape) and (max-height:540px),(min-width:760px) and (min-height:560px){
+  html body #worldModal.show:has(#stoveWelcome) .modal-card{width:min(94vw,916px)!important;display:grid!important;grid-template-columns:44% 56%;grid-template-rows:auto 1fr;max-height:calc(100dvh - 24px);align-items:stretch}
+  html body #worldModal.show:has(#stoveWelcome) .sun-welcome{grid-row:1 / 3;grid-column:1!important;width:100%!important;height:auto!important;min-height:100%;border:0;border-radius:0;border-right:3px solid var(--r90-wood)}
+  html body #worldModal.show:has(#stoveWelcome) .sun-welcome-scene{object-position:40% center;height:100%!important;width:100%!important}
+  html body #worldModal.show:has(#stoveWelcome) .modal-body{grid-column:2;grid-row:2}
+  #worldModal:has(#stoveWelcome) .sun-titlebar{grid-column:2;grid-row:1}
+  html body #farmMenu:not([hidden]){width:min(420px,82vw)}
+}
+@media (orientation:landscape) and (max-height:450px){
+  html body #worldModal.show:has(#stoveWelcome) .modal-card{width:min(96vw,790px)!important;grid-template-columns:38% 62%}
+  html body #worldModal.show:has(#stoveWelcome) .sun-titlebar{margin:3px 9px 0!important}
+  html body #worldModal.show:has(#stoveWelcome) .modal-body{padding:0 12px 12px!important;gap:6px}
+  html body #worldModal.show:has(#stoveWelcome) .modal-body .project-desc{font-size:14px;line-height:1.38}
+  html body #worldModal.show:has(#stoveWelcome) .modal-body .r81c-mystery{font-size:12px;padding:4px 8px;line-height:1.32}
+  html body #worldModal.show:has(#stoveWelcome) .modal-body .btn{font-size:13px;min-height:44px}
+  html body #worldModal.show:has(#stoveWelcome) #stoveWelcome{min-height:45px}
+  html body #farmMenu:not([hidden]){bottom:62px;max-height:calc(100dvh - 76px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+  #r90Paths{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #r90Paths button.r90-tool{font-size:12px}
+}
+@media(min-width:720px) and (min-height:600px){
+  #r90Paths button.r90-tool{min-height:72px;font-size:16px}
+  #questDock.r90-quest strong{font-size:18px}
+  #questDock.r90-quest small{font-size:15px}
+  #questDock .r90-solid,#questDock .r90-soft{font-size:16px;min-height:48px;padding-inline:16px}
+}
+@media(prefers-reduced-motion:reduce){#farmDock *,#r90Paths *,#stoveScene *{transition:none!important;animation:none!important}}
+
+html body #worldModal.show:has(#stoveWelcome) #stoveWelcome.btn{background:#245c42!important;color:#fff7d5!important;border-color:#18422f!important;box-shadow:0 3px 0 #1a3e2a}
+html body #worldModal.show:has(#stoveWelcome) .modal-body button{margin:0!important}
+html body .wrap #mapWorld::before{background:url("../assets/generated/r89/garden-1536.webp") center/100% 100% no-repeat!important}
+html body .wrap #groundLayer .gtile.path{opacity:.54;filter:saturate(1.12) brightness(1.09)}
+html body #questDock.r90-quest{height:auto!important;align-items:center}
+html body #questDock.r90-quest>button:not(.r90-solid,.r90-soft){display:none!important}
+html body #questDock.r90-quest .r90-soft{font-size:13px}
+html body #questDock.r90-quest>div{padding-right:0!important}
+@media(min-width:1000px) and (min-height:560px){
+  html body #worldModal.show:has(#stoveWelcome) .modal-card{width:min(94vw,650px)!important;display:flex!important;max-height:94dvh}
+  html body #worldModal.show:has(#stoveWelcome) .sun-welcome{width:100%!important;height:min(41dvh,322px)!important;min-height:0!important;border:0;border-bottom:3px solid #72421c}
+  html body #worldModal.show:has(#stoveWelcome) .sun-welcome-scene{object-fit:contain;object-position:center;background:#efe0bc}
+  html body #worldModal.show:has(#stoveWelcome) .modal-body{gap:9px;padding:0 24px 18px!important}
+  html body #worldModal.show:has(#stoveWelcome) .sun-titlebar{margin:4px 20px!important}
+}
+@media(min-width:1000px) and (min-height:560px) and (max-height:694px){
+  html body #worldModal.show:has(#stoveWelcome) .sun-welcome{height:36dvh!important}
+  html body #worldModal.show:has(#stoveWelcome) .modal-card{width:min(84vw,510px)!important}
+  html body #worldModal.show:has(#stoveWelcome) .modal-body{gap:7px}
+}
+@media (min-width:560px) and (orientation:landscape) and (max-height:450px){
+  html body #farmMenu:not([hidden]){width:min(95vw,588px)!important}
+  #r90Paths{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+
+@media (orientation:landscape) and (max-height:540px){
+  html body #farmDock{padding-block:1px}
+  html body #farmMenu:not([hidden]){bottom:max(62px,calc(env(safe-area-inset-bottom) + 56px));max-height:calc(100dvh - 80px - env(safe-area-inset-bottom) - env(safe-area-inset-top))}
+}
+body:has(#farmMenu:not([hidden])) #mapScene :is([data-r66b-treasure],.scene-action-bar,.object-bubble,.r75a-map-node,.r75b-map-node,.seed-hud,.world-site){visibility:hidden!important;pointer-events:none!important}
+html body #worldModal.show:has(#stoveWelcome) .modal-body #stoveWelcome.btn{color:#fff6d6!important;background:#27583b!important;border-color:#153c24!important;font-size:17px}
+html body #worldModal.show:has(#stoveWelcome) .sun-titlebar .world-modal-close:focus:not(:focus-visible){outline:none}
+html body .wrap>header:has(#stoveLaunch) .title img.farm-logo{pointer-events:auto}
+/* The basket page grew longer than a phone screen. Keep its next step on screen while the note scrolls behind it. */
+#dailyModal[data-art-page=heirloom] .heirloom-choices{position:sticky;bottom:0;z-index:2;padding:6px 0 5px;background:#fff6e3;box-shadow:0 -8px 8px -6px #fff6e3}
+/* On a short phone the picture gives way so Grey's reply is read without scrolling. */
+@media(max-width:480px) and (max-height:600px){#dailyModal[data-story=true] .heirloom-paper .heirloom-illustration{height:92px!important;object-fit:cover!important}}
+/* Older card rules stack this card in a column on tablets and desktops, then clip it to one line while a notice is up. Keep the text and its buttons side by side. */
+html body #questDock#questDock#questDock#questDock.r90-quest{display:flex!important;flex-flow:row nowrap!important;min-width:min(420px,calc(100vw - 24px))!important}

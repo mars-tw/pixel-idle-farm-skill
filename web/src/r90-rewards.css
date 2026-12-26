@@ -1,0 +1,154 @@
+/* R90 • reward and collection sheets share the farm's type scale. */
+#farmRewards90[open] {
+  --wood:#754320;
+  --ink:#502d18;
+  --fern:#2e6149;
+  --paper:#fff2ce;
+  --gap:clamp(8px, 1.4vw, 16px);
+  z-index:220000;
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  height:100dvh;
+  max-width:none;
+  max-height:none;
+  margin:0;
+  border:0;
+  padding:max(9px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));
+  background:rgb(26 41 29 / 58%);
+  display:grid;
+  place-items:center;
+  box-sizing:border-box;
+  font:600 calc(15px * var(--ui-font-scale,1))/1.5 "PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  color:var(--ink);
+  outline:none;
+  overflow:hidden;
+  grid-template-rows:minmax(0,1fr);
+  grid-template-columns:minmax(0,1fr);
+  touch-action:pan-y;
+}
+#farmRewards90::backdrop { background:transparent; }
+#farmRewards90 * { box-sizing:border-box; min-width:0; }
+#farmRewards90 .rw90-card {
+  position:relative;
+  width:min(100%,810px);
+  max-height:100%;
+  min-height:0;
+  background:var(--paper);
+  outline:2px solid #f1c678;
+  outline-offset:-6px;
+  border:3px solid var(--wood);
+  border-radius:16px;
+  box-shadow:0 4px #4f321e,0 12px 28px #30201154;
+  display:flex;
+  flex-direction:column;
+  padding:var(--gap);
+  gap:var(--gap);
+  text-align:left;
+  overflow:hidden;
+  isolation:isolate;
+}
+#farmRewards90 .rw90-card::before {
+  position:absolute;content:"";inset:0;
+  background:url("../assets/generated/r89/paper-128.png") repeat;
+  opacity:.15;z-index:-1;pointer-events:none;
+}
+#farmRewards90 :is(h2,h3,p) {margin:0;line-height:1.4;text-wrap:pretty}
+#farmRewards90 h2 {color:var(--fern);font-size:1.34em;}
+#farmRewards90 h3 {font-size:1.08em;}
+#farmRewards90 :is(.rw90-note,small) {font-size:.9em;color:#714421;}
+#farmRewards90 p + p {margin-top:.65em;}
+#farmRewards90 .rw90-head, #farmRewards90 nav, #farmRewards90 footer {
+  display:flex; flex-direction:row; position:static; margin:0; padding:0; width:100%;
+  flex:none; align-items:center; justify-content:space-between; gap:6px;
+  background:none; border:0; min-height:0; height:auto;
+  pointer-events:auto; transform:none;
+}
+#farmRewards90 nav button { flex:1; padding-inline:3px; }
+#farmRewards90 button {
+  appearance:none;
+  font:inherit;
+  font-size:.96em;
+  line-height:1.32;
+  font-weight:800;
+  color:var(--ink);
+  background:#ffe39b;
+  min-height:44px;
+  padding:7px 11px;
+  border:2px solid var(--wood);
+  border-radius:10px;
+  box-shadow:0 2px 0 var(--wood);
+  cursor:pointer;
+  touch-action:manipulation;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  letter-spacing:normal;
+  text-align:center;
+}
+#farmRewards90 :is(.rw90-go,button[aria-pressed="true"]) {color:#fff9dd;background:var(--fern);border-color:#24452f;box-shadow:0 2px #24452f;}
+#farmRewards90 :is(.rw90-light,.rw90-close) {background:#fff9e6;}
+#farmRewards90 button:disabled {cursor:default;opacity:.65;}
+#farmRewards90 button:active:not(:disabled) {transform:translateY(2px);box-shadow:none;}
+#farmRewards90 :focus-visible {outline:3px solid #3574b2;outline-offset:1px;}
+#farmRewards90 .rw90-body {
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  gap:var(--gap);
+  padding:4px 4px 6px;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-color:#a47945 transparent;
+  touch-action:pan-y;
+}
+#farmRewards90 .rw90-body > * { flex-shrink:0; }
+#farmRewards90 :is(.rw90-grid,.rw90-list,.rw90-prizes) { display:grid;gap:var(--gap); }
+#farmRewards90 .rw90-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,292px),1fr));}
+#farmRewards90 :is(.rw90-row,.rw90-piece,.rw90-prize,.rw90-letter) {
+  display:flex; gap:var(--gap); align-items:center;
+  padding:var(--gap);
+  border-radius:12px;
+  background:#fffaf0;
+  border:2px solid #c99b59;
+}
+#farmRewards90 .rw90-row {justify-content:space-between;flex-wrap:wrap;}
+#farmRewards90 .rw90-row>div {flex:1 1 245px;}
+#farmRewards90 .rw90-row button {flex:1 0 150px;max-width:100%;}
+#farmRewards90 .rw90-piece>div {flex:1;}
+#farmRewards90 .rw90-art {
+  display:grid;place-items:center;flex:none;
+  width:clamp(58px,11vw,92px);
+  aspect-ratio:1;
+  background:#e9f0d6;
+  border-radius:10px;
+  box-shadow:inset 0 -4px #d2dfbb;
+  pointer-events:none;
+}
+#farmRewards90 .rw90-art img { display:block; width:90%; height:90%; image-rendering:pixelated; object-fit:contain; }
+#farmRewards90 .rw90-future .rw90-art img { filter:saturate(.4); }
+#farmRewards90 .rw90-actions { display:flex;align-items:center;gap:8px;flex-wrap:wrap; }
+#farmRewards90 .rw90-actions button { flex:1 0 auto; max-width:100%; }
+#farmRewards90 .rw90-piece button { margin-top:5px; }
+#farmRewards90 .rw90-piece progress { width:100%; height:10px; accent-color:var(--fern); }
+#farmRewards90 .rw90-prizes { grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); }
+#farmRewards90 .rw90-prize { flex-direction:column; justify-content:center; gap:4px; text-align:center; }
+#farmRewards90 .rw90-gold .rw90-art { background:#ffefb1; box-shadow:inset 0 -4px #f5db90; }
+#farmRewards90 .rw90-choices { align-items:stretch; }
+#farmRewards90 .rw90-choices button { flex:1 1 175px; }
+#farmRewards90 .rw90-letter { flex-direction:column; align-items:flex-start; gap:4px; padding:1.1em; }
+#farmRewards90 footer { font-size:.9em; color:var(--fern); }
+#farmRewards90 footer:empty, #farmRewards90 footer:has(>span:only-child:empty) { display:none; }
+#farmRewards90 footer a { color:#69421f; padding:8px 3px; white-space:nowrap; flex:none; }
+@media (orientation:landscape) and (max-height:500px) {
+  #farmRewards90[open] { --gap:7px;font-size:calc(14px * var(--ui-font-scale,1)); }
+  #farmRewards90 .rw90-card { width:min(100%,900px); }
+  #farmRewards90 .rw90-prize { display:grid;grid-template-columns:auto 1fr; gap:0 6px;text-align:left; }
+  #farmRewards90 .rw90-prize .rw90-art { grid-row:span 2;width:50px; }
+  #farmRewards90 footer a { padding-block:3px; }
+  #farmRewards90 .rw90-row>div {flex-basis:210px;}
+}
+@media (max-width:375px) {
+  #farmRewards90[open] { font-size:calc(14px * var(--ui-font-scale,1)); }
+  #farmRewards90 .rw90-choices button { flex-basis:100%; }
+}

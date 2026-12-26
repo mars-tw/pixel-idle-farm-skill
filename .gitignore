@@ -1,44 +1,10 @@
-# 依賴 / 建置
 node_modules/
-dist/
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+local.properties
+.gradle/
 build/
-coverage/
-.npm/
-.pnpm-store/
-.yarn/
-
-# 環境與金鑰（絕不提交 API key）
-.env
-.env.*
-!.env.example
-*.key
-
-# 編輯器 / 系統
-.DS_Store
-Thumbs.db
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# 暫存 / 測試輸出
-*.log
-*.tmp
-*.temp
-*.bak
-*.orig
-.playwright-mcp/
-scratchpad/
-tmp/
-.audit-tmp/
-_site/
-playwright-report/
-test-results/
-blob-report/
-
-# Python 工具快取與虛擬環境
-__pycache__/
-*.py[cod]
-.venv/
-venv/
+ios/App/App/public/
+android/app/src/main/assets/public/

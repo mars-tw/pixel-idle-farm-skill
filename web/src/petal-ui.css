@@ -1,0 +1,101 @@
+/* Petal shop · shared reward dialog, local inventory. */
+#farmRewards90.petals91 .rw90-card{width:min(100%,880px)}
+#farmRewards90.petals91 .rw90-body{scroll-padding-block:10px}
+#farmRewards90 .petal-catalog,#farmRewards90 .petal-tools,#farmRewards90 .petal-check{display:grid;gap:10px;align-content:start}
+#farmRewards90 .petal-tools{gap:9px}
+#farmRewards90 .petal-wallet{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+ padding:9px 12px;background:#295941;color:#fff6ce;border:2px solid #194936;
+ box-shadow:inset 0 -3px #204e39,inset 0 2px #558059;border-radius:13px;
+}
+#farmRewards90 .petal-wallet>div{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px}
+#farmRewards90 .petal-brand{font-size:1.06em;letter-spacing:.06em}
+#farmRewards90 .petal-amount,#farmRewards90 .petal-price{
+ display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums;
+ font-size:.98em;font-weight:800;color:#66351c;
+}
+#farmRewards90 .petal-amount{
+ background:#fff4cb;border-radius:30px;box-shadow:inset 0 -3px #efca80;
+ padding:2px 10px 4px 4px;gap:6px;
+}
+#farmRewards90 .petal-amount b{font-size:1.3em}
+#farmRewards90 .petal-coin{width:26px;height:26px;display:inline-block;flex:none;background:url("../assets/generated/r93/icons/petal_coin.png") center/contain no-repeat;image-rendering:pixelated}
+#farmRewards90 .petal-wallet .rw90-earn{background:#ffdc87;border-color:#613519;box-shadow:0 2px #4e331b}
+#farmRewards90 .petal-wallet .rw90-earn:disabled{opacity:1;color:#f9edce;background:#53755f;border-color:#254832;box-shadow:none}
+#farmRewards90 .petal-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#farmRewards90 .petal-tabs button{min-width:0;background:#fff8e5}
+#farmRewards90 .petal-tabs button[aria-pressed=true]{background:#ffe3ac;color:#51331e;border-color:#894918}
+#farmRewards90 .petal-tabs button[aria-pressed=true]::before{content:"✓ ";color:#20553c}
+#farmRewards90 .petal-tip,#farmRewards90 .petal-note{font-weight:600;color:#674629;line-height:1.42}
+#farmRewards90 .petal-note{padding-left:8px;border-left:3px solid #d49839}
+#farmRewards90 .petal-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+#farmRewards90 .petal-product,#farmRewards90 .petal-check{
+ background:#fffaeb;border:2px solid #bf9151;border-radius:13px;padding:12px;
+ box-shadow:inset 0 -3px #f5e7c7;display:flex;flex-direction:column;gap:9px;
+}
+#farmRewards90 .petal-line,#farmRewards90 .petal-receipt{display:flex;align-items:center;gap:13px}
+#farmRewards90 .petal-product .rw90-art{width:clamp(60px,10vw,86px);background:linear-gradient(#eaf5cc,#cadea3);border:2px solid #acc089}
+#farmRewards90 .petal-line small{font-size:.84em;font-weight:600}
+#farmRewards90 .petal-line h3{font-size:1.08em;letter-spacing:.035em;line-height:1.38}
+#farmRewards90 .petal-line>div{flex:1}
+#farmRewards90 .petal-owned{color:#25593b;font-size:.95em}
+#farmRewards90 .petal-price{padding-top:2px}
+#farmRewards90 .petal-detail,#farmRewards90 .petal-stock{font-size:.91em;color:#724525}
+#farmRewards90 .petal-stock{background:#f7eacb;border-radius:8px;display:flex;justify-content:space-between;padding:4px 8px;gap:6px;flex-wrap:wrap}
+#farmRewards90 .petal-buttons{margin-top:auto;display:flex;gap:7px;flex-wrap:wrap}
+#farmRewards90 .petal-buttons button{min-width:54px;flex:1 1 auto;padding-inline:7px;max-width:100%}
+#farmRewards90 .petal-buttons button:disabled{opacity:1;background:#f6e7c2;color:#705234;border-color:#ddc18c;box-shadow:none}
+#farmRewards90 .petal-check{width:min(100%,570px);align-self:center;gap:14px;padding:clamp(10px,2vw,22px)}
+#farmRewards90 .petal-check .rw90-art{width:76px}
+#farmRewards90 .petal-check h3{color:#254e38;font-size:1.12em}
+#farmRewards90 .petal-check .petal-receipt>.petal-coin{transform:scale(1.4);margin:7px}
+#farmRewards90 .petal-bill{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;background:#f7eacb;padding:10px;border-radius:8px;font-variant-numeric:tabular-nums}
+#farmRewards90 .petal-bill b{color:#215539}
+#farmRewards90 .petal-check button{flex:1 0 auto}
+#farmRewards90 .petal-letter{background:#ffdfa0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px;border-radius:10px}
+#farmRewards90 .petal-letter div{flex:1 0 min(175px,100%)}
+#farmRewards90 .petal-letter p{font-size:.9em}
+#farmRewards90 .petal-letter button{padding-inline:8px}
+#farmRewards90.petals91 footer span{overflow-wrap:anywhere;line-height:1.35}
+#farmRewards90.petals91 footer a{min-height:44px;display:flex;align-items:center}
+@media(max-width:630px){
+ #farmRewards90 .petal-items{grid-template-columns:1fr;gap:8px}
+ #farmRewards90 .petal-wallet{padding:7px 8px 9px}
+ #farmRewards90 .petal-wallet>div{gap:6px}
+ #farmRewards90 .petal-product{gap:7px;padding:10px}
+ #farmRewards90 .petal-brand{font-size:.93em}
+ #farmRewards90 .petal-catalog,#farmRewards90 .petal-tools{gap:8px}
+ #farmRewards90 .petal-line{gap:10px}
+ #farmRewards90 .petal-check .rw90-art{width:62px}
+}
+@media(min-width:700px) and (orientation:landscape){
+ #farmRewards90 .petal-catalog{grid-template-columns:minmax(190px,29%) 1fr;align-items:start;gap:14px}
+ #farmRewards90 .petal-tools{position:sticky;top:0}
+ #farmRewards90 .petal-wallet>div{width:100%;justify-content:space-between}
+ #farmRewards90 .petal-wallet button{width:100%}
+ #farmRewards90 .petal-tabs button{padding-inline:3px}
+ #farmRewards90 .petal-product{padding:9px;gap:7px}
+ #farmRewards90 .petal-product .rw90-art{width:58px}
+ #farmRewards90 .petal-line{gap:8px}
+ #farmRewards90 .petal-buttons{gap:5px}
+ #farmRewards90 .petal-buttons button{font-size:.9em;padding-inline:4px}
+}
+@media (min-width:700px) and (max-height:560px){
+ #farmRewards90 .petal-tools{position:static}
+}
+@media (orientation:landscape) and (max-height:500px){
+ #farmRewards90.petals91[open]{--gap:5px;padding-block:max(6px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-bottom))}
+ #farmRewards90.petals91 .rw90-body{padding-block:3px 5px}
+ #farmRewards90.petals91 .petal-product{gap:5px;padding:7px}
+ #farmRewards90.petals91 .petal-check{gap:6px;padding:8px}
+ #farmRewards90.petals91 .petal-check .rw90-art{width:50px}
+ #farmRewards90.petals91 .petal-bill{padding:5px}
+ #farmRewards90.petal-confirming nav{display:none}
+}
+@media(max-width:355px){
+ #farmRewards90 .petal-wallet{gap:6px;padding-inline:7px}
+ #farmRewards90 .petal-wallet button{padding-inline:6px}
+ #farmRewards90 .petal-price{font-size:.94em}
+ #farmRewards90 .petal-brand{display:none}
+ #farmRewards90 .petal-buttons button{font-size:.92em}
+}

@@ -1,0 +1,23 @@
+{
+  "appId": "tw.mars.pixelidlefarm",
+  "appName": "陽光農場",
+  "webDir": "web",
+  "server": {
+    "hostname": "localhost",
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false,
+    "backgroundColor": "#ffffff"
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "backgroundColor": "#FFF3D1"
+  },
+  "packageClassList": [
+    "AdMobPlugin",
+    "AppPlugin",
+    "PreferencesPlugin"
+  ]
+}
