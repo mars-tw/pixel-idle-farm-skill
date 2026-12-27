@@ -35,7 +35,7 @@
     full: "assets/generated/content-r85b/rain-barrel-full.png",
     rainbow: "assets/generated/content-r85b/rainbow-light.png",
   };
-  const HINT = "下雨了，光暫停。田邊雨水桶接滿點一下，雨停有虹光。";
+  const HINT = "光斑暫時消失了。等田邊的水桶滿了，點一下澆田，放晴後就有虹光。";
   function rainbowText(n) { return `放晴了！虹光照 ${n} 格田 ${Math.round(RAINBOW_MS / 1000)} 秒，光裡種、澆、收都有加成。`; }
 
   const whole = (v) => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);

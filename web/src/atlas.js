@@ -29,6 +29,8 @@
       }));
       const art = await fetch(versioned('assets/generated/r83/atlas.json')).then(r => { if (!r.ok) throw Error('R83 atlas unavailable'); return r.json(); });
       state.overrides = art.overrides;
+      // 建築使用新版共用圖集，勿讓舊版 world 圖蓋掉。
+      delete state.overrides.buildings;
       const polish = await fetch(versioned('assets/generated/r84/atlas.json')).then(r => { if(!r.ok)throw Error('R84 atlas unavailable');return r.json(); });
       Object.assign(state.overrides, polish.overrides);
       const fourth = await fetch(versioned('assets/generated/r85/atlas.json')).then(r => { if(!r.ok)throw Error('R85 atlas unavailable');return r.json(); });

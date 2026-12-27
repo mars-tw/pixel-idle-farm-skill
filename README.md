@@ -6,7 +6,7 @@
 
 ## 下載
 
-[App Store](https://apps.apple.com/tw/app/id6819987687)　[Android 安裝檔（APK）](https://github.com/mars-tw/pixel-idle-farm-skill/releases/download/v1.2.1/pixel-idle-farm-skill-1.2.1.apk)
+[App Store](https://apps.apple.com/tw/app/id6819987687)　[Android 安裝檔（APK）](https://github.com/mars-tw/pixel-idle-farm-skill/releases/download/v1.2.2/pixel-idle-farm-skill-1.2.2.apk)
 
 ## 遊戲畫面
 

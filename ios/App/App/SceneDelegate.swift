@@ -72,8 +72,33 @@ final class FarmBridgeViewController: CAPBridgeViewController {
 
     @objc private func tryAgain() {
         guard retry.isEnabled, cover.superview != nil else { return }
-        webView?.reload()
+        loadEntry()
         beginWaiting()
+    }
+
+    // Keep Capacitor's local origin (including the existing localStorage database).
+    // reload() has no committed page to reload on a stalled first navigation.
+    private func loadEntry() {
+        guard let web = webView, let base = bridge?.config.appStartServerURL else { return }
+        let url = base.appendingPathComponent("index.html")
+        web.stopLoading()
+        web.load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData))
+    }
+
+    private func recoverEmptyNavigation(_ current: Int) {
+        guard generation == current, cover.superview != nil, let web = webView,
+              UIApplication.shared.applicationState == .active else { return }
+        let emptyDocument = """
+        document.readyState === 'complete' && document.scripts.length === 0 &&
+        !document.getElementById('startupLoading') && !document.getElementById('mapScene') &&
+        !document.querySelector('dialog[open]') && !window.__farm
+        """
+        web.evaluateJavaScript(emptyDocument) { [weak self] value, error in
+            guard let self, self.generation == current, self.cover.superview != nil,
+                  UIApplication.shared.applicationState == .active,
+                  error == nil, value as? Bool == true else { return }
+            self.loadEntry()
+        }
     }
 
     private func beginWaiting() {
@@ -83,6 +108,10 @@ final class FarmBridgeViewController: CAPBridgeViewController {
         retry.isEnabled = false
         retry.setTitle("正在開啟農場", for: .normal)
         let current = generation
+        // One automatic recovery, only before any game document exists.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 12) { [weak self] in
+            self?.recoverEmptyNavigation(current)
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + 18) { [weak self] in
             guard let self, self.generation == current, self.cover.superview != nil else { return }
             self.activity.stopAnimating()
@@ -101,21 +130,26 @@ final class FarmBridgeViewController: CAPBridgeViewController {
             }
             let test = """
             (() => {
+              // A protected save needs the restore controls, not another blind reload.
+              if (document.querySelector('#r90Recovery[open] button')) return 'recovery';
+              if (document.querySelector('#errorRecovery:not([hidden])')) return 'recovery';
               const map=document.getElementById('mapScene');
-              return !!(document.readyState==='complete' && window.__farm?.state?.()
+              const ready=document.readyState==='complete' && window.__farm?.state?.()
                  && map?.clientWidth>0 && map?.clientHeight>0 && document.getElementById('stoveLaunch')
-                 && !document.getElementById('startupLoading'));
+                 && !document.getElementById('startupLoading');
+              return ready ? 'game' : 'waiting';
             })()
             """
             web.evaluateJavaScript(test) { [weak self] value, error in
                 guard let self, self.generation == current, self.cover.superview != nil else { return }
-                guard error == nil, value as? Bool == true else {
+                guard error == nil, let screen = value as? String, screen == "game" || screen == "recovery" else {
                     self.probe(current)
                     return
                 }
                 self.activity.stopAnimating()
                 self.cover.removeFromSuperview()
                 #if targetEnvironment(simulator)
+                guard screen == "game" else { return }
                 if let folder = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first {
                     let ms = Int(1000 * (ProcessInfo.processInfo.systemUptime - self.since))
                     try? String(ms).write(to: folder.appendingPathComponent("FarmSceneReady.txt"), atomically: true, encoding: .utf8)

@@ -147,6 +147,17 @@ body:has(.world-panel-open) #stoveLaunch{visibility:hidden;pointer-events:none}
 #stoveScene .stove-plots img+img{bottom:20%;left:11%;width:78%;height:78%}
 #stoveLaunch.ready{background:#fff29c;color:#304613;border-color:#705016}
 #stoveScene .stove-art>span{z-index:1}
+#stoveScene .stove-plots .r90-touch[data-ripe]{touch-action:none}
+#stoveScene .stove-plots .r90-touch[data-ripe]:active{filter:brightness(1.18)}
+#stoveScene .stove-plots .r90-touch img:nth-child(3){inset:0 auto auto 0;width:35%;height:35%}
+#stoveScene .stove-controls button[data-stove=catch]{background:#ffeab1;font-size:14px;font-variant-numeric:tabular-nums}
+#stoveScene .stove-controls button[data-stove=catch] span{white-space:nowrap;line-height:1.4}
+#stoveScene .stove-haul{position:absolute;z-index:2;top:6px;right:6px;display:flex;align-items:center;gap:4px;
+  padding:3px 8px;border-radius:8px;max-width:calc(100% - 12px);box-sizing:border-box;
+  background:#243d29f5;color:#fff4bb;font-weight:900;font-size:clamp(14px,3.8vw,18px);
+  line-height:1.25;pointer-events:none;animation:stove-haul-fade 1.6s ease-out forwards}
+#stoveScene .stove-haul img{position:static;width:26px;height:26px;object-fit:contain}
+@keyframes stove-haul-fade{0%{opacity:.35}8%,85%{opacity:1}100%{opacity:0}}
 @media (min-width:760px) and (min-height:560px){#stoveLaunch{min-height:50px;padding-inline:14px;font-size:16px}}
 @media (max-width:580px){#stoveScene .stove-plots>div{max-width:92px}}
 

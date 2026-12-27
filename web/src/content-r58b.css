@@ -103,7 +103,7 @@ body:has(#buildWheel:not([hidden])) #questDock .world-objective-title .qp-step {
 /* 9：小事件、委託與灶台的主要按鈕用主色（黃色），停用時才用灰色。 */
 .r58-card button:not(:disabled),
 .adventure-quest button:not(:disabled),
-.world-modal .recipe-row button:not(:disabled) {
+.world-modal .recipe-row button:not(:disabled):not([data-quantity]) {
   background: #ffcf64 !important;
   background-image: none !important;
   color: #5a3d00 !important;
@@ -508,13 +508,9 @@ body:has(#toast-zone > .toast) #questDock .r63a-main-next small, body:has(#world
   box-shadow: 0 2px 0 rgba(90, 58, 26, .45);
 }
 .world-site[data-project-id="garden"][data-restored="true"]::after {
-  content: ""; position: absolute; left: 6%; right: 6%; bottom: -5px; height: 8px; pointer-events: none;
-  background:
-    radial-gradient(circle at 8% 50%, #ff8fb3 3px, transparent 4px),
-    radial-gradient(circle at 30% 50%, #ffd76a 3px, transparent 4px),
-    radial-gradient(circle at 52% 50%, #ff8fb3 3px, transparent 4px),
-    radial-gradient(circle at 74% 50%, #ffffff 3px, transparent 4px),
-    radial-gradient(circle at 94% 50%, #ffd76a 3px, transparent 4px);
+  content: ""; position: absolute; left: 6%; right: 6%; bottom: -5px; height: 18px; pointer-events: none;
+  background: url("../assets/generated/r88/flowers-64.png") center bottom / 18px 18px space no-repeat;
+  image-rendering: pixelated;
 }
 
 /* R65B（第 5 項）：任務卡不截不蓋不殘影。
@@ -1160,8 +1156,8 @@ body:has(.npc-bubble .r60a-story-choices) .r74a-care-popover { display: none !im
 /* R75 整合：蓄光瓶改成資源列裡的一枚籤、曬架改成農舍旁的地圖物件、折光與催熟改放動作列；原本的浮動 HUD 與田邊泡泡已移除。 */
 .r75a-jar-chip img { width: 20px; height: 20px; object-fit: contain; image-rendering: pixelated; flex: 0 0 auto; }
 .r75a-jar-chip .sub { white-space: nowrap; }
-.r75a-sun-preview { position: absolute; z-index: 9500; display: grid; place-items: center; box-sizing: border-box; text-align: center; border: 3px dashed #ffe070; border-radius: 50%; background: rgba(255, 246, 164, 0.28); color: #4d3508; font-size: 13px; font-weight: 900; text-shadow: 0 1px 0 #fff8d0, 0 0 4px #fff8d0; pointer-events: none; animation: r75aPulse 1s ease-in-out infinite alternate; }
-@keyframes r75aPulse { to { box-shadow: 0 0 18px 6px rgba(255, 229, 112, 0.6); } }
+.r75a-sun-preview { position: absolute; z-index: 9500; display: grid; place-items: center; box-sizing: border-box; pointer-events: none; animation: r75aPulse 1s ease-in-out infinite alternate; }
+@keyframes r75aPulse { to { filter: brightness(1.18) drop-shadow(0 0 3px #ffda6a); } }
 .r75a-beam { position: absolute; z-index: 9600; height: 6px; margin-top: -3px; transform-origin: 0 50%; border-radius: 3px; background: linear-gradient(to right, rgba(255, 244, 170, 0.2), #fff3a0 35%, #ffffff); box-shadow: 0 0 10px 3px rgba(255, 226, 96, 0.75); pointer-events: none; animation: r75aBeam 0.7s ease-out forwards; }
 @keyframes r75aBeam { 0% { clip-path: inset(-14px 100% -14px 0); opacity: 1; } 55% { clip-path: inset(-14px 0 -14px 0); opacity: 1; } 100% { clip-path: inset(-14px 0 -14px 0); opacity: 0; } }
 .r75a-beam-flash { position: absolute; z-index: 9601; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(255, 233, 120, 0.55) 45%, rgba(255, 233, 120, 0) 70%); pointer-events: none; animation: r75aFlash 0.9s ease-out forwards; }
@@ -1200,7 +1196,6 @@ body:has(.npc-bubble .r60a-story-choices) .r74a-care-popover { display: none !im
 .scene-action-btn[data-action="refract"] .sab-t, .scene-action-btn[data-action="ripen"] .sab-t { max-width: 96px; }
 @media (max-width: 600px) {
   .r75a-rack-choices { grid-template-columns: 1fr; }
-  .r75a-sun-preview { font-size: 11px; border-width: 2px; }
   .r75a-map-node span { font-size: 10px; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
@@ -1208,7 +1203,6 @@ body:has(.npc-bubble .r60a-story-choices) .r74a-care-popover { display: none !im
   .r75a-rack-art { width: 88px; margin: 2px auto; }
   .r75a-rack-stage { width: 88px; margin: 2px auto; }
   .r75a-rack-stage > .r75a-rack-art { width: 100%; margin: 0; }
-  .r75a-sun-preview { font-size: 11px; border-width: 2px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .r75a-sun-preview, .r75a-beam, .r75a-beam-flash { animation: none; }
@@ -1278,8 +1272,8 @@ body:has(#worldDialogue:not([hidden])) #questDock:has(> .world-chapter) { flex-d
 }
 
 /* R76A：追光結果、料理成果卡、季節標籤與單格提示去重。 */
-.r40-sun-icon, .r40-sun-secs::before, .r75a-sun-preview::before { font-family: Arial, "Noto Sans Symbols 2", sans-serif; }
-.r75a-sun-preview::before { content: ""; display: inline-block; width: 1.1em; height: 1.1em; margin-right: 3px; vertical-align: -.18em; background: url("../assets/generated/r85/sun-32.png") center/contain no-repeat; image-rendering: pixelated; }
+.r40-sun-icon, .r40-sun-secs::before { font-family: Arial, "Noto Sans Symbols 2", sans-serif; }
+.r75a-sun-preview::before { content: ""; position: absolute; inset: 0; margin: auto; width: min(65%, 32px); height: min(65%, 32px); background: url("../assets/generated/r85/sun-32.png") center/contain no-repeat; image-rendering: pixelated; }
 .r76a-recipe-thumb { width: 48px; height: 48px; image-rendering: pixelated; }
 .r76a-result-card { text-align: center; }
 .r76a-result-image { display: block; width: 96px; height: 96px; object-fit: contain; image-rendering: pixelated; margin: 0 auto 8px; }
@@ -1410,7 +1404,7 @@ html body #questDock#questDock:is(.quest-collapsed,.quest-auto-collapsed,.quest-
 .tile-state-label .r77a-refract-note { color: #8a4b00; }
 .scene-action-btn .r77a-refract-left { display: block; font-size: 10px; font-weight: 700; line-height: 1.2; white-space: nowrap; color: #7a4a12; }
 /* R77A 第 2 項：光落下來要像光——斜射光柱、地面亮斑、光剛落下時由圈心往整格擴散一次；都畫在作物底下，不把作物洗白。 */
-.sun-beam .r77a-sun-shaft { position: absolute; inset: 0; pointer-events: none; clip-path: polygon(4% 0, 24% 0, 79% 81%, 33% 81%); background: linear-gradient(135deg, rgba(255, 226, 140, .34) 0%, rgba(255, 214, 110, .2) 60%, rgba(255, 200, 92, 0) 100%); }
+.sun-beam .r77a-sun-shaft { position: absolute; inset: 0; pointer-events: none; background: url("../assets/generated/r89/sunshaft-384.png") center/100% 100% no-repeat; }
 .sun-beam .r77a-sun-spot { position: absolute; left: 30%; top: 50%; width: 50%; height: 32%; border-radius: 50%; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, rgba(255, 228, 130, .5), rgba(255, 210, 96, .22) 55%, rgba(255, 210, 96, 0) 75%); }
 .sun-beam .r77a-sun-spread { position: absolute; left: 32.73%; top: 25%; width: 45.45%; height: 55.56%; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255, 236, 150, .7), rgba(255, 214, 100, .35) 60%, rgba(255, 214, 100, 0) 72%); animation: r77aSunSpread .7s ease-out both; }
 @keyframes r77aSunSpread { 0% { transform: scale(.15); opacity: .95; border-radius: 50%; } 70% { transform: scale(1.12); opacity: .7; border-radius: 22%; } 100% { transform: scale(1.2); opacity: 0; border-radius: 12%; } }
@@ -1598,7 +1592,7 @@ html[data-performance-tier="low"] .sun-beam.r77a-sun-fading, html.perf-low .sun-
 /* R78B 第 3 項：照顧方式彈窗裡「這次為什麼選這個」那一行，與這次最適合的那一顆。 */
 .r74a-care-popover .r78b-care-why { margin: 3px 0 0; padding: 3px 6px; border-left: 4px solid #c8791a; background: #fff3c4; color: #4a3200; font-size: 11px; font-weight: 800; line-height: 1.35; text-align: left; overflow-wrap: anywhere; }
 .r73a-care-segments .r72a-care.r78b-care-best { box-shadow: inset 0 -3px 0 #e0a52a; }
-.r73a-care-segments .r72a-care.r78b-care-best::after { content: "★"; flex: 0 0 auto; color: #b86a00; font-size: 11px; line-height: 1; }
+.r73a-care-segments .r72a-care.r78b-care-best::after { content: ""; flex: 0 0 12px; height: 12px; background: url("../assets/generated/r93/icons/sparkle.png") center/contain no-repeat; image-rendering: pixelated; }
 /* 彈窗開著的那幾秒，「目標」箭頭先讓開，不壓在彈窗角落。 */
 body:has(.r74a-care-popover) #objectiveArrow { visibility: hidden; }
 
@@ -2076,7 +2070,6 @@ html body #questDock#questDock.r80b-decision-compact .r68a-objective-head .qp-st
 #tileStateLabel { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* 預告圈保留光點，不再重複顯示倒數。 */
 .r75a-sun-preview { font-size: 0 !important; }
-.r75a-sun-preview::before { margin: 0; font-size: 16px; }
 /* 受光中的田也只保留太陽圖示與進度條，倒數文字移到田邊動作列。 */
 .r40-sun-tile .r40-sun-secs { font-size: 0 !important; }
 .r40-sun-tile .r40-sun-secs::before { font-size: 11px; }
@@ -2128,9 +2121,9 @@ html body #questDock#questDock.r80b-decision-compact .r68a-objective-head .qp-st
 /* 以後再說：預設收合，一行標題寫還有幾項。 */
 #adventurePanel .r81c-later { margin: 10px 0 4px; border-top: 1px dashed #d8b778; padding-top: 6px; }
 #adventurePanel .r81c-later > .r81c-later-toggle { display: flex; align-items: center; width: 100%; min-height: 40px; padding: 4px 8px; border: 0; border-radius: 6px; background: transparent; box-shadow: none; color: #75500e; font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; }
-#adventurePanel .r81c-later > .r81c-later-toggle::before { content: "▸"; margin-right: 6px; }
+#adventurePanel .r81c-later > .r81c-later-toggle::before { content: ""; margin-right: 6px; flex: 0 0 18px; height: 18px; background: url("../assets/generated/r95/arrow.png") center/contain no-repeat; image-rendering: pixelated; }
 #adventurePanel .r81c-later.is-open > .r81c-later-toggle { margin-bottom: 6px; }
-#adventurePanel .r81c-later.is-open > .r81c-later-toggle::before { content: "▾"; }
+#adventurePanel .r81c-later.is-open > .r81c-later-toggle::before { rotate: 90deg; }
 #adventurePanel .r81c-later > .r81c-later-body[hidden] { display: none !important; }
 /* ===== R81C 結束 ===== */
 /* ===== R82B（舊麥種兩條專屬玩法）開始 ===== */
@@ -2158,7 +2151,7 @@ html body #questDock#questDock.r80b-decision-compact .r68a-objective-head .qp-st
 .r82c-chore { position: absolute; transform: translate(-50%, -100%); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 52px; min-height: 44px; padding: 3px 6px 4px; border: 2px solid #7a5530; border-radius: 10px; background: rgba(255, 248, 228, .94); color: #4f3519; box-shadow: 0 2px 0 rgba(70, 44, 18, .35); cursor: pointer; animation: r82c-chore-in .35s ease-out both; }
 .r82c-chore .r82c-chore-art { width: 28px; height: 28px; image-rendering: pixelated; pointer-events: none; }
 .r82c-chore b { font-size: 11px; font-weight: 900; line-height: 1.1; white-space: nowrap; }
-.r82c-chore.is-missing-art::before { content: ""; display: block; width: 18px; height: 18px; margin-bottom: 2px; border: 2px dashed #a07a46; border-radius: 50%; background: #f3e2b8; }
+.r82c-chore.is-missing-art::before { content: ""; display: block; width: 22px; height: 22px; margin-bottom: 2px; background: url("../assets/generated/r93/icons/glove.png") center/contain no-repeat; image-rendering: pixelated; }
 .r82c-chore.is-claimed { opacity: .72; }
 .r82c-chore:focus-visible { outline: 3px solid #2f6db3; outline-offset: 2px; }
 @keyframes r82c-chore-in { from { opacity: 0; transform: translate(-50%, -80%); } to { opacity: 1; transform: translate(-50%, -100%); } }
@@ -2374,9 +2367,7 @@ html body:has(.modal.show) #questDock#questDock * { visibility: hidden !importan
 .r78c-scene-change[data-r82b-branch="plant"][data-r82b-stage="ripe"] img { filter: brightness(1.12) saturate(1.22) drop-shadow(0 0 2px #fff7c2) drop-shadow(0 0 6px #ffcf33) drop-shadow(0 2px 0 rgba(84, 55, 14, .5)); }
 .r78c-scene-change[data-r82b-branch="plant"][data-r82b-stage="ripe"]::after {
   content: ""; position: absolute; z-index: 2; inset: -12px -10px 6px; pointer-events: none;
-  background: radial-gradient(circle at 12% 22%, #fffbe0 0 2px, #ffd23f 3px, transparent 6px), radial-gradient(circle at 86% 14%, #fffbe0 0 2.5px, #ffd23f 3.5px, transparent 7px),
-    radial-gradient(circle at 92% 58%, #fffbe0 0 1.5px, #ffd23f 2.5px, transparent 5px), radial-gradient(circle at 8% 64%, #fffbe0 0 1.5px, #ffd23f 2.5px, transparent 5px),
-    radial-gradient(circle at 52% 4%, #fffbe0 0 2px, #ffd23f 3px, transparent 6px);
+  background: url("../assets/generated/r93/icons/sparkle.png") 12% 22%/16px no-repeat, url("../assets/generated/r93/icons/sparkle.png") 92% 58%/12px no-repeat;
   animation: r83b-ripe-glint 1.4s ease-in-out infinite alternate;
 }
 @keyframes r83b-ripe-glint { from { opacity: .55; transform: scale(.96); } to { opacity: 1; transform: scale(1.04); } }
@@ -2385,7 +2376,7 @@ html body:has(.modal.show) #questDock#questDock * { visibility: hidden !importan
 .r78c-scene-change[data-r82b-branch="relic"] img { filter: drop-shadow(0 0 1px #fff6cc) drop-shadow(0 0 4px rgba(242, 193, 78, .95)) drop-shadow(0 2px 0 rgba(42, 31, 18, .45)); }
 .r78c-scene-change[data-r82b-branch="relic"]::after {
   content: ""; position: absolute; z-index: 2; right: -4px; top: -6px; width: 14px; height: 14px; pointer-events: none;
-  background: radial-gradient(circle, #fffbe0 0 2px, #ffd23f 3px, transparent 7px);
+  background: url("../assets/generated/r93/icons/sparkle.png") center/contain no-repeat;
   animation: r83b-ripe-glint 1.6s ease-in-out infinite alternate;
 }
 .r78c-scene-label[data-r82b-branch="relic"] { min-width: 58px; background: rgba(74, 59, 32, .92); border-left-color: #f2c14e; font-size: 11px; }

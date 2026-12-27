@@ -384,7 +384,7 @@
     /* 還沒蓋的格子放一枚淡淡的灰章，看得出這一格要集的是哪一枚。 */
     if (!cell.got) return '<span class="r76c-seal is-empty" aria-hidden="true">' + (cell.icon ? '<img src="' + art(cell.icon) + '" alt="">' : "") + "</span>";
     if (cell.icon) return '<span class="r76c-seal is-got has-art" aria-hidden="true"><img src="' + art(cell.icon) + '" alt=""></span>';
-    return '<span class="r76c-seal is-got" aria-hidden="true"><span class="r76c-glyph">' + (cell.glyph && root.FarmIcon ? root.FarmIcon.html(cell.glyph) : "✓") + "</span></span>";
+    return '<span class="r76c-seal is-got" aria-hidden="true"><span class="r76c-glyph">' + (root.FarmIcon?.html(cell.glyph || "check") || "已蓋") + "</span></span>";
   }
   function bookHtml(state) {
     const sum = summary(state), list = rows(state);

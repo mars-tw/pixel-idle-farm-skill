@@ -162,7 +162,7 @@
       goals: [goal("talk", 1, "找鎮長葛瑞交談", "mayor"), goal("plant", 1, "種下第一格")], reward: reward(12, 2, { wood: 6, stone: 2 }) },
     { id: "c1_first_harvest", chapter: 1, name: "老農班伯的開市小麥", npcId: "elder", description: "交給老農班伯 2 份小麥，讓市集認得農場的新收成。", target: { kind: "npc", id: "elder" }, wants: { wheat: 2 },
       goals: [goal("harvest", 2, "收成老農班伯的開市小麥", "wheat")], reward: reward(16, 6, { wood: 4, stone: 4 }) },
-    { id: "c1_first_meal", chapter: 1, name: "回家的第一餐", npcId: "elder", description: "在農舍灶台做一份農家麥餅，替回家的第一天備好晚餐。", target: { kind: "station", id: "kitchen", tileId: "t10_10" }, wants: {},
+    { id: "c1_first_meal", chapter: 1, name: "回家的第一餐", npcId: "elder", description: "用 2 份小麥，在農舍灶台烤一張農家麥餅。", target: { kind: "station", id: "kitchen", tileId: "t10_10" }, wants: {},
       goals: [goal("cook", 1, "烤一份農家麥餅", "rustic_bread")], reward: reward(20, 4, { wood: 6 }, { fishingRod: true }) },
     { id: "c2_fishing_dock", chapter: 2, name: "河邊有個落腳處", npcId: "elder", description: "用四份木料、兩份石材修好釣台，再試試老農班伯的魚竿。", target: { kind: "river", id: "fishing_dock", tileId: "t2_9" }, wants: {},
       goals: [goal("restore", 1, "修好河畔釣台", "fishing_dock")], reward: reward(16, 4) },
@@ -943,7 +943,7 @@
     }
     sync(state, at(state, now));
     const milestone = (type, data) => typeof root.milestoneCard === "function" ? root.milestoneCard(type, data) :
-      type === "market_open" ? { kind: "milestone", type, title: "市集開放", earned: "16 金與修繕建材", unlocked: "市集訂單與出貨看板", next: "照任務列去灶台做晚餐；訂單看板之後隨時可以接單。" } :
+      type === "market_open" ? { kind: "milestone", type, title: "市集開放", earned: "16 金與修繕建材", unlocked: "市集訂單與出貨看板", next: "照任務列去農舍灶台烤麥餅。想接單，隨時能去看訂單看板。" } :
       type === "chapter_one" ? { kind: "milestone", type, title: "第一章完成", earned: "農場重新有了第一批收成", unlocked: "河畔復興與下一章故事", next: "前往河邊，看看等待修復的設施。" } :
       { kind: "milestone", type, title: `升到 Lv ${data.level}`, earned: `農場等級提升到 ${data.level} 級`, unlocked: "新的作物與農場能力", next: data.actionLabel || "繼續目前任務" };
     const milestones = [];
@@ -1599,7 +1599,7 @@
     const available = !!state.adventure.claimed.c1_first_harvest && !state.adventure.claimed.c1_first_meal;
     const have = Math.max(0, ((state.storage || {}).items || {}).wheat || 0);
     const missing = Math.max(0, 2 - have);
-    return { available, missing, target: missing ? "field" : "kitchen", text: missing ? `回家的第一餐：還差 ${missing} 份小麥，先回田裡收成。` : "做一份自己的晚餐：食材已齊，前往農舍灶台。" };
+    return { available, missing, target: missing ? "field" : "kitchen", text: missing ? `回家的第一餐：還差 ${missing} 份小麥，先回田裡收成。` : "小麥夠了，去農舍灶台烤麥餅吧。" };
   }
   function mainStoryChoice(state, npcId, now) {
     if (!ensure(state, now).ok || !R60_STORY_CHOICES[npcId]) return null;

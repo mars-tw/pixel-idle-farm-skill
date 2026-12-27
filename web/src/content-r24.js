@@ -15,7 +15,7 @@
   const model=A.sharedMealChoices(state,Date.now()),stableToken=interactionToken||token();
   if(model.complete){const box=R.page('雙人共餐手記・完成',`<p class="shared-meal-progress">3／3 張訂單完成</p><section class="shared-meal-history">${history(model)}</section>`,`<button id="sharedMealBack" class="content-secondary">聚餐手記</button><button id="sharedMealFarm" class="content-secondary">回農場</button>`);wireBack(box,state);return box;}
   const order=model.order,selected=model.pairings.find(p=>p.id===selectedId)||model.pairings[0];
-  const guests=order.guests.map(g=>`<span class="shared-guest" data-fulfilled="${g.fulfilled}"><strong>${g.fulfilled?'✓ ':''}${esc(g.name)}</strong>・${esc(g.flavor)}味<small>${g.fulfilled?'本單已完成':'還在等'}</small></span>`).join('');
+ const guests=order.guests.map(g=>`<span class="shared-guest" data-fulfilled="${g.fulfilled}"><strong>${esc(g.name)}</strong>・${esc(g.flavor)}味<small>${g.fulfilled?'已上菜':'還在等'}</small></span>`).join('');
   const tabs=model.pairings.map(p=>`<button type="button" data-pairing-tab="${p.id}" aria-pressed="${p.id===selected.id}">${esc(p.name)}</button>`).join('');
   const result=selected.newlyFulfilled.length?`這次會送到：${selected.newlyFulfilled.map(id=>order.guests.find(g=>g.id===id).name).join('、')}`:'這兩份都已有人吃到，請換一組。';
   const card=`<article class="shared-meal-card" data-shared-pairing="${selected.id}" data-progress="${selected.newlyFulfilled.length}"><h3>${esc(selected.name)}</h3><p>${esc(selected.description)}</p><ul>${selected.requirements.map(n=>`<li data-complete="${n.complete}">${esc(n.name)} ${n.current}／${n.required}</li>`).join('')}</ul><p class="shared-result">${esc(result)}</p></article>`;

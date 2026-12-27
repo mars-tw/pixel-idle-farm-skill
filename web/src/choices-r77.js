@@ -1042,7 +1042,7 @@
     if (v.status === "waiting") return head + '<p class="r77b-quest-title">後續委託<span class="r77b-quest-count">還沒開始</span></p><p class="r77b-hint">' + esc(v.hint) + "</p></div>";
     let html = head + '<p class="r77b-quest-title">後續委託：' + esc(v.name) + '<span class="r77b-quest-count">' + (v.status === "done" ? "三步都完成了" : "已完成 " + v.stepsDone + "/3 步") + "</span></p>"
       + '<ol class="r77b-steps">' + v.steps.map((s) => '<li class="r77b-step is-' + s.status + '" data-r77b-step="' + s.index + '">'
-        + '<span class="r77b-step-name">' + (s.status === "done" ? "✓ " : "") + "第 " + s.index + " 步：" + esc(s.title) + "</span>"
+        + '<span class="r77b-step-name">' + (s.status === "done" ? root.FarmIcon?.html("check") || "已完成 " : "") + "第 " + s.index + " 步：" + esc(s.title) + "</span>"
         + (s.playName ? '<span class="r77b-play">' + esc(s.playName) + "</span>" : "")
         + '<span class="r77b-progress">' + esc(s.progress) + "</span>"
         + (s.status !== "done" ? '<span class="r77b-where">去哪裡做：' + esc(s.where) + "</span>" : "")
@@ -1725,7 +1725,7 @@
         const selected = chosen === route;
         const receipt = selected && q.routeReceipt && q.routeReceipt.length ? q.routeReceipt : null;
         const display = receipt || rows;
-        const lines = display.map((row) => '<li>' + (receipt || row.complete ? "✓ " : "○ ") + esc(row.name) + " " + (receipt ? row.required + "/" + row.required : Math.min(row.current, row.required) + "/" + row.required) + "</li>").join("");
+        const lines = display.map((row) => '<li>' + (receipt || row.complete ? "完成 " : "待辦 ") + esc(row.name) + " " + (receipt ? row.required + "/" + row.required : Math.min(row.current, row.required) + "/" + row.required) + "</li>").join("");
         const reward = q.routeRewards && q.routeRewards[route] ? q.routeRewards[route] : q.reward;
         const consequence = q.routeConsequences && q.routeConsequences[route] ? q.routeConsequences[route] : "";
         return '<section class="r78c-route is-' + route + (selected ? " is-chosen" : "") + '" data-r78c-route="' + route + '"><h4>' + esc(names[route]) + (selected ? '<b data-r78c-chosen>已走這條</b>' : "") + '</h4><ul>' + lines + '</ul><p>報酬：' + esc(routeRewardLabel(reward, state)) + '</p><small>' + esc(consequence) + "</small></section>";

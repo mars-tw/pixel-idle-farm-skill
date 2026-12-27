@@ -174,7 +174,7 @@
   function openFishing(s) {
     stopFishing();
     let view = A.summary(s, Date.now()), casting = false, caughtText = "", lastTick = 0, lastText = "", landed = false;
-    const box = page("池塘的三種脾氣", `<details class="pond-help"><summary>水面線索 ▸</summary><p class="pond-guide">看水面，再決定什麼時候提竿。</p></details>
+    const box = page("池塘的三種脾氣", `<details class="pond-help"><summary>水面線索</summary><p class="pond-guide">看水面，再決定什麼時候提竿。</p></details>
       <div class="pond-stage" data-pose="still" role="img" aria-label="紅白浮標在水面上等魚"><canvas class="pond-effects" aria-hidden="true"></canvas><img class="pond-bobber" src="${art('bobber.png')}" alt="" width="32" height="48"><img class="pond-fisher" src="assets/generated/content-r13/fishing-0.png${window.FARM_VERSION_QUERY||''}" alt="米莉坐在釣台持竿"></div>
       <p class="pond-elapsed" aria-live="off"></p>
       <p class="world-fishing-result" role="status" aria-live="polite"></p>
@@ -189,6 +189,7 @@
       const r = s.adventure.fishingCast ? {ok:true} : A.startFishing(s, Date.now());
       casting = r.ok;
       if (r.ok) {
+        window.FarmAudio?.play("fish_cast");
         box.querySelector('.pond-catch').hidden=true;
         s.adventure.fishingCast.observationVersion=2;
         const learned = !!s.adventure.fishNotes[s.adventure.fishingCast.fishId];
@@ -207,6 +208,7 @@
         const phase = casting && A.observeFishingCast(s.adventure.fishingCast, Date.now());
         const elapsed = '';
         const elapsedBox = box.querySelector('.pond-elapsed'); if (elapsedBox.textContent !== elapsed) elapsedBox.textContent = elapsed;
+        if (phase?.canReel && stage.dataset.reel !== "active") window.FarmAudio?.play("fish_bite");
         const learned = box.dataset.learned === 'true';stage.dataset.reel = phase?.canReel?'active':'wait';
         const assisted=box.querySelector(".pond-help").open;const pose = phase ? phase.pose : "still", label = phase && assisted ? phase.text : "紅白浮標與水面的動靜";
         if (phase && pose === "missed") { const r = A.reelFishing(s, Date.now()); casting = false; caughtText = r.message; }
@@ -235,7 +237,9 @@
     button.onclick = () => {
       if (button.disabled) return;
       if (!casting) { cast(); caughtText = ""; lastText = ""; landed = false; lastTick = 0; cancelAnimationFrame(fishingTimer); update(); return; }
+      window.FarmAudio?.play("fish_reel");
       const r = A.reelFishing(s, Date.now()); casting = false;
+      if (r.ok) window.FarmAudio?.play("fish_up", {delay: .38});
       caughtText = r.ok ? `${r.catch.name} ×1 已放進魚簍。${r.firstCatch ? '河畔筆記多了一頁。' : '這回也認出牠的脾氣了。'}` : r.message;
       resultBox.textContent = caughtText; lastText = "";
       if (r.ok) {

@@ -30,7 +30,7 @@ body[data-handover] .ob[data-kind='tea-porch']{visibility:visible!important}
 .gather-stage .meal-player,.farm-gathering .meal-player{left:35px}
 .gather-stage .meal-person-child,.farm-gathering .meal-person-child{left:256px}
 .gather-stage .shared-dish-label{top:92px;left:153px;width:54px;font-size:12px;line-height:16px;background:#fff6e3ee;z-index:15}
-.plate-landing{position:absolute;width:52px;height:25px;border:2px dashed #d95737;border-radius:50%;transform:translate(-5px,8px);box-sizing:border-box;z-index:8;pointer-events:none}
+.plate-landing{position:absolute;width:52px;height:25px;background:url("../assets/generated/r93/icons/sparkle.png") center/contain no-repeat;image-rendering:pixelated;transform:translate(-5px,8px);box-sizing:border-box;z-index:8;pointer-events:none}
 .plate-trail{display:none}
 .gather-status{gap:8px;border-bottom:1px solid #b38d61;padding-bottom:4px}
 .gather-status span{border:0;background:transparent;padding:2px 0;text-align:left;font-size:12px}
@@ -75,7 +75,7 @@ body[data-delivering='merchant'] .ob[data-npc='merchant'],body[data-delivering='
 .delivery-dots i:first-child{background:#ffb627;border-radius:2px;box-shadow:0 0 0 2px #fff6e3;z-index:1}
 .delivery-dots i:not(:first-child){background:#fff6e3}
 .carry-label[data-anchor='edge']::after{content:'箭頭：先走這個方向';font-size:11px;border-bottom:0}
-.carry-distance::after{content:'➤';display:inline-block;margin-left:6px;color:#8b5e34;rotate:var(--target-angle);font-size:16px}
+.carry-distance::after{content:'';display:inline-block;width:22px;height:12px;margin-left:6px;vertical-align:middle;background:url("../assets/generated/r95/arrow.png") center/contain no-repeat;image-rendering:pixelated;rotate:var(--target-angle)}
 .carry-label{min-height:30px;padding:4px;line-height:16px}
 .handover-parcel{filter:none!important}
 .journal-tastes h3{margin:4px 0 8px;font-size:17px}

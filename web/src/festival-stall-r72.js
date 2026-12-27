@@ -66,7 +66,7 @@
   function starThresholdText() {
     return "一顆星 " + STAR_THRESHOLDS[0].score + " 分・二顆星 " + STAR_THRESHOLDS[1].score + " 分・三顆星 " + STAR_THRESHOLDS[2].score + " 分（三星還要連續答對 " + THREE_STAR_COMBO + " 位、接到 " + THREE_STAR_HOT_SERVED + " 位熱門需求）。" + STAR_FLOOR_RULE_TEXT;
   }
-  /* R78 整合：畫面檢查看到 49 分、45 分也有一顆星，畫面卻只寫「一顆星 50 分」，像是算錯。
+  /* R78 整合：看到 49 分、45 分也有一顆星，畫面卻只寫「一顆星 50 分」，像是算錯。
      保底規則寫進門檻那一行；真的靠保底拿到星的那一場，星星下面再寫一句原因。 */
   const STAR_FLOOR_RULE_TEXT = "沒有答錯、也沒有錯過客人，分數沒到也至少一顆星；同時擺了 " + PERFECT_TWO_STAR_STOCK + " 份以上、答對 " + PERFECT_TWO_STAR_SERVED + " 位以上，至少兩顆星。";
   function starFloorText(result) {
@@ -819,11 +819,11 @@
         if (!body || !title || title.textContent !== "作物評比結果" || !judging) return;
         const view = judgingSummary(judging);
         const escHtml = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
-        const stars = "★".repeat(view.stars) + "☆".repeat(Math.max(0, 3 - view.stars));
+        const stars = view.stars + " 顆星";
         const itemRows = (judging.details || []).map((row) => `<li><b>${escHtml(row.name)}</b>：${escHtml(row.sources && row.sources.length ? row.sources.join("、") : "本次沒有加分")}</li>`).join("");
         const missing = view.rows.filter((row) => !row.got).map((row) => row.label);
         const legacyTip = judging.tip || (missing.length ? "三星要四項；下次先補「" + missing.join("」和「") + "」。" : "五項全拿到了。" );
-        body.innerHTML = `<section class="r80a-result-summary" data-r80a-judge-summary><p class="r80a-result-line r80a-result-stars" aria-label="${view.stars} 顆星">星等：${stars}</p><p class="r80a-result-line">得分：${view.score}／${view.maximum}</p><p class="r80a-result-line">${escHtml(view.advice)}</p></section><div class="r80a-legacy-judge" aria-hidden="true"><p>總分 ${view.score}／${view.maximum}・一星要 1 分、二星要 2 分、三星要 4 分，滿分 5 分</p><p><b>下次提示：</b>${escHtml(legacyTip)}</p><p><b>獎勵：</b>${escHtml(judging.rewardText || "")}</p></div><details class="r80a-result-details" data-r80a-judge-details><summary>看明細</summary><p>星等門檻：一星要 1 分、二星要 2 分、三星要 4 分，滿分 5 分。</p>${judging.stallReputation ? `<p>${escHtml(judging.stallReputation.text)}</p>` : ""}<ul class="r76b-judge-breakdown">${view.rows.map((row) => `<li>${row.got ? "✓" : "○"} ${escHtml(row.label)}</li>`).join("")}</ul>${itemRows ? `<ul>${itemRows}</ul>` : ""}<p><b>獎勵：</b>${escHtml(judging.rewardText || "")}</p></details><button type="button" class="r82a-result-close" data-r82a-result-close>繼續</button>`;
+        body.innerHTML = `<section class="r80a-result-summary" data-r80a-judge-summary><p class="r80a-result-line r80a-result-stars" aria-label="${view.stars} 顆星">星等：${stars}</p><p class="r80a-result-line">得分：${view.score}／${view.maximum}</p><p class="r80a-result-line">${escHtml(view.advice)}</p></section><div class="r80a-legacy-judge" aria-hidden="true"><p>總分 ${view.score}／${view.maximum}・一星要 1 分、二星要 2 分、三星要 4 分，滿分 5 分</p><p><b>下次提示：</b>${escHtml(legacyTip)}</p><p><b>獎勵：</b>${escHtml(judging.rewardText || "")}</p></div><details class="r80a-result-details" data-r80a-judge-details><summary>看明細</summary><p>星等門檻：一星要 1 分、二星要 2 分、三星要 4 分，滿分 5 分。</p>${judging.stallReputation ? `<p>${escHtml(judging.stallReputation.text)}</p>` : ""}<ul class="r76b-judge-breakdown">${view.rows.map((row) => `<li>${row.got ? "有達成" : "還沒達成"}　${escHtml(row.label)}</li>`).join("")}</ul>${itemRows ? `<ul>${itemRows}</ul>` : ""}<p><b>獎勵：</b>${escHtml(judging.rewardText || "")}</p></details><button type="button" class="r82a-result-close" data-r82a-result-close>繼續</button>`;
         const continueButton = body.querySelector("[data-r82a-result-close]");
         if (continueButton) continueButton.onclick = () => { const close = box.querySelector(".world-modal-close"); if (close) close.click(); else { box.classList.remove("show"); box.hidden = true; } };
       }, 0);
@@ -977,7 +977,7 @@
     function renderResult(result) {
       if (!result) { renderStart("這一場已經結束了。"); return; }
       const view = statusFor(state, Date.now());
-      const stars = "★".repeat(result.stars) + "☆".repeat(Math.max(0, 3 - result.stars));
+      const stars = result.stars + " 顆星";
       const grantedText = result.granted && (result.granted.coins || result.granted.medals || result.granted.goldenFlag)
         ? `這次補給：金幣 ${result.granted.coins} 枚${result.granted.medals ? `、祭典獎章 ${result.granted.medals} 枚` : ""}${result.granted.goldenFlag ? "、金色攤位旗" : ""}。`
         : result.stars > 0 ? "這次沒有新的獎勵，先前已經照最高星領過了。" : "這一場的保底 5 金已經領過了，下一場再接再厲。";

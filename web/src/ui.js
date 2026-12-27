@@ -70,7 +70,7 @@
   const ORDER_TRASH_CONFIRM_MS = 5000;
   const SAVE_BACKUP_SUFFIX = "_backup_r31";
   /* 給玩家看的版本號跟商店同一個；底下那個只拿來換掉舊檔案。 */
-  const APP_VERSION = window.FARM_APP_VERSION || "1.2.1";
+  const APP_VERSION = window.FARM_APP_VERSION || "1.2.2";
 
   // ---------- 物品/建材顯示 ----------
   const FX_MAX_PARTICLES = 28;
@@ -84,8 +84,6 @@
   const cropReadySeen = new Set();
   let harvestCombo = 0;
   let harvestComboTimer = null;
-  let audioCtx = null;
-  let audioUnlocked = false;
 
   function itemDef(id) { return window.getItemDef ? window.getItemDef(id) : (window.CROPS[id] || (window.PRODUCTS || {})[id]); }
   function itemIconId(id) { const d = itemDef(id) || (window.MATERIALS || {})[id] || (window.COLLECTIBLES || {})[id]; return (d && d.icon) || "unknown"; }
@@ -447,7 +445,7 @@
     /* R78B 第 6 項：光裡收成改跳「多 1 份」「陽光 +N」兩行大字（FarmSunplay.harvestPopText 從這次收成的結果組出來）；光裡種下、或大字放不出來時維持原本那一行。 */
     const popLines = sun.kind === "harvest" && window.FarmSunplay && window.FarmSunplay.harvestPopText ? window.FarmSunplay.harvestPopText({ sun }) : [];
     if (!(popLines.length && r78bSunPop(Object.assign({ tileId }, c), popLines))) floatText(c.x, c.y - 116, resultText, "#ffe680");
-    playSound("sun");
+    playSound("sun_catch");
     const beam = worldEl && worldEl.querySelector('.sun-beam[data-tile-id="' + tileId + '"]');
     if (beam) { beam.classList.add("caught"); }
     sunSig = "";
@@ -571,7 +569,7 @@
     const r = G.updateSunpatch(state, t);
     if (window.FarmSunplay && window.FarmSunplay.refreshLightCountdown) window.FarmSunplay.refreshLightCountdown(state.sun || {}, t);
     if (r.spawned) {
-      playSound("sunrise");
+      playSound("sun_push", {db: -8});
       if (r.first) {
         /* R85B 第 3 項：手機一次讀不完 35 個字，改短，數字照實際規則（在光裡種、澆：生長時間少三成；在光裡收：多一份）。 */
         const line = "看，陽光照到田上了！在光裡種、澆、收：長快三成，多收一份。";
@@ -611,6 +609,7 @@
     if (!key) return;
     if (cropReadySeen.has(key)) return;
     cropReadySeen.add(key);
+    playSound("crop_pop");
     if (!shouldUseJuiceFx()) return;
     if (el) {
       el.classList.remove("crop-mature-pop");
@@ -665,106 +664,9 @@
     const n = Number(value);
     return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : fallback;
   }
-  function soundVolume() {
-    const settings = ensureSettings();
-    return settings.soundEnabled === false ? 0 : clamp01(settings.soundVolume, 0.55);
-  }
-  function unlockAudio(forceResume) {
-    if (!state) return;
-    const settings = ensureSettings();
-    if (settings.soundEnabled === false) { syncMusic(); return; }
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    try {
-      audioCtx = audioCtx || new Ctx();
-      if (audioCtx.resume && (!audioUnlocked || forceResume || audioCtx.state === "suspended")) audioCtx.resume().catch(() => {});
-      audioUnlocked = true;
-    } catch (e) {}
-    syncMusic();
-  }
-  // R79：背景音樂（田園循環曲）。第一次互動後才播放；
-  // 關掉音效、關掉音樂、音量 0 或切到背景時暫停。檔案不存在或無法解碼時安靜略過。
-  const BGM_SOURCES = [
-    ["assets/audio/r79-sunny-farm-loop.ogg", 'audio/ogg; codecs="vorbis"'],
-    ["assets/audio/r79-sunny-farm-loop.m4a", 'audio/mp4; codecs="mp4a.40.2"'],
-  ];
-  const BGM_GAIN = 0.42;
-  let bgm = null, bgmFailed = false;
-  function musicWanted() {
-    if (!state || !audioUnlocked || bgmFailed) return false;
-    const settings = ensureSettings();
-    return settings.soundEnabled !== false && settings.musicEnabled !== false && soundVolume() > 0 && !document.hidden;
-  }
-  function syncMusic() {
-    if (typeof Audio !== "function") return;
-    const want = musicWanted();
-    if (!want) { if (bgm && !bgm.paused) bgm.pause(); return; }
-    if (!bgm) {
-      const probe = new Audio();
-      const pick = BGM_SOURCES.find(([, type]) => probe.canPlayType && probe.canPlayType(type));
-      if (!pick) { bgmFailed = true; return; }
-      bgm = probe;
-      bgm.loop = true; bgm.preload = "auto";
-      bgm.src = pick[0] + (window.FARM_VERSION_QUERY || "");
-      bgm.addEventListener("error", () => { bgmFailed = true; }, { once: true });
-    }
-    bgm.volume = Math.max(0, Math.min(1, soundVolume() * BGM_GAIN));
-    if (bgm.paused) { const r = bgm.play(); if (r && r.catch) r.catch(() => {}); }
-  }
-  function setupAudioUnlock() {
-    const opts = { once: true, passive: true };
-    ["pointerdown", "keydown", "touchstart"].forEach((ev) => {
-      try { document.addEventListener(ev, unlockAudio, opts); } catch (e) {}
-    });
-    try {
-      document.addEventListener("visibilitychange", () => {
-        if (!document.hidden && audioUnlocked) unlockAudio(true);
-        else syncMusic();
-      });
-    } catch (e) {}
-    try {
-      window.addEventListener("pageshow", () => {
-        if (audioUnlocked) unlockAudio(true);
-      });
-    } catch (e) {}
-  }
-  function playSound(kind) {
-    if (!state || ensureSettings().soundEnabled === false) return;
-    const volume = soundVolume();
-    if (volume <= 0) return;
-    unlockAudio(true);
-    const ctx = audioCtx;
-    if (ctx && ctx.state === "closed") { audioCtx = null; audioUnlocked = false; return; }
-    if (!ctx || !ctx.createOscillator || !ctx.createGain) return;
-    const patterns = {
-      plant: [[260, .035, "triangle", .65], [410, .045, "triangle", .7]],
-      harvest: [[520, .035, "square", .85], [760, .045, "square", .9]],
-      water: [[330, .055, "triangle", .55], [520, .045, "sine", .45]],
-      feed: [[220, .04, "triangle", .55], [330, .055, "triangle", .65]],
-      groom: [[640, .035, "sine", .45], [880, .04, "sine", .5]],
-      coin: [[900, .035, "square", .75], [1180, .045, "square", .8]],
-      order: [[520, .06, "square", .75], [780, .06, "square", .85], [1040, .08, "square", .9]],
-      mail: [[740, .06, "triangle", .75], [620, .06, "triangle", .65]],
-      level: [[440, .06, "triangle", .85], [660, .08, "triangle", .95], [990, .10, "square", 1]],
-      sun: [[784, .07, "sine", .8], [988, .07, "sine", .85], [1319, .12, "triangle", .9]],
-      sunrise: [[523, .09, "sine", .45], [659, .09, "sine", .5], [784, .14, "sine", .55]],
-      ui: [[620, .025, "triangle", .38]],
-    };
-    const seq = patterns[kind] || patterns.coin;
-    let t0 = ctx.currentTime || 0;
-    seq.forEach(([freq, dur, wave, amp], idx) => {
-      try {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = wave || (kind === "water" ? "triangle" : "square");
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.0001, t0 + idx * 0.055);
-        gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, 0.055 * volume * (amp || 1)), t0 + idx * 0.055 + 0.01);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + idx * 0.055 + dur);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(t0 + idx * 0.055); osc.stop(t0 + idx * 0.055 + dur + 0.02);
-      } catch (e) {}
-    });
+  function playSound(kind, options) {
+    window.FarmAudio?.play(kind, options);
+    if (kind === "build") window.FarmAudio?.play("build_done", {delay: .6});
   }
   /* 存不進去就要讓玩家知道，不能安靜地丟掉進度。同一個狀況一分鐘最多講一次；存得進去了再報平安。 */
   let saveTroubleAt = 0;
@@ -1811,7 +1713,7 @@
       if (r.ok) {
         enqueueResultFeedback(r);
         playAction("harvest");
-        playSound("harvest"); playSound("coin"); screenBurst(cx, cy, [crop.icon], { count: Math.min(12, 5 + r.added), distance: 58 }); flyCoinsToHud(cx, cy, 4); harvestComboText(cx, cy);
+        playSound("harvest"); screenBurst(cx, cy, [crop.icon], { count: Math.min(12, 5 + r.added), distance: 58 }); flyCoinsToHud(cx, cy, 4); harvestComboText(cx, cy);
         floatText(cx, cy, "+" + r.added, "#dff5c8", crop.icon);
         if (r.lost > 0) toast("倉庫滿了，有 " + r.lost + " 份" + crop.name + "放不下", "storage");
         if (r.leveled > 0) { levelUpFx(plotEls[i]); playSound("level"); }
@@ -1927,7 +1829,7 @@
             return;
           }
           const r = G.fulfillOrder(state, o.id, now());
-          if (r.ok) { clearPendingOrderTrash(); G.advanceStory(state, "deliver"); orderCompleteFx(el, r.coins); playSound("order"); playSound("coin"); enqueueResultFeedback(r); afterChange(true); renderOrders(); }
+          if (r.ok) { clearPendingOrderTrash(); G.advanceStory(state, "deliver"); orderCompleteFx(el, r.coins); playSound("order"); enqueueResultFeedback(r); afterChange(true); renderOrders(); }
           else toast("作物不足，無法交付");
         };
       const trash = el.querySelector(".trash");
@@ -2003,11 +1905,11 @@
         </div>
         <span class="bu-meter" aria-label="建物等級 ${level} / ${max}">${steps}</span>
         <div class="bu-effect"><b>目前</b> ${escapeHtml(current.effectLabel || def.desc || "")}</div>
-        <div class="bu-effect bu-next">${next ? `<b>下一級</b> ${escapeHtml(next.effectLabel || "效果提升")}` : "✓ 已達最高效果"}</div>
+        <div class="bu-effect bu-next">${next ? `<b>下一級</b> ${escapeHtml(next.effectLabel || "效果提升")}` : "已達最高效果"}</div>
       </div>
       ${next
         ? `<button type="button" class="btn buy small building-upgrade-btn" data-building-id="${escapeHtml(building.id)}" aria-label="升級${escapeHtml(buildingInstanceName(building))}到 Lv ${next.level}" ${affordable ? "" : "disabled"}>升到 Lv ${next.level}</button>`
-        : `<span class="u-maxed">✓ 滿級</span>`}
+        : `<span class="u-maxed">滿級</span>`}
       ${next ? `<div class="bu-costs"><span class="bu-cost-label">升級成本</span>${buildingCostChipsHtml(next.cost)}</div>` : ""}
     </section>`;
   }
@@ -2085,16 +1987,16 @@
         </div>
         ${next
           ? `<div class="u-action"><button class="btn ${cardInfo.reserveRisk ? "ghost" : "buy"} small" ${G.canBuyUpgrade(state, key) ? "" : "disabled"}>${G.canBuyUpgrade(state, key) ? (cardInfo.reserveRisk ? `${fmtNum(next.cost)} 金<small class="u-confirm-note">留種提醒</small>` : `${fmtNum(next.cost)} 金`) : `${fmtNum(next.cost)} 金<small class="u-short-note">（還差 ${fmtNum(shortfall)}）</small>`}</button></div>${cardInfo.reserveRisk ? `<div class="u-next u-spend-all" data-audit="upgrade-spend-all">提醒：升級後剩 ${fmtNum(Math.max(0, state.coins - next.cost))} 金，買一輪種子要 ${fmtNum(cardInfo.roundSeedCost)} 金；仍可開墾。</div>` : ""}`
-          : `<span class="u-maxed">✓ 滿級</span>`}`;
+          : `<span class="u-maxed">滿級</span>`}`;
       if (next) {
-        el.querySelector("button").onclick = () => {
+        el.querySelector("button").onclick = async () => {
           // R35：會把金幣花到 0 時先確認一次。
-          if (cardInfo.reserveRisk && typeof window.confirm === "function" && !window.confirm(`買下「${def.name}」後不足一輪種子成本，確定要買嗎？`)) return;
+          if (cardInfo.reserveRisk && !await window.Farm90.askPlayer("買了「" + def.name + "」，剩下的金幣就不夠再買一輪種子。還要買嗎？", "照樣買")) return;
           const r = G.buyUpgrade(state, key);
           if (r.ok) {
             enqueueSettlement(r.settlement);
             levelUpFx(el); playSound("level");
-            if (key === "plotCount") buildFarm();
+            if (key === "plotCount") { playSound("hoe"); buildFarm(); }
             afterChange(true); renderUpgrades(); renderSeeds();
           } else if (r.reason === "no_coins") toast("金幣不足", "coin");
         };
@@ -2116,7 +2018,7 @@
           <div class="u-name">${escapeHtml(card.name)}</div>
           <div class="u-desc">${escapeHtml(card.effect)}・${escapeHtml(card.status)}</div>
         </div>
-        ${card.done ? `<span class="u-maxed">✓ 已完成</span>` : `<div class="u-action"><button class="btn buy small" ${card.canBuy ? "" : "disabled"}>${escapeHtml(card.buttonText)}</button></div>`}`;
+        ${card.done ? `<span class="u-maxed">已完成</span>` : `<div class="u-action"><button class="btn buy small" ${card.canBuy ? "" : "disabled"}>${escapeHtml(card.buttonText)}</button></div>`}`;
         if (!card.done) {
           el.querySelector("button").onclick = () => {
             const r = card.buy();
@@ -2173,7 +2075,7 @@
     const step = questStepProgress(id, completed);
     const title = id === "first_delivery" && done ? "已交給老農班伯" : q.title;
     return `<div class="quest ${done ? "done" : ""} ${active ? "active" : ""}">
-      <span class="qmark">${done ? "✓" : active ? "➤" : "□"}</span>
+      <span class="qmark">${done ? px("check") : active ? px("flag") : px("note")}</span>
       <span class="qtext"><span>${title}</span><em>${step.done}/${step.total}</em></span></div>`;
   }
   function currentQuestFirst(ids, cur) {
@@ -2340,7 +2242,7 @@
       const isUnlocked = !!unlocked[l.id];
       const isRead = !!read[l.id];
       return `<button type="button" class="letter-list-item ${selectedLetterId === l.id ? "sel" : ""} ${isUnlocked ? "" : "locked"}" data-letter-id="${l.id}" ${isUnlocked ? "" : "disabled"}>
-        <span>${isUnlocked ? (isRead ? "✓" : "●") : px("lock")}</span>
+        <span>${isUnlocked ? (isRead ? px("check") : px("letter")) : px("lock")}</span>
         <b>${idx + 1}. ${escapeHtml(l.title)}</b>
         <em>${isUnlocked ? escapeHtml(l.season || "四季") : "尚未送達"}</em>
       </button>`;
@@ -2514,8 +2416,11 @@
     if (state.settings.smartAssistantCollapsed == null) state.settings.smartAssistantCollapsed = true;
     if (state.settings.offlineSummary == null) state.settings.offlineSummary = true;
     if (state.settings.soundEnabled == null) state.settings.soundEnabled = true; if (state.settings.showDpad == null) state.settings.showDpad = false;
-    if (state.settings.musicEnabled == null) state.settings.musicEnabled = true;
     state.settings.soundVolume = clamp01(state.settings.soundVolume, 0.55);
+    // 舊版只有一個音量。原本靜音的存檔，升級時也要保持安靜。
+    if (state.settings.musicVolume == null && state.settings.soundEnabled === false) state.settings.musicEnabled = false;
+    if (state.settings.musicEnabled == null) state.settings.musicEnabled = true;
+    state.settings.musicVolume = clamp01(state.settings.musicVolume ?? state.settings.soundVolume, 0.55);
     if (!["auto", "high", "low"].includes(state.settings.performanceMode)) state.settings.performanceMode = "auto";
     if (!["small", "medium", "large"].includes(state.settings.textSize)) state.settings.textSize = "medium";
     if (!["fit", "natural"].includes(state.settings.mapViewMode)) state.settings.mapViewMode = "natural";
@@ -2531,16 +2436,13 @@
       <button class="setting-toggle" data-audit="setting-toggle" data-setting-key="${escapeHtml(key)}" data-enabled="${enabled ? "true" : "false"}" aria-label="${escapeHtml(title)}${enabled ? "已開啟" : "已關閉"}">目前：${enabled ? "開" : "關"}</button>
     </div>`;
   }
-  function soundVolumeHtml(volume, enabled) {
-    const pct = Math.round(clamp01(volume, 0.55) * 100);
-    return `<div class="setting-row" data-audit="setting-sound-volume">
-      <div>
-        <div class="setting-title">音量</div>
-        <div class="setting-desc">種田、收成、澆水、餵動物和按按鈕的聲音，一起調大小。</div>
-      </div>
-      <label class="setting-slider" aria-label="音效音量">
-        <input type="range" min="0" max="100" step="5" value="${pct}" data-audit="sound-volume" ${enabled ? "" : "disabled"}>
-        <output id="soundVolumeValue" data-audit="sound-volume-value">${pct}%</output>
+  function volumeSliderHtml(channel, label, volume, enabled) {
+    const pct = Math.round(volume * 100);
+    return `<div class="setting-row" data-audit="setting-${channel}-volume">
+      <div class="setting-title">${label}</div>
+      <label class="setting-slider" aria-label="${label}">
+        <input type="range" min="0" max="100" step="5" value="${pct}" data-channel="${channel}" data-audit="${channel}-volume" aria-label="${label}" ${enabled ? "" : "disabled"}>
+        <output id="${channel}VolumeValue" data-audit="${channel}-volume-value">${pct}%</output>
       </label>
     </div>`;
   }
@@ -2569,7 +2471,9 @@
       </div>
     </div>`;
   }
-  function appVersionHtml() { return `<div class="setting-row"><div class="setting-title">版本 ${escapeHtml(APP_VERSION)}</div></div>`; }
+  function appVersionHtml() {
+    return `<div class="setting-row"><div class="setting-title">陽光農場 ${escapeHtml(APP_VERSION)}</div></div>`;
+  }
   /* 畫面自動切換的紀錄只留給本機開發時查，玩家設定裡不放。 */
   function recordPerformanceEvent(type, reason) {
     perfEventHistory.unshift({ type, at: now(), reason: reason || type });
@@ -2582,8 +2486,8 @@
     const hasBackup = typeof localStorage !== "undefined" && !!localStorage.getItem(backupSaveKey());
     return `<div class="save-manager" data-audit="save-manager">
       <div class="save-manager-title">存檔管家</div>
-      <p>存檔代碼能搬移農場進度。花瓣幣、外觀、裝飾與廣告紀錄不會跟著代碼轉移。</p>
-      <textarea class="save-code" id="saveCodeBox" data-audit="save-code" placeholder="匯出後會產生代碼；匯入時貼上代碼。"></textarea>
+      <p>換手機時，可以用代碼帶走農場進度。花瓣幣、外觀、裝飾和廣告紀錄會留在原本的裝置。</p>
+      <textarea class="save-code" id="saveCodeBox" data-audit="save-code" placeholder="按「匯出存檔」取得代碼，或在這裡貼上代碼。"></textarea>
       <div class="save-actions">
         <button class="btn ghost" id="exportSaveBtn" data-audit="save-export">匯出存檔</button>
         <button class="btn buy" id="importSaveBtn" data-audit="save-import">匯入存檔</button>
@@ -2597,8 +2501,8 @@
       <div class="settings-series-title" id="farmPrivacyTitle">農場與你的資料</div>
       <nav class="settings-series-links" id="settingsSeriesLinks" aria-label="資料說明"><a href="#farmPrivacyStorage">存檔放哪裡</a><a href="#farmPrivacyCollection">資料用途</a><a href="#farmPrivacyOffline">離線遊玩</a></nav>
       <p class="settings-series-copy shown" id="farmPrivacyStorage">遊戲會自動存檔。清除裝置資料前，請先備份農場。匯出的存檔代碼不含花瓣幣、外觀和廣告紀錄，請自己收好。</p>
-      <p class="settings-series-copy" id="farmPrivacyCollection">免註冊開玩。花瓣幣與收藏存在這台裝置。App 裡的廣告都是你自己選要不要看，不會依個人資料投放。動物救援隊是遊戲裡的活動，送出去的是農場小麥，不會扣款，也不是真的捐款。</p>
-      <p class="settings-series-copy" id="farmPrivacyOffline">安裝後可以離線種田、做料理和修復小鎮。觀看廣告需要連網。</p>
+      <p class="settings-series-copy" id="farmPrivacyCollection">不用註冊就能玩。花瓣幣與收藏存在這台裝置。App 裡的廣告都是你自己選要不要看，不會依個人資料投放。動物救援隊是遊戲裡的活動，送出去的是農場小麥，不會扣款，也不是真的捐款。</p>
+      <p class="settings-series-copy" id="farmPrivacyOffline">沒網路也能種田、收成。想看廣告領獎勵時，才需要連上網路。</p>
       <div style="display:flex;gap:12px;flex-wrap:wrap"><a style="display:inline-flex;align-items:center;min-height:44px;color:#30532a;font-weight:700" target="_blank" rel="noopener noreferrer" href="https://mars-tw.github.io/pixel-idle-farm-skill/privacy.html">隱私政策</a><a style="display:inline-flex;align-items:center;min-height:44px;color:#30532a;font-weight:700" target="_blank" rel="noopener noreferrer" href="https://mars-tw.github.io/pixel-idle-farm-skill/support.html">遊戲支援</a></div>
     </section>`;
   }
@@ -2678,7 +2582,7 @@
       Object.keys(state).forEach((k) => delete state[k]);
       Object.assign(state, migrated);
       window.FarmDecor90?.init?.(state);
-      setSaveStatus("匯入成功，正在重新載入。", true);
+      setSaveStatus("進度匯入好了，正在打開農場。", true);
       setTimeout(() => window.location.reload(), 80);
       return true;
     } catch (e) {
@@ -2698,7 +2602,7 @@
       Object.keys(state).forEach((k) => delete state[k]);
       Object.assign(state, migrated);
       window.FarmDecor90?.init?.(state);
-      setSaveStatus("備份已還原，正在重新載入。", true);
+      setSaveStatus("備份還原好了，正在打開農場。", true);
       setTimeout(() => window.location.reload(), 80);
       return true;
     } catch (e) {
@@ -2843,9 +2747,11 @@
     box.innerHTML = [
       settingRowHtml("smartAssistant", "智慧農務助手", "在地圖角落顯示即時行動建議與一鍵前往。", settings.smartAssistant !== false),
       settingRowHtml("offlineSummary", "離線摘要", "離開超過 5 分鐘再回來，會告訴你這段時間長了什麼。", settings.offlineSummary !== false),
-      settingRowHtml("soundEnabled", "音效", "種田、收成、按按鈕時有聲音。", settings.soundEnabled !== false), settingRowHtml("showDpad", "顯示方向鍵", "點地圖即可移動；需要方向鍵時再開啟顯示。", settings.showDpad === true),
-      settingRowHtml("musicEnabled", "背景音樂", "種田時的背景音樂，音量用下面的滑桿調。關掉音效也會一起停。", settings.musicEnabled !== false),
-      soundVolumeHtml(settings.soundVolume, settings.soundEnabled !== false),
+      settingRowHtml("soundEnabled", "音效", "農活、動物叫聲和按鈕聲。", settings.soundEnabled !== false),
+      volumeSliderHtml("sound", "音效音量", settings.soundVolume, settings.soundEnabled !== false),
+      settingRowHtml("musicEnabled", "配樂", "晚上和下雨時，農場會換一首曲子。", settings.musicEnabled !== false),
+      volumeSliderHtml("music", "配樂音量", settings.musicVolume, settings.musicEnabled !== false),
+      settingRowHtml("showDpad", "顯示方向鍵", "點地圖即可移動；需要方向鍵時再開啟顯示。", settings.showDpad === true),
       textSizeHtml(settings.textSize || "medium"),
       // 隱私選項直接可見，畫面、版本與離線回顧收在進階。
       settingsSeriesLinksHtml(),
@@ -2860,22 +2766,22 @@
         ensureSettings();
         state.settings[key] = state.settings[key] === false; if (key === "showDpad") applyShowDpad();
         if (key === "smartAssistant" && state.settings.smartAssistant) state.settings.smartAssistantCollapsed = true;
-        if (key === "soundEnabled" && state.settings.soundEnabled !== false) { unlockAudio(true); playSound("ui"); }
-        else playSound("ui");
-        syncMusic();
+        window.FarmAudio?.sync();
+        playSound("ui_tap");
         renderSettingsPanel();
         renderSmartAssistant(true);
         scheduleSave();
       };
     });
-    box.querySelectorAll("[data-audit='sound-volume']").forEach((slider) => {
+    box.querySelectorAll(".setting-slider input[data-channel]").forEach((slider) => {
+      const key = slider.dataset.channel + "Volume";
       const update = (preview) => {
         ensureSettings();
-        state.settings.soundVolume = clamp01(Number(slider.value) / 100, 0.55);
-        const out = $("soundVolumeValue");
-        if (out) out.textContent = Math.round(state.settings.soundVolume * 100) + "%";
-        if (preview && state.settings.soundEnabled !== false) { unlockAudio(true); playSound("ui"); }
-        syncMusic();
+        state.settings[key] = clamp01(Number(slider.value) / 100, 0.55);
+        const out = $(key + "Value");
+        if (out) out.textContent = Math.round(state.settings[key] * 100) + "%";
+        window.FarmAudio?.sync();
+        if (preview && key === "soundVolume") playSound("ui_tap");
         scheduleSave();
       };
       slider.oninput = () => update(false);
@@ -2887,7 +2793,6 @@
         ensureSettings();
         state.settings.textSize = btn.dataset.textSize || "medium";
         applyTextSize();
-        playSound("ui");
         renderSettingsPanel();
         scheduleSave();
       };
@@ -2905,7 +2810,6 @@
         if (beforeTier !== afterTier) {
           recordPerformanceEvent(afterTier === "low" ? "downgrade" : "restore", "player-" + nextMode);
         }
-        playSound("ui");
         renderSettingsPanel();
         scheduleSave();
       };
@@ -2950,7 +2854,7 @@
       <div class="sa-head">
         <span class="sa-skin sa-skin-${assistantSkin}" aria-hidden="true"></span>
         <span class="sa-copy"><b>智慧農務助手</b><small>${assistantStatus}</small></span>
-        <button class="sa-icon-btn" data-audit="assistant-collapse" title="${collapsed ? "展開" : "收合"}" aria-label="${collapsed ? "展開智慧農務助手" : "收合智慧農務助手"}">${collapsed ? "▾" : "▴"}</button>
+        <button class="sa-icon-btn" data-audit="assistant-collapse" title="${collapsed ? "展開" : "收合"}" aria-label="${collapsed ? "展開智慧農務助手" : "收合智慧農務助手"}">${collapsed ? "展開" : "收合"}</button>
         <button class="sa-icon-btn" data-audit="assistant-close" title="關閉" aria-label="關閉智慧農務助手">×</button>
       </div>
       <div class="sa-list">${rows}</div>`;
@@ -3045,7 +2949,7 @@
       const unlocked = !!((mail.unlocked || {})[l.id]);
       const read = !!mailRead[l.id];
       return `<div class="quest ${read ? "done" : ""} ${unlocked && !read ? "active" : ""}">
-        <span class="qmark">${read ? "✓" : unlocked ? "●" : px("lock")}</span>
+        <span class="qmark">${read ? px("check") : unlocked ? px("letter") : px("lock")}</span>
         <span class="qtext"><span>${escapeHtml(l.title)}</span><em>${unlocked ? (read ? "已讀" : "新信") : "未送達"}</em></span></div>`;
     }).join("");
     const ch5Html = ch4AllDone ? `
@@ -3064,7 +2968,7 @@
         }), 3)}</div>
         <button type="button" class="btn ghost small story-mail-btn" id="openLettersFromStory">打開信箱</button>
       </div>` : "";
-    const activeQuestHtml = cur ? `<div class="quest active story-current" data-audit="story-current"><span class="qmark">➤</span><span class="qtext"><span>${escapeHtml(cur.title)}</span><em>${questStepProgress(cur.id, completed).done}/${questStepProgress(cur.id, completed).total}</em></span></div><button type="button" class="btn buy small story-next-go" data-audit="story-next-go">前往下一段劇情</button>` : "";
+    const activeQuestHtml = cur ? `<div class="quest active story-current" data-audit="story-current"><span class="qmark">${px("flag")}</span><span class="qtext"><span>${escapeHtml(cur.title)}</span><em>${questStepProgress(cur.id, completed).done}/${questStepProgress(cur.id, completed).total}</em></span></div><button type="button" class="btn buy small story-next-go" data-audit="story-next-go">前往下一段劇情</button>` : "";
     box.innerHTML = `<div class="story-card">
       <div class="story-kicker">${kicker}</div>
       <div class="story-title">${title}</div>
@@ -3555,6 +3459,22 @@
     if (el.dataset.weather === wId) return;
     el.dataset.weather = wId;
     el.className = wId === "clear" ? "" : wId;
+    // 每次換天候才重新排一次。每一粒都從四格圖集中播放，低效能時減少密度。
+    el.replaceChildren();
+    if (!["rain", "storm", "snow"].includes(wId)) return;
+    const snow = wId === "snow";
+    const count = wId === "storm" ? 46 : snow ? 22 : 29;
+    const motes = document.createDocumentFragment();
+    for (let i = 0; i < count; i++) {
+      const mote = document.createElement("i");
+      const period = snow ? 3.6 + Math.random() * 2.1 : (wId === "storm" ? .46 : .74) + Math.random() * .24;
+      mote.style.left = ((i * 61.803) % 100).toFixed(1) + "%";
+      mote.style.top = (Math.random() * (snow ? 55 : 70)).toFixed(1) + "%";
+      mote.style.setProperty("--period", period.toFixed(2) + "s");
+      mote.style.setProperty("--delay", (-period * Math.random()).toFixed(2) + "s");
+      motes.appendChild(mote);
+    }
+    el.appendChild(motes);
   }
   function updateMap(t) {
     updateSeasonAmbient(t);
@@ -3715,6 +3635,7 @@
         const cx = (baseX + spread + rx) * TILE, baselineY = (baseY + ry) * TILE;
         const vx = Math.cos(t * sp + ph);                  // x 速度方向
         const moving = Math.abs(vx) > 0.45;
+        if (moving && (a.type === "cow" || a.type === "sheep")) window.FarmAudio?.bell();
         const status = G.animalStatus(state, a, t);
         const col = Math.floor(t / 320) % 2 === 0 ? "a" : "b";
         // 移動中沿用基礎 walk 幀；靜止時開心用 animals_care 開心姿態，其餘用基礎 idle 幀
@@ -3833,7 +3754,7 @@
     const iv = setInterval(() => { f++; if (f > 5) { clearInterval(iv); sp.remove(); return; } paint(); }, 75);
     setTimeout(() => { clearInterval(iv); sp.remove(); }, 650);
   }
-  function spawnRing(tileId, valid) { spawnVfx(tileId, valid ? "valid_ring" : "invalid_ring", { scale: 1, startFrame: valid ? 2 : 0 }); } // R38 整合：valid_ring 第 0、1 格是實心白圓，畫面檢查截圖看起來像缺圖
+  function spawnRing(tileId, valid) { if (!valid) playSound("ui_error"); spawnVfx(tileId, valid ? "valid_ring" : "invalid_ring", { scale: 1, startFrame: valid ? 2 : 0 }); } // R38 整合：valid_ring 第 0、1 格是實心白圓，截圖看起來像缺圖
   function stationTileOf(type) { const t = state.map.tiles.find((x) => x.station === type); return t ? t.id : null; }
 
   // ---------- 玩家定位 / camera / 移動 ----------
@@ -4529,7 +4450,7 @@
     const r = G.buildBuilding(state, tileId, type, now());
     if (r.ok) {
       playAction("hoe");
-      playSound("ui");
+      playSound("build");
       spawnVfx(tileId, "soil_dust");
       toast(def.name + "蓋好了", def.icon);
       state.interaction.buildType = null;
@@ -4788,7 +4709,7 @@
       if (r.ok) {
         G.advanceStory(state, "deliver");
         spawnVfx(tile.id, "product_pop");
-        playSound("order"); playSound("coin");
+        playSound("order");
         enqueueResultFeedback(r);
         afterChange(true); renderOrders();
       } else toast("交付條件不足");
@@ -4856,7 +4777,7 @@
     const tileId = bld.tileId || state.player.tileId;
     const r = G.collectHome(state, bld.id, now());
     if (r.total > 0) {
-      playAction("collect"); spawnVfx(tileId, "product_pop"); toast("收集 " + r.total);
+      playAction("collect"); playSound("collect"); spawnVfx(tileId, "product_pop"); toast("收集 " + r.total);
       hideObjectBubble(); afterChange(true);
     } else toast("尚無可收集產物");
   }
@@ -4899,8 +4820,8 @@
     else if (action === "water") r = G.waterAnimal(state, animalId, now());
     else if (action === "groom") r = G.groomAnimal(state, animalId, now());
     if (!r || !r.ok) { toast("現在不能執行"); renderSceneActionsForSelection(); return; }
-    if (action === "collect") { playAction("carry"); playSound("coin"); spawnVfx(tileId, "product_pop"); toast("收集 " + (r.added || 0) + " " + itemName(r.product)); }
-    if (action === "feed") { playAction("sow"); playSound("feed"); spawnVfx(tileId, "feed_bits", { sheet: "care_vfx" }); toast("餵食 +" + itemName(r.product)); G.advanceStory(state, "care_animal", now()); }
+    if (action === "collect") { playAction("carry"); playSound(r.product === "milk" ? "milk" : "collect"); spawnVfx(tileId, "product_pop"); toast("收集 " + (r.added || 0) + " " + itemName(r.product)); }
+    if (action === "feed") { playAction("sow"); playSound("feed"); if (r.product === "egg") playSound("hen_scared", {delay: .2}); spawnVfx(tileId, "feed_bits", { sheet: "care_vfx" }); toast("餵食 +" + itemName(r.product)); G.advanceStory(state, "care_animal", now()); }
     if (action === "water") { playAction("water"); playSound("water"); spawnVfx(tileId, "water_splash", { sheet: "care_vfx" }); toast("澆水"); G.advanceStory(state, "care_animal", now()); }
     if (action === "groom") { playAction("build"); playSound("groom"); spawnVfx(tileId, "groom_sparkle", { sheet: "care_vfx" }); toast("梳理"); G.advanceStory(state, "care_animal", now()); }
     hideObjectBubble();
@@ -4992,7 +4913,7 @@
       const b = state.buildings.find((x) => x.structureId === s.id);
       if (b) {
         const r = G.collectHome(state, b.id, t);
-        if (r.total > 0) { playAction("collect"); spawnVfx(state.player.tileId, "product_pop"); toast("收集 " + r.total + " 份產物", "basket"); afterChange(true); }
+        if (r.total > 0) { playAction("collect"); playSound("collect"); spawnVfx(state.player.tileId, "product_pop"); toast("收集 " + r.total + " 份產物", "basket"); afterChange(true); }
         else { playAction("use"); toast("現在沒東西可以收，先買隻動物或餵餵牠們吧"); }
       }
     } else if (s.interaction === "shop") {
@@ -5031,7 +4952,7 @@
       }
       playAction("build", state.player.facing); spawnVfx(state.player.tileId, "soil_dust");
       const r = G.repairBridge(state, now());
-      if (r.ok) { toast("斷橋修好了！東林空地解鎖", "bridge"); buildStaticObjects(); paintGround(); afterChange(true); renderTileContext(); renderQuestDock(); }
+      if (r.ok) { playSound("build"); toast("斷橋修好了！東林空地解鎖", "bridge"); buildStaticObjects(); paintGround(); afterChange(true); renderTileContext(); renderQuestDock(); }
     });
   }
   // Stage 5：事件點 — 走過去觸發，首次給一次性獎勵 + 推進故事
@@ -5370,7 +5291,7 @@
       if (r.ok) { if (!animationStarted) playAction("water", face); spawnVfx(tileId, "water_droplets"); waterSplashFx(tileId); playSound("water"); G.advanceStory(state, "water"); if (r.sun) sunCatchFx(tileId, r.sun); toast(r.sun ? "在光裡澆水：" + sunGrowthResultText(r.sun) : "澆水變濕土加速", "drop"); afterChange(false); }
     } else if (action === "clear") {
       const r = G.clearObstacle(state, tileId);
-      if (r.ok) { if (!animationStarted) playAction("hoe", face); playSound("ui"); spawnVfx(tileId, "soil_dust"); G.advanceStory(state, "clear"); toast("清除 " + window.OBSTACLES[r.cleared].name + "，得建材", "clear"); afterChange(true); buildStaticObjects(); paintGround(); renderTileContext(); }
+      if (r.ok) { if (!animationStarted) playAction("hoe", face); playSound(r.cleared === "rock" ? "rock" : "chop"); spawnVfx(tileId, "soil_dust"); G.advanceStory(state, "clear"); toast("清除 " + window.OBSTACLES[r.cleared].name + "，得建材", "clear"); afterChange(true); buildStaticObjects(); paintGround(); renderTileContext(); }
       else if (r.reason === "no_coins") { spawnRing(tileId, false); toast("金幣不足", "coin"); }
     } else if (action === "build") {
       const type = state.interaction.buildType;
@@ -5378,7 +5299,7 @@
       const r = type ? G.buildBuilding(state, tileId, type, t) : { ok: false, reason: "missing_type" };
       if (r.ok) {
         if (!animationStarted) playAction("hoe", face);
-        spawnVfx(tileId, "soil_dust"); playSound("ui");
+        spawnVfx(tileId, "soil_dust"); playSound("build");
         toast(`${def.name}蓋好了`, def.icon);
         state.interaction.buildType = null;
         afterChange(true); buildMap(); renderTileContext(); showBuildCatalog();
@@ -5390,7 +5311,7 @@
     } else if (action === "collect") {
       const b = state.buildings.find((x) => x.id === tile.buildingId);
       if (b) { const r = G.collectHome(state, b.id, t); // 只收「這一家」（per-building）
-        if (r.total > 0) { playAction("collect", face); spawnVfx(tileId, "product_pop"); toast("收集 " + r.total + " 份產物", "basket"); afterChange(true); }
+        if (r.total > 0) { playAction("collect", face); playSound("collect"); spawnVfx(tileId, "product_pop"); toast("收集 " + r.total + " 份產物", "basket"); afterChange(true); }
         else { spawnRing(tileId, false); toast("這裡還沒有可收集的產物"); } renderTileContext(); }
     }
     updateMap(now());
@@ -5457,7 +5378,7 @@
           if (r.ok) {
             const cfg = (window.NPC_REQUESTS || {})[tile.npc];
             const doneLine = r.doneLine || (cfg && cfg.flavorDone && cfg.flavorDone[0]) || "謝謝你！";
-            orderCompleteFx($("tileContext"), r.coins); playSound("order"); playSound("coin");
+            orderCompleteFx($("tileContext"), r.coins); playSound("order");
             toast(npc.name + "：「" + doneLine + "」金幣 +" + fmtNum(r.coins), "gift");
             pushDialogueLog({ name: npc.name, line: doneLine });
             playAction("use", state.player.facing); afterChange(true); renderTileContext();
@@ -5595,7 +5516,7 @@
     box.querySelectorAll(".bbtn").forEach((b) => {
       b.onclick = () => {
         const r = G.buildBuilding(state, tile.id, b.dataset.type, now());
-        if (r.ok) { playAction("hoe"); playSound("ui"); toast(window.BUILDINGS[b.dataset.type].name + "蓋好了", window.BUILDINGS[b.dataset.type].icon); afterChange(true); buildMap(); renderTileContext(); }
+        if (r.ok) { playAction("hoe"); playSound("build"); toast(window.BUILDINGS[b.dataset.type].name + "蓋好了", window.BUILDINGS[b.dataset.type].icon); afterChange(true); buildMap(); renderTileContext(); }
         else if (r.reason === "cost") toast("資源不足");
         else if (r.reason === "locked") toast("等級不足", "lock");
         else if (r.reason === "max_count") toast("這種建築已達上限");
@@ -5661,7 +5582,7 @@
       const r = G.collectAnimal(state, btn.dataset.id, now());
       if (r.ok) {
         playAction("carry");
-        playSound("coin");
+        playSound(r.product === "milk" ? "milk" : "collect");
         if (r.tier !== "normal") spawnVfx(tile.id, "quality_sparkle", { scale: 1.1, sheet: "care_vfx" });
         toast("收集 " + r.added + " " + itemName(r.product), itemIconId(r.product));
         afterChange(true); renderTileContext(); updateMap(now());
@@ -5670,7 +5591,7 @@
     box.querySelectorAll(".afeed").forEach((btn) => btn.onclick = () => {
       const r = G.feedAnimal(state, btn.dataset.id, now());
       if (r.ok) {
-        playAction("sow"); playSound("feed"); spawnVfx(tile.id, "feed_bits", { sheet: "care_vfx" });
+        playAction("sow"); playSound("feed"); if (r.product === "egg") playSound("hen_scared", {delay: .2}); spawnVfx(tile.id, "feed_bits", { sheet: "care_vfx" });
         const extra = r.collectedFirst && r.collectedFirst.added ? "（另收 " + r.collectedFirst.added + " 份已成熟的）" : "";
         toast("餵飽了，" + itemName(r.product) + " +1" + extra + "・親密度 " + r.affinity.toFixed(0), "bowl");
         G.advanceStory(state, "care_animal", now());
@@ -5698,7 +5619,7 @@
     });
     box.querySelectorAll(".abuy").forEach((btn) => btn.onclick = () => {
       const r = G.buyAnimal(state, btn.dataset.bid, btn.dataset.type, now());
-      if (r.ok) { playSound("ui"); toast("新動物入住！", "chick"); afterChange(true); renderTileContext(); }
+      if (r.ok) { playSound("collect"); toast("新動物入住！", "chick"); afterChange(true); renderTileContext(); }
       else if (r.reason === "no_coins") toast("金幣不足", "coin");
       else if (r.reason === "full") toast("已達容量上限");
       else if (r.reason === "locked") { toast("尚未達到解鎖等級", "lock"); renderTileContext(); }
@@ -5761,8 +5682,13 @@
     const dt = (t - player.last) / 1000; player.last = t;
     const action = state.player.action;
     if (action === "walk") {
+      const previous = player.frame;
       player.fps = 8; player.acc += dt; const step = 1 / player.fps;
       while (player.acc >= step) { player.acc -= step; player.frame = (player.frame + 1) % 6; }
+      if (player.frame !== previous && (player.frame === 1 || player.frame === 4)) {
+        const tile = G.getTileById(state, state.player.tileId);
+        playSound(tile?.bridge ? "step_wood" : tile?.terrain === "grass" ? "step_grass" : "step_dirt");
+      }
       paintPlayer("walk", WALK_ROW[state.player.facing] || "walk_down", player.frame, false);
       return;
     }
@@ -5854,7 +5780,6 @@
   function syncFixedLayerAvoidance() {
     updateFixedBottomInset();
     syncSceneActionBarInset();
-    syncBottomBanners(); // R72.1（R72-10）：旋轉/縮放後重算橫幅堆疊偏移
   }
   function setPrimaryPointerClass() {
     const primaryCoarse = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
@@ -6212,20 +6137,6 @@
       return { ok: false, reason: "save_failed", error: e };
     }
   }
-  // R72.1（R72-10）：錯誤恢復與 PWA 更新橫幅同座標——同時顯示時把更新橫幅往上堆疊
-  // （偏移＝錯誤橫幅實高＋8px），互不遮蓋；任一收合即復位。mock DOM 守衛式呼叫。
-  function syncBottomBanners() {
-    try {
-      const er = $("errorRecovery"), pwa = $("pwaUpdate");
-      if (!pwa || !pwa.style) return;
-      if (!er || er.hidden || pwa.hidden || typeof er.getBoundingClientRect !== "function") {
-        pwa.style.bottom = "";
-        return;
-      }
-      const h = (er.getBoundingClientRect() || {}).height || 0;
-      pwa.style.bottom = "calc(var(--fixed-bottom-inset, 0px) + " + Math.round(16 + h + 8) + "px)";
-    } catch (e) {}
-  }
   function showErrorRecovery(error) {
     const saveResult = safeSaveNow();
     try {
@@ -6233,7 +6144,6 @@
       box.hidden = false;
       box.dataset.saved = saveResult && saveResult.ok ? "true" : "false";
       box.dataset.errorName = error && error.name ? error.name : "error";
-      syncBottomBanners();
     } catch (e) {}
     return saveResult;
   }
@@ -6254,6 +6164,7 @@
     if (document.body?.classList?.contains("modal-open") && !document.querySelector(".modal.show")) setModalBackgroundInert(false);
     const t = now();
     const weatherChanged = G.updateWeather(state, t);
+    window.FarmAudio?.scene(t);
     const seasonChanged = G.updateSeason ? G.updateSeason(state, t) : false;
     if (state.level >= (window.SEASON_UNLOCK_LEVEL || 6) && state.season && state.season.untilMs) {
       const remaining = state.season.untilMs - t;
@@ -6318,6 +6229,7 @@
     function pause() {
       if (asleepAt90 !== null || !state) return;
       asleepAt90 = now();
+      window.FarmAudio?.pause(true);
       clearTimeout(saveTimer); saveTimer = null;
       state.lastSeenAt = asleepAt90;
       window.save(state);
@@ -6327,6 +6239,7 @@
       perfNeedsBaseline = true;
       state.lastSeenAt = asleepAt90;
       asleepAt90 = null;
+      window.FarmAudio?.pause(false);
       const summary = G.applyOffline(state, now());
       recordOfflineSummary(summary);
       saveGame();
@@ -6383,7 +6296,7 @@
     if (window.FarmWorld) window.FarmWorld.prepare(state);
     applyTextSize();
     applyPerformanceMode();
-    setupAudioUnlock();
+    window.FarmAudio?.bind(() => state);
     setupErrorRecovery();
     setupVisibilityLifecycle();
     selectedSeed = state.selectedSeed && window.CROPS[state.selectedSeed] ? state.selectedSeed : "wheat";
@@ -6525,7 +6438,7 @@
       },
       vfxSpawns: () => vfxSpawnCount,
       sunTick: () => updateSunpatchTick(now()),
-      musicInfo: () => ({ wanted: musicWanted(), src: bgm ? bgm.src : null, paused: bgm ? bgm.paused : true, volume: bgm ? bgm.volume : 0, failed: bgmFailed }),
+      musicInfo: () => window.FarmAudio?.info(),
       activeTab: () => { const b = document.querySelector(".side-tab.sel"); return b ? b.dataset.tab : null; },
       stationTile: (type) => stationTileOf(type),
       applyPromoScene,
@@ -6567,7 +6480,7 @@
     const loc = window.location, nativeApp = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
     const localDev = !nativeApp && (!loc || loc.protocol === "file:" || (loc.protocol === "http:" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(loc.hostname)));
     if (!localDev) {
-      for (const key of ["player", "playerTileId", "playerAction", "openLetters", "touchFarmPreview", "assistantSuggestions", "renderSettings", "lastOfflineSummary", "exportSaveCode", "importSaveCode", "restoreBackupSave", "performanceInfo", "setPerformanceMode", "setTextSize", "pwaVersion", "showErrorRecovery", "focusQuestTarget", "deliveryDistance", "vfxSpawns", "sunTick", "musicInfo", "activeTab", "stationTile", "applyPromoScene", "settlementStatus"]) delete window.__farm[key];
+      for (const key of ["player", "playerTileId", "playerAction", "openLetters", "touchFarmPreview", "assistantSuggestions", "renderSettings", "lastOfflineSummary", "exportSaveCode", "importSaveCode", "restoreBackupSave", "performanceInfo", "setPerformanceMode", "setTextSize", "showErrorRecovery", "focusQuestTarget", "deliveryDistance", "vfxSpawns", "sunTick", "musicInfo", "activeTab", "stationTile", "applyPromoScene", "settlementStatus"]) delete window.__farm[key];
     }
     window.FarmDecor90?.init?.(state);
     window.FarmCloud90?.init?.(state);
@@ -6588,8 +6501,9 @@
 
   function bindToolbar() {
     $("harvestAllBtn").onclick = () => {
-      const r = G.harvestAll(state, now());
-      if (r.totalAdded > 0) { enqueueSettlement(r.settlement); const c = elementCenter($("mapScene")); screenBurst(c.x, c.y, ["crop_wheat", "crop_carrot", "crop_tomato"], { count: 16, distance: 88 }); flyCoinsToHud(c.x, c.y, 5); harvestComboText(c.x, c.y); playSound("harvest"); playSound("coin"); toast("收成 " + r.totalAdded + " 個作物", "basket"); if (r.totalLost) toast("倉庫滿了，有 " + r.totalLost + " 份放不下", "storage"); afterChange(true); }
+      const occupied = () => state.plots.filter(p => p.cropId).length;
+      const before = occupied(), r = G.harvestAll(state, now());
+      if (r.totalAdded > 0) { enqueueSettlement(r.settlement); const c = elementCenter($("mapScene")); screenBurst(c.x, c.y, ["crop_wheat", "crop_carrot", "crop_tomato"], { count: 16, distance: 88 }); flyCoinsToHud(c.x, c.y, 5); harvestComboText(c.x, c.y); playSound("harvest", {count: before - occupied()}); toast("收成 " + r.totalAdded + " 個作物", "basket"); if (r.totalLost) toast("倉庫滿了，有 " + r.totalLost + " 份放不下", "storage"); afterChange(true); }
       else toast("沒有成熟的作物");
     };
     $("sellAllBtn").onclick = () => {
@@ -6611,7 +6525,7 @@
     // 收集全部動物產物
     $("collectAllBtn").onclick = () => {
       const r = G.collectAllAnimals(state, now());
-      if (r.total > 0) { playAction("carry"); const c = elementCenter($("collectAllBtn")); screenBurst(c.x, c.y, ["xp"], { count: 10, distance: 58 }); playSound("coin"); toast("收集 " + r.total + " 份產物", "basket"); afterChange(true); renderTileContext(); updateMap(now()); }
+      if (r.total > 0) { playAction("carry"); const c = elementCenter($("collectAllBtn")); screenBurst(c.x, c.y, ["xp"], { count: 10, distance: 58 }); playSound("collect"); toast("收集 " + r.total + " 份產物", "basket"); afterChange(true); renderTileContext(); updateMap(now()); }
       else toast("目前沒有可收集的產物");
     };
     $("spriteToggle").onclick = () => {
@@ -6635,13 +6549,14 @@
     $("howToBtn").onclick = () => openModal("howToModal", "#howToOk");
     $("howToOk").onclick = () => closeModal("howToModal");
     $("offlineOk").onclick = () => closeModal("offlineModal");
-    if ($("errorContinue")) $("errorContinue").onclick = () => { $("errorRecovery").hidden = true; syncBottomBanners(); };
+    if ($("errorContinue")) $("errorContinue").onclick = () => { $("errorRecovery").hidden = true; };
     if ($("errorReload")) $("errorReload").onclick = () => window.location.reload();
-    $("resetBtn").onclick = () => {
+    $("resetBtn").onclick = async () => {
       if (window.FarmCloud90?.isBound?.()) { toast("請先到農場備份登出，才能重置這台裝置的訪客農場。"); return; }
-      if (confirm("確定重置存檔？所有進度會消失。")) {
+      if (await window.Farm90.askPlayer("要重新開始嗎？重置後，原本的農場進度會消失。", "重置農場")) {
         const previous = state;
         window.reset(); state = window.defaultState(now());
+        ensureSettings(); window.FarmAudio?.sync();
         window.FarmRewards90?.prepareImport?.(state,previous);
         window.FarmDecor90?.init?.(state);
         if (moveTimer) { clearTimeout(moveTimer); moveTimer = null; }
@@ -6650,7 +6565,7 @@
         selectedSeed = "wheat"; selectedTileId = null; buildFarm(); buildMap();
         renderToolbar(); renderResBar(); renderSeeds(); renderOrders(); renderUpgrades(); renderStory(); renderQuestDock(); renderSmartAssistant(true); updateFarm(now()); renderTileContext();
         G.refreshOrders(state, now()); renderOrders();
-        window.save(state); toast("已重置", "orders");
+        window.save(state); toast("農場已重置", "orders"); renderSettingsPanel();
         if (window.FarmWorld) window.FarmWorld.refresh(state);
       }
     };

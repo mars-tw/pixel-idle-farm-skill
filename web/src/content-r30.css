@@ -71,14 +71,6 @@
    （仍指向 NPC 頭頂）；靠近／選取名牌下方加小三角，底色與名牌一致；
    名牌與玩家或其他角色重疊時由 JS 自動上移（data-plate-shift 記錄位移）。 */
 .qmarker .qpin { display: block; }
-.npc-nameplate-near::after {
-  content: "";
-  position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%);
-  width: 0; height: 0;
-  border-left: 6px solid transparent; border-right: 6px solid transparent;
-  border-top: 6px solid rgba(24, 42, 32, .92);
-  pointer-events: none;
-}
 .npc-nameplate-near { overflow: visible; }
 
 /* 10：全面板最後一項可見——捲動容器底部保留留白，捲到底時最後一張卡片不貼住

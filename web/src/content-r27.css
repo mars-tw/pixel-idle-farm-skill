@@ -25,7 +25,7 @@
   justify-content: center;
   gap: 6px;
 }
-.panel-scroll-hint::after { content: "▼"; font-size: 10px; line-height: 1; }
+.panel-scroll-hint::after { content: ""; display:inline-block; width:16px; height:16px; background:url("../assets/generated/r95/arrow.png") center/contain no-repeat; transform:rotate(90deg); image-rendering:pixelated; }
 .panel-scroll-hint[hidden] { display: none !important; }
 .side-panel:not(.world-panel-open) > .panel-scroll-hint { display: none !important; }
 .side-panel.world-panel-open > .panel-scroll-hint {

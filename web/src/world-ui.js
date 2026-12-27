@@ -250,7 +250,7 @@
       s.adventure.byTarget.forage[id] = Math.max(s.adventure.byTarget.forage[id] || 0, (stats.collected || {})[id] || 0);
     }
     counts.forage = Math.max(counts.forage, total(s.adventure.byTarget.forage));
-    /* R84B 第 1 項：一鍵收成、光到自動收成走的是遊戲內側的收成，不經過上面的掛勾；各作物的收成數也照實際收成補齊，
+    /* R84B 第 1 項：一鍵收成、光到自動收成走的是遊戲原有的收成，不經過上面的掛勾；各作物的收成數也照實際收成補齊，
        不會倉庫已有「小麥 2/2」、任務卻停在「收成老農班伯的開市小麥 0/2」（圖 152），玩家帶去交也交不出去。 */
     for (const id of Object.keys(window.CROPS || {})) {
       if (!s.adventure.byTarget.harvest) break;
@@ -365,7 +365,7 @@
     const festivalFocus = present.kind === "festival" ? { text: present.text, short: present.short, action: present.label, id: present.festivalId } : null;
     const festivalCompactText = festival.active ? `祭典 ${festivalDone}/${festival.goals.length}｜${Math.floor(festivalTime / 60) >= 1 ? `剩 ${Math.floor(festivalTime / 60)} 分` : "剩不到 1 分"}` : ""; // R71B：收合列只留這一段摘要，兩段以「｜」分隔
     const festivalCompact = festival.active ? `<span class="r65b-festival-compact" aria-hidden="true">${festivalCompactText}</span>` : "";
-    const festivalHtml = !festival.unlocked ? "" : `<section class="r61a-festival-banner r68a-festival-summary" data-active="${festival.active}" data-audit="r68a-festival-summary"><b>${festival.active ? "河畔收穫祭進行中" : "下一場河畔收穫祭"}</b>${festivalCompact}<small title="${esc(festival.active ? festival.goals.map((g) => `${g.complete ? "✓" : "○"}${g.name} ${g.current}/${g.required}`).join("・") : `${Math.floor(festivalTime / 60)} 分 ${festivalTime % 60} 秒後開場`)}">${festival.active ? `${festival.goals.map((g) => `${g.complete ? "✓" : "○"}${esc(g.name)} ${g.current}/${g.required}`).join("・")}・剩 ${Math.floor(festivalTime / 60)} 分 ${festivalTime % 60} 秒` : `${Math.floor(festivalTime / 60)} 分 ${festivalTime % 60} 秒後開場`}</small>${festival.supportMessage ? (festivalFocus ? (festivalGoal && festivalGoal.id === "tomato" && (festivalGoal.cropId || "tomato") !== "tomato" ? "" : `<small class="r85a-festival-note" data-r85a-festival-note>${esc(festival.supportMessage)}</small>`) /* R85A 第 2 項：「現在做」已經有祭典那顆鈕，送種子的說明只留字，不再多一顆做同一件事的按鈕；這一場要收的不是番茄時不寫「先去種番茄」，免得跟「現在做」講兩件事 */ : `<button type="button" data-festival-field>${esc(festival.supportMessage)}</button>`) : ""}${festival.canComplete ? '<button type="button" data-complete-festival>領取獎章與裝飾</button>' : ""}</section>`;
+    const festivalHtml = !festival.unlocked ? "" : `<section class="r61a-festival-banner r68a-festival-summary" data-active="${festival.active}" data-audit="r68a-festival-summary"><b>${festival.active ? "河畔收穫祭進行中" : "下一場河畔收穫祭"}</b>${festivalCompact}<small title="${esc(festival.active ? festival.goals.map((g) => `${g.complete ? "已完成 " : "進行中 "}${g.name} ${g.current}/${g.required}`).join("・") : `${Math.floor(festivalTime / 60)} 分 ${festivalTime % 60} 秒後開場`)}">${festival.active ? `${festival.goals.map((g) => `${g.complete ? ico("check") : ico("hourglass")}${esc(g.name)} ${g.current}/${g.required}`).join("・")}・剩 ${Math.floor(festivalTime / 60)} 分 ${festivalTime % 60} 秒` : `${Math.floor(festivalTime / 60)} 分 ${festivalTime % 60} 秒後開場`}</small>${festival.supportMessage ? (festivalFocus ? (festivalGoal && festivalGoal.id === "tomato" && (festivalGoal.cropId || "tomato") !== "tomato" ? "" : `<small class="r85a-festival-note" data-r85a-festival-note>${esc(festival.supportMessage)}</small>`) /* R85A 第 2 項：「現在做」已經有祭典那顆鈕，送種子的說明只留字，不再多一顆做同一件事的按鈕；這一場要收的不是番茄時不寫「先去種番茄」，免得跟「現在做」講兩件事 */ : `<button type="button" data-festival-field>${esc(festival.supportMessage)}</button>`) : ""}${festival.canComplete ? '<button type="button" data-complete-festival>領取獎章與裝飾</button>' : ""}</section>`;
     const badge = el("storyBadge");
     if (badge) { badge.textContent = q && q.canClaim ? "!" : ""; badge.hidden = !(q && q.canClaim); }
     const unfinished = q && rowsOf(q).find((r) => !r.complete);
@@ -396,7 +396,7 @@
         : nextFarm ? `<button type="button" class="r67a-now-action r63-primary" data-early-goal="${nextGoal}" data-r78b-step="${esc(nextFarm.action)}">${esc(nextFarm.actionLabel)}</button>` : "";
       box.innerHTML = `<div class="world-objective-title r67a-objective-head r80b-objective-head"><span class="qp-step"><span class="r80b-objective-source">今日三件事</span><span class="r80b-objective-task">${esc(farmTaskName)}</span></span><span data-audit="quest-progress">${earlyProgress}</span><button type="button" class="r66a-daily-pick" data-r66a-daily>${early.chosen ? (early.canSwap ? "換一件" : "今天已換過") : "從五件中挑三件"}</button></div>${festivalHtml}
         ${festivalFocus ? `<section class="r67a-now r69a-festival-now" data-audit="r67a-now"><span><b>現在做</b><span class="r69a-collapsed-summary">${esc(festivalCompactText)}</span><small>${guidanceCopyHtml(festivalFocus.text, festivalFocus.short)}</small></span><button type="button" class="r67a-now-action r63-primary" data-r69a-festival-go="${festivalFocus.id}">${esc(festivalFocus.action)}</button></section>` : nextFarm ? `<section class="r67a-now" data-audit="r67a-now"><span><b>現在做</b><span class="r69a-collapsed-summary">今日三件事 ${early.goals.filter((goal) => goal.complete).length}/3</span><small title="${esc(farmNowText)}">${guidanceCopyHtml(farmNowText, farmNowShort)}</small>${hint && (hint.kind === "wait" || hint.kind === "sun") ? `<em class="world-objective-hint r67-now-hint" data-hint="${esc(hint.kind)}">${esc(hint.text)}</em>` : ""}</span>${earlyAction}</section>` : ""}
-        <div class="world-objective-routes r67a-task-list" data-audit="early-free-goals">${early.goals.map((goal) => `<div class="world-objective-route r67a-task${goal.complete ? " tracked" : ""}" data-early-task="${esc(goal.id)}"><b>${goal.complete ? "✓ " : "○ "}${esc(goal.name)}</b><small>${/* R75：這一項的說明若和上面「現在做」是同一句，就不再重寫一次，只留獎勵。 */ goal.detail && !(nextFarm && goal.detail === nextFarm.text) ? `${esc(goal.detail)}・` : ""}獎勵：${esc(goal.rewardText)}</small></div>`).join("")}</div>
+        <div class="world-objective-routes r67a-task-list" data-audit="early-free-goals">${early.goals.map((goal) => `<div class="world-objective-route r67a-task${goal.complete ? " tracked" : ""}" data-early-task="${esc(goal.id)}"><b>${goal.complete ? ico("check") : ico("hourglass")}${esc(goal.name)}</b><small>${/* R75：這一項的說明若和上面「現在做」是同一句，就不再重寫一次，只留獎勵。 */ goal.detail && !(nextFarm && goal.detail === nextFarm.text) ? `${esc(goal.detail)}・` : ""}獎勵：${esc(goal.rewardText)}</small></div>`).join("")}</div>
         ${festivalFocus && nextFarm && nextFarm.text !== festivalFocus.text && !(window.StoryR76 && window.StoryR76.isDuplicateQuestRow && window.StoryR76.isDuplicateQuestRow(nextFarm.text, [{ name: festivalGoal ? festivalGoal.name : "", text: festivalFocus.text }])) ? `<div class="r69a-main-row">主線：${esc(nextFarm.text)}</div>` : ""}
         ${early.complete ? '<button type="button" class="r66a-daily-claim" data-r66a-claim>領取今日三件事獎勵</button>' : ""}
         `;
@@ -406,12 +406,12 @@
       box.querySelectorAll("[data-r69a-festival-go]").forEach((button) => { button.onclick = () => goFestivalGoal(button.dataset.r69aFestivalGo); });
       const dailyButton = box.querySelector("[data-r66a-daily]"); if (dailyButton) { dailyButton.disabled = early.chosen && !early.canSwap; dailyButton.onclick = () => {
         const picked = new Set(early.goals.map((goal) => goal.id));
-        const panel = modal(early.chosen ? "換一件今日事項" : "今日五選三", `<p class="project-desc">${early.chosen ? "今天可把一件換成未選的一件；第一天的老農班伯主線不能換。" : "挑三件今天想做的事。第一天要保留老農班伯主線。"}</p><div class="r66a-daily-candidates">${early.candidates.map((goal) => `<button type="button" class="r66a-candidate${goal.locked ? " r67a-locked" : ""}" data-r66a-candidate="${esc(goal.id)}" aria-pressed="${goal.selected}" ${goal.locked ? "disabled" : ""}><span class="r66a-check" aria-hidden="true">${goal.selected ? "✓" : ""}</span><span class="r66a-kind">${esc(({ farming: "種田", repair: "修建", social: "社交", explore: "採集", cooking: "料理" })[goal.type] || "日常")}</span><b>${esc(goal.name)}</b><small>獎勵：${esc(goal.rewardText)}${goal.locked ? "・" + ico("lock") + "主線必做" : ""}</small></button>`).join("")}</div><button type="button" class="r66a-confirm" data-r66a-confirm>確定</button>`);
-        panel.querySelectorAll("[data-r66a-candidate]").forEach((button) => { button.onclick = () => { const id = button.dataset.r66aCandidate; if (picked.has(id)) picked.delete(id); else if (picked.size < 3) picked.add(id); button.setAttribute("aria-pressed", String(picked.has(id))); }; });
+        const panel = modal(early.chosen ? "換一件今日事項" : "今日五選三", `<p class="project-desc">${early.chosen ? "今天可把一件換成未選的一件；第一天的老農班伯主線不能換。" : "挑三件今天想做的事。第一天要保留老農班伯主線。"}</p><div class="r66a-daily-candidates">${early.candidates.map((goal) => `<button type="button" class="r66a-candidate${goal.locked ? " r67a-locked" : ""}" data-r66a-candidate="${esc(goal.id)}" aria-pressed="${goal.selected}" ${goal.locked ? "disabled" : ""}><span class="r66a-check" aria-hidden="true" style="display:grid;place-items:center;font-size:12px">${goal.selected ? ico("check") : ""}</span><span class="r66a-kind">${esc(({ farming: "種田", repair: "修建", social: "社交", explore: "採集", cooking: "料理" })[goal.type] || "日常")}</span><b>${esc(goal.name)}</b><small>獎勵：${esc(goal.rewardText)}${goal.locked ? "・" + ico("lock") + "主線必做" : ""}</small></button>`).join("")}</div><button type="button" class="r66a-confirm" data-r66a-confirm>確定</button>`);
+        panel.querySelectorAll("[data-r66a-candidate]").forEach((button) => { button.onclick = () => { const id = button.dataset.r66aCandidate; if (picked.has(id)) picked.delete(id); else if (picked.size < 3) picked.add(id); button.setAttribute("aria-pressed", String(picked.has(id))); button.querySelector(".r66a-check").innerHTML = picked.has(id) ? ico("check") : ""; }; });
         panel.querySelector("[data-r66a-confirm]").onclick = () => { let result; if (!early.chosen) result = A.chooseDailyGoals(s, [...picked], Date.now()); else { const old = early.goals.map((goal) => goal.id), removed = old.find((id) => !picked.has(id)), added = [...picked].find((id) => !old.includes(id)); result = A.swapDailyGoal(s, removed, added, Date.now()); } notify(result.message); if (result.ok && farm() && farm().safeSaveNow) farm().safeSaveNow(); if (result.ok) { farm().closeModal("worldModal"); lastObjective = ""; renderObjective(s); } }; } };
       const nextHint = box.querySelector("[data-next-tile]"); if (nextHint) nextHint.onclick = () => goNextFarmStep();
       const festivalField = box.querySelector("[data-festival-field]"); if (festivalField) festivalField.onclick = () => goFestivalField();
-      const dailyClaim = box.querySelector("[data-r66a-claim]"); if (dailyClaim) dailyClaim.onclick = () => { const result = A.claimDailyGoals(s, Date.now()); notify(result.message); if (result.ok && farm() && farm().safeSaveNow) farm().safeSaveNow(); lastObjective = ""; renderObjective(s); };
+      const dailyClaim = box.querySelector("[data-r66a-claim]"); if (dailyClaim) dailyClaim.onclick = () => { const result = A.claimDailyGoals(s, Date.now()); if (result.ok) window.FarmAudio?.play("reward"); notify(result.message); if (result.ok && farm() && farm().safeSaveNow) farm().safeSaveNow(); lastObjective = ""; renderObjective(s); };
       const festivalButton = box.querySelector("[data-complete-festival]"); if (festivalButton) festivalButton.onclick = () => { const r = A.completeFestival(s, Date.now()); notify(r.message); if (r.ok && farm() && farm().safeSaveNow) farm().safeSaveNow(); lastObjective = ""; renderObjective(s); };
       r82cApplyPick(box, nextFarm); /* R82C 第 2 項 */
       syncSeedHudTop();
@@ -450,7 +450,7 @@
     box.innerHTML = `<div class="world-objective-title r68a-objective-head" title="${esc(fullTitle)}">${q ? `<span class="qp-step"><span class="r71a-chapter-name r80b-objective-source">第 ${q.chapter} 章・${esc(q.chapterName)}</span><span class="r71a-task-name r80b-objective-task"><span class="r84b-task-prefix">任務：</span>${esc(shownTaskName)}</span></span>${progressText ? ` <span data-audit="quest-progress">${esc(progressText)}</span>` : ""}` : "繼續經營農場"}</div>
       ${festivalHtml}
       ${festivalFocus ? `<section class="r68a-now r69a-festival-now" data-audit="r68a-now"><span><b>現在做</b><span class="r69a-collapsed-summary">${esc(festivalCompactText)}</span><small title="${esc(festivalFocus.text)}">${guidanceCopyHtml(festivalFocus.text, festivalFocus.short)}</small></span><button type="button" class="r68a-now-action r63-primary" data-r69a-festival-go="${festivalFocus.id}">${esc(festivalFocus.action)}</button></section>` : `<section class="r68a-now" data-audit="r68a-now"><span><b>現在做</b><span class="r69a-collapsed-summary">${esc(fullTitle)}</span><small title="${esc(nowText)}">${guidanceCopyHtml(nowText, shownShort)}</small>${hint && hint.hold ? `<em class="world-objective-hint r67-now-hint" data-hint="sun">${esc(hint.text)}</em>` : ""}</span>${standardAction}</section>`}
-      <div class="r68a-requirements" data-audit="r68a-requirements">${festivalFocus && !mainRowDuplicate ? `<span class="r69a-main-row">主線：${esc(nowText)}</span>` : ""}${requirementRows.length ? requirementRows.map((row) => { if (row.routeLabel) return `<span class="r77c-route-label" data-r77c-route-label>${esc(row.name)}</span>`; const text = requirementText(row, festivalGoal); return `<span${sharedFestivalCrop(row, festivalGoal) ? ' data-r71a-shared-crop="true"' : ""} title="${esc(text)}">${row.complete ? "✓" : "○"} ${esc(text)}</span>`; }).join("") : "<span>✓ 可以自由經營農場</span>"}</div>`;
+      <div class="r68a-requirements" data-audit="r68a-requirements">${festivalFocus && !mainRowDuplicate ? `<span class="r69a-main-row">主線：${esc(nowText)}</span>` : ""}${requirementRows.length ? requirementRows.map((row) => { if (row.routeLabel) return `<span class="r77c-route-label" data-r77c-route-label>${esc(row.name)}</span>`; const text = requirementText(row, festivalGoal); return `<span${sharedFestivalCrop(row, festivalGoal) ? ' data-r71a-shared-crop="true"' : ""} title="${esc(text)}">${row.complete ? ico("check") : ico("hourglass")}${esc(text)}</span>`; }).join("") : `<span>${ico("check")}可以自由經營農場</span>`}</div>`;
     box.querySelector(".r68a-objective-head")?.classList.add("r80b-objective-head"); /* data-world-go 由 standardAction 依目前步驟放入。 */
     const festivalButton = box.querySelector("[data-complete-festival]"); if (festivalButton) festivalButton.onclick = () => { const r = A.completeFestival(s, Date.now()); notify(r.message); if (r.ok && farm() && farm().safeSaveNow) farm().safeSaveNow(); lastObjective = ""; renderObjective(s); };
     box.querySelectorAll("#questDock > .world-objective-routes [data-first-choice], .world-objective-routes [data-first-choice]").forEach((button) => { if (box.contains(button)) button.onclick = () => chooseFirstRoute(s, button); }); // R57：展開的任務卡直接列出兩個選項
@@ -731,7 +731,7 @@
     const button = card.querySelector("[data-quest-go]");
     /* R81C 第 3 項：手札「現在做」那一行的按鈕一律寫「帶我去」，要做的動作放在提示與報讀文字裡。 */
     if (button) { button.textContent = "帶我去"; button.title = action; button.setAttribute("aria-label", "帶我去：" + action); button.setAttribute("data-main-next", ""); button.dataset.r85Step = p ? p.kind : ""; button.onclick = () => goStep(); }
-    card.querySelectorAll(".r68a-card-requirements span").forEach((node, i) => { const row = rows[i]; if (row) { node.textContent = `${row.complete ? "✓" : "○"} ${row.name} ${Math.min(row.current, row.required)}/${row.required}`; node.title = `${row.name} ${Math.min(row.current, row.required)}/${row.required}`; } });
+    card.querySelectorAll(".r68a-card-requirements span").forEach((node, i) => { const row = rows[i]; if (row) { node.textContent = `${row.complete ? "完成" : "待辦"} ${row.name} ${Math.min(row.current, row.required)}/${row.required}`; node.title = `${row.name} ${Math.min(row.current, row.required)}/${row.required}`; } });
   }
   /* R85A 第 1 項：手札卡的任務名與數字——任務本身的名字，數字是底下子項完成幾項（跟列出來的子項數一致）。 */
   function journalTaskName(q) { const g = A.guide(current, Date.now()); return g && g.route && g.displayTitle ? g.displayTitle : q.name; }
@@ -833,7 +833,7 @@
       const questCard = (q, main) => { const chapter = A.summary(current, Date.now()).chapters.find((row) => row.number === q.chapter); const chapterLabel = chapter && chapter.claimed === chapter.total ? "已完成" : { locked: "尚未開始", active: "進行中", ready: q.canClaim ? "可以交付" : "補齊物品", claimed: "已完成" }[q.status]; /* R85A 第 1 項：目前主線卡的「現在做」與「帶我去」讀任務卡同一支 presentStep；標題寫任務名、數字寫子項完成幾項（跟列出的子項數一致）。 */ const present = main ? presentStep(current, Date.now()) : null; const rows = rowsOf(q); const cardTaskName = main ? journalTaskName(q) : q.name; const displayRows = questRowsAll(q); const action = present ? present.label : q.canClaim ? "前往交談" : A.taskActionLabel(q, rows.find((row) => !row.complete), (window.NPCS || {})[q.npcId]); const nowLine = present ? present.text : q.description; const progress = main ? journalProgress(q) : rows.length ? `${rows.filter((row) => row.complete).length}/${rows.length}` : (q.status === "claimed" ? "已完成" : chapterLabel); return `<article class="adventure-quest r68a-quest-card ${q.status}${main ? " r63a-main-story" : ""}" data-quest="${q.id}"${main ? ' data-r63a-main-story=""' : ""}>
         <div class="world-chapter r68a-card-head" title="${esc(chapterTaskLabel(q))} ${progress}"><b><span class="r71a-chapter-name">第 ${q.chapter} 章・${esc(q.chapterName)}</span><span class="r71a-task-name">任務：${esc(cardTaskName)}</span></b><span>${progress}</span></div>
         <div class="r68a-card-now"><span><b>現在做</b><small title="${esc(nowLine)}">${esc(nowLine)}</small></span>${q.status !== "claimed" && q.status !== "locked" ? `<button data-quest-go="${q.id}"${main ? ' data-main-next="1"' : ""}${main ? ` title="${esc(action)}" aria-label="帶我去：${esc(action)}"` : ""}>${main ? "帶我去" : esc(action)}</button>` : ""}</div>
-        <div class="adventure-meta r68a-card-requirements">${displayRows.map((r) => r.routeLabel ? `<span class="r77c-route-label" data-r77c-route-label>${esc(r.name)}</span>` : `<span title="${esc(`${r.route === "alt" ? "或：" : ""}${r.name} ${Math.min(r.current, r.required)}/${r.required}`)}">${r.complete ? "✓" : "○"} ${r.route === "alt" ? "或：" : ""}${esc(r.name)} ${Math.min(r.current, r.required)}/${r.required}</span>`).join("")}${q.status !== "claimed" && q.status !== "locked" ? `<span>報酬 ${q.reward.coins} 金・${q.reward.xp} 經驗</span>` : ""}</div></article>`; };
+        <div class="adventure-meta r68a-card-requirements">${displayRows.map((r) => r.routeLabel ? `<span class="r77c-route-label" data-r77c-route-label>${esc(r.name)}</span>` : `<span title="${esc(`${r.route === "alt" ? "或：" : ""}${r.name} ${Math.min(r.current, r.required)}/${r.required}`)}">${r.complete ? "完成" : "待辦"} ${r.route === "alt" ? "或：" : ""}${esc(r.name)} ${Math.min(r.current, r.required)}/${r.required}</span>`).join("")}${q.status !== "claimed" && q.status !== "locked" ? `<span>報酬 ${q.reward.coins} 金・${q.reward.xp} 經驗</span>` : ""}</div></article>`; };
       panel.innerHTML = `${currentMain ? `<section class="r63a-main-story-wrap"><h3 class="story-subhead">目前主線</h3>${questCard(currentMain, true)}</section>` : ""}<div class="adventure-quests r63a-story-history">${list.filter((q) => !currentMain || q.id !== currentMain.id).map((q) => questCard(q, false)).join("")}</div>
         ${availability.showNeighborBasket ? `<div class="neighbor-entry"><h3>餐籃送到以後</h3><p class="project-desc">帶一份麥餅，坐下聽鄰居說說話。記住那一口味道，下次再帶來。</p><button id="worldNeighborButton">裝一份鄰居餐籃</button></div>` : ""}
         ${availability.showRiverCommissions ? `<h3 class="story-subhead">河畔委託</h3><p class="project-desc">市集每五分鐘整理一批餐籃。多釣的魚和料理，送給需要的鄰居。</p>${commissions.map((c) => `<div class="adventure-quest"><h3>${esc(c.name)}</h3><p class="project-desc">${costText(c.requirements)}・報酬 ${c.reward.coins} 金${c.reward.materials.wood ? `・木料 ${c.reward.materials.wood}` : ""}</p><button data-commission="${c.id}" ${c.canClaim ? "" : "disabled"}>${c.completed ? "本批已送達" : c.unlocked ? c.canClaim ? "帶去交付" : "餐籃未齊" : "修好釣台後開放"}</button></div>`).join("")}` : ""}`;
@@ -1029,6 +1029,7 @@
     const started = farm().travelAndDo(target.id, "use", () => {
       const result = A.claim(current, q.id, Date.now());
       if (result.ok) {
+        window.FarmAudio?.play("order");
         if (window.refreshOrders) window.refreshOrders(current, Date.now());
         if (farm() && farm().enqueueResultFeedback) farm().enqueueResultFeedback(result);
         else if (farm() && farm().enqueueSettlement) {
@@ -1047,7 +1048,7 @@
     if (quest && Array.isArray(quest.completion) && quest.completion.length) return quest.completion.join(" ");
     const lines = {
       c1_homecoming: "門口總算有新苗了，這件我要親自登記。木料你先收著，等河邊的釣台修好，我們再坐下來聊。",
-      c1_first_harvest: "把剛收的小麥帶去農舍灶台，做一份自己的晚餐。灶我幫你試過了，火點得起來。",
+      c1_first_harvest: "把剛收的小麥帶去農舍灶台，烤張麥餅。灶我幫你試過了，火點得起來。",
       c1_first_meal: "這塊餅有你祖母的味道。……煙太大，眼睛癢啦。魚竿和剩下的木料拿去，河邊很久沒人坐了。",
       c2_fishing_dock: "踏板有穩，好。釣魚別猴急，浮標輕點、橫拉都先別動，等它沉下去再提竿。多看幾次，你就認得牠們了。",
       c2_river_basket: "魚還在跳，薄荷也香，這籃擺出去一定秒殺！木料我備好了，河邊再多放一張桌子，就能請大家來坐。",
@@ -1124,11 +1125,11 @@
     delete box.dataset.practice;
     box.classList.remove("content-r1");
     disposeResidentPoseScenes(box);
-    box.innerHTML = `<div class="modal-card"><button class="world-modal-close" aria-label="關閉" title="關閉">×</button><h2 id="worldModalTitle">${esc(title)}</h2><div class="modal-body">${body}</div></div>`;
+    box.innerHTML = `<div class="modal-card"><button class="world-modal-close" aria-label="關閉" title="關閉" style="font-size:14px;padding:0;white-space:nowrap">關閉</button><h2 id="worldModalTitle">${esc(title)}</h2><div class="modal-body">${body}</div></div>`;
     prepareResidentPoses(box);
     if (title === "籃底有祖母留下的便箋") {
       const hero = document.createElement("div"); hero.className = "sun-welcome";
-      hero.innerHTML = '<img class="sun-welcome-scene" src="assets/generated/r49/welcome-px-512.png?v=content-r93-20261223-1" srcset="assets/generated/r49/welcome-px-512.png?v=content-r93-20261223-1 1x, assets/generated/r49/welcome-px-1024.png?v=content-r93-20261223-1 2x" alt="陽光落在餐籃、紅格餐布與祖母的便箋上" width="384" height="192"><img class="sun-portrait" src="assets/generated/r84/grandma-0.png?v=content-r93-20261223-1" alt="留下便箋的祖母" width="96" height="96">';
+      hero.innerHTML = '<img class="sun-welcome-scene" src="assets/generated/r49/welcome-px-512.png?v=content-r95-20261226-1" srcset="assets/generated/r49/welcome-px-512.png?v=content-r95-20261226-1 1x, assets/generated/r49/welcome-px-1024.png?v=content-r95-20261226-1 2x" alt="陽光落在餐籃、紅格餐布與祖母的便箋上" width="384" height="192"><img class="sun-portrait" src="assets/generated/r84/grandma-0.png?v=content-r95-20261226-1" alt="留下便箋的祖母" width="96" height="96">';
       box.querySelector(".modal-card").prepend(hero);
       const titlebar=document.createElement('div');titlebar.className='sun-titlebar';
       const heading=box.querySelector('h2'),close=box.querySelector('.world-modal-close');
@@ -1185,12 +1186,12 @@
     box.querySelectorAll("[data-cook]").forEach((b) => { b.onclick = () => {
       farm().closeModal("worldModal");
       const target = homeDoorTile();
-      if (!farm().travelAndDo(target.id, "collect", () => { const r = A.cook(current, b.dataset.cook, Date.now()); notify(r.message); refresh(current); openKitchen(); })) notify("先走完這段路，再烹調。");
+      if (!farm().travelAndDo(target.id, "collect", () => { const r = A.cook(current, b.dataset.cook, Date.now()); if (r.ok) { window.FarmAudio?.play("sizzle"); window.FarmAudio?.play("meal_done", {delay: .75}); } notify(r.message); refresh(current); openKitchen(); })) notify("先走完這段路，再烹調。");
     }; });
     box.querySelectorAll("[data-eat]").forEach((b) => { b.onclick = () => {
       farm().closeModal("worldModal");
       const target = homeDoorTile();
-      if (!farm().travelAndDo(target.id, "collect", () => { const r = A.eatMeal(current, b.dataset.eat, Date.now()); notify(r.message); if (r.ok && farm() && farm().safeSaveNow) farm().safeSaveNow(); refresh(current); openKitchen(); })) notify("先走完這段路，再享用。");
+      if (!farm().travelAndDo(target.id, "collect", () => { const r = A.eatMeal(current, b.dataset.eat, Date.now()); if (r.ok) window.FarmAudio?.play("dish"); notify(r.message); if (r.ok && farm() && farm().safeSaveNow) farm().safeSaveNow(); refresh(current); openKitchen(); })) notify("先走完這段路，再享用。");
     }; });
   }
   function openMarket() {
@@ -1202,9 +1203,14 @@
       ${items.map(({ id, qty, quality }) => {
         const def = window.getItemDef(id), reserved = needs.filter((r) => r.id === id).reduce((n, r) => n + r.required, 0);
         const sale = Math.max(0, qty - (quality ? 0 : reserved));
-        return `<div class="recipe-row ${quality ? "r72a-quality-stock" : ""}"><h3>${ico(quality ? "sparkle" : def && def.icon)} ${quality ? "優質" : ""}${esc(def ? def.name : id)}・${qty} 份</h3><p class="project-desc">${quality ? "交訂單可按優質比例加價。" : reserved ? `替目前委託保留 ${reserved} 份。` : "沒有目前委託預留。"}</p>${quality ? "" : `<button data-sell="${esc(id)}" ${sale > 0 ? "" : "disabled"}>出售多餘 ${sale} 份</button>`}</div>`;
+        return `<div class="recipe-row ${quality ? "r72a-quality-stock" : ""}"><h3>${ico(quality ? "sparkle" : def && def.icon)} ${quality ? "優質" : ""}${esc(def ? def.name : id)}・${qty} 份</h3><p class="project-desc">${quality ? "交訂單可按優質比例加價。" : reserved ? `替目前委託保留 ${reserved} 份。` : "這批沒有要留給鄰居的。"}</p>${quality ? "" : `<button data-sell="${esc(id)}" ${sale > 0 ? "" : "disabled"}>出售多餘 ${sale} 份</button>`}</div>`;
       }).join("") || '<p class="project-desc">籃子是空的。下一批作物收好再來。</p>'}
-      <div class="recipe-row"><h3>建材行</h3><label class="project-desc" for="worldMaterialQty">數量 <select id="worldMaterialQty"><option value="1">1 份</option><option value="5">5 份</option><option value="10">10 份</option></select></label><br><button data-buy-material="wood">木料 1 份・6 金</button> <button data-buy-material="stone">石材 1 份・8 金</button></div>`);
+      <div class="recipe-row"><h3>建材行</h3><div id="worldMaterialQty" role="group" aria-label="購買數量">
+        <span>數量</span>
+        <button type="button" data-quantity="1" aria-pressed="true">1 份</button>
+        <button type="button" data-quantity="5" aria-pressed="false">5 份</button>
+        <button type="button" data-quantity="10" aria-pressed="false">10 份</button>
+      </div><button data-buy-material="wood">木料 1 份・6 金</button> <button data-buy-material="stone">石材 1 份・8 金</button></div>`);
     const atMarket = (effect) => {
       farm().closeModal("worldModal");
       const tile = current.map.tiles.find((t) => t.structureId === "shop");
@@ -1214,13 +1220,30 @@
       const id = b.dataset.sell, active = A.summary(current, Date.now()).currentQuest;
       const reserved = ((active && active.requirements) || []).filter((r) => r.id === id).reduce((n, r) => n + r.required, 0);
       const qty = Math.max(0, (current.storage.items[id] || 0) - reserved);
-      const r = window.sellItem(current, id, qty, Date.now()); notify(r.coins ? `交易完成，收到 ${r.coins} 金。` : "先把這些留給鎮民。");
+      const r = window.sellItem(current, id, qty, Date.now()); if (r.coins) window.FarmAudio?.play("coin"); notify(r.coins ? `交易完成，收到 ${r.coins} 金。` : "先把這些留給鎮民。");
     }); });
-    box.querySelector("#worldMaterialQty").onchange = () => {
-      const count = Number(box.querySelector("#worldMaterialQty").value);
-      box.querySelectorAll("[data-buy-material]").forEach((b) => { const wood = b.dataset.buyMaterial === "wood"; b.textContent = `${wood ? "木料" : "石材"} ${count} 份・${count * (wood ? 6 : 8)} 金`; });
-    };
-    box.querySelectorAll("[data-buy-material]").forEach((b) => { b.onclick = () => { const count = Number(box.querySelector("#worldMaterialQty").value); atMarket(() => { const r = A.buyMaterial(current, b.dataset.buyMaterial, count, Date.now()); notify(r.message); }); }; });
+    let count = 1;
+    const quantities = box.querySelectorAll("#worldMaterialQty [data-quantity]");
+    const materials = box.querySelectorAll("[data-buy-material]");
+    quantities.forEach((choice) => {
+      choice.onclick = () => {
+        count = Number(choice.dataset.quantity);
+        quantities.forEach(b => b.setAttribute("aria-pressed", String(b === choice)));
+        materials.forEach(b => {
+          const wood = b.dataset.buyMaterial === "wood";
+          b.textContent = (wood ? "木料 " : "石材 ") + count + " 份・" + (count * (wood ? 6 : 8)) + " 金";
+        });
+      };
+    });
+    materials.forEach(b => {
+      b.onclick = () => {
+        const quantity = count;
+        atMarket(() => {
+          const r = A.buyMaterial(current, b.dataset.buyMaterial, quantity, Date.now());
+          notify(r.message);
+        });
+      };
+    });
   }
   function openSeedBag() {
     const crops = Object.values(window.CROPS);
@@ -1269,7 +1292,7 @@
         b.style.cssText = `left:${(tile.x + .5) * tileSize - w * anchor[0]}px;top:${baseline - h * anchor[1]}px;width:${w}px;height:${h}px;z-index:${Math.round(baseline)};`;
         Object.assign(b.style, window.Atlas.frameStyleFor(spec.sheet, frame, w, h));
         b.setAttribute("aria-label", p.name + (p.restored ? "，使用" : "，修復計畫"));
-        b.innerHTML = `<span class="world-site-label">${esc(p.name)}${p.restored ? "・已修好" : "・待修"}</span>${p.restored ? '<span class="r65b-site-done" aria-hidden="true">✓</span>' : ""}${p.canRestore ? '<span class="world-marker"></span>' : ""}`;
+        b.innerHTML = `<span class="world-site-label">${esc(p.name)}${p.restored ? "・已修好" : "・待修"}</span>${p.restored ? `<span class="r65b-site-done" aria-hidden="true">${ico("check")}</span>` : ""}${p.canRestore ? '<span class="world-marker"></span>' : ""}`;
         b.onclick = (event) => { event.stopPropagation(); visitSite(p.id); }; world.appendChild(b);
       });
     }
@@ -1298,24 +1321,24 @@
     const tileOf = (id) => window.getTileById(s, id);
     // R63 整合：布置改用像素圖（長桌沿用宴席桌素材），不用表情符號。
     const art = { bunting: ["assets/generated/content-r70/bunting.png", 2.6], lanterns: ["assets/generated/content-r70/lantern-post.png", .9], long_table: ["assets/generated/content-r10/table.png", 1.7] };
-    scene.decorations.forEach((item) => { const tile = tileOf(item.tileId); if (!tile) return; const [src, w] = art[item.id] || [null, 1]; const node = document.createElement(src ? "img" : "span"); node.className = "r63a-festival-scene r63a-festival-decoration"; node.dataset.festivalDecoration = item.id; if (src) { node.src = src + "?v=content-r93-20261223-1"; node.alt = item.name; node.draggable = false; } else node.textContent = item.name; node.setAttribute("aria-label", item.name); node.style.cssText = `left:${(tile.x + .5) * size}px;top:${(tile.y + .95) * size}px;width:${Math.round(w * size)}px;z-index:${Math.round((tile.y + 1) * size) - 1};`; world.appendChild(node); });
+    scene.decorations.forEach((item) => { const tile = tileOf(item.tileId); if (!tile) return; const [src, w] = art[item.id] || [null, 1]; const node = document.createElement(src ? "img" : "span"); node.className = "r63a-festival-scene r63a-festival-decoration"; node.dataset.festivalDecoration = item.id; if (src) { node.src = src + "?v=content-r95-20261226-1"; node.alt = item.name; node.draggable = false; } else node.textContent = item.name; node.setAttribute("aria-label", item.name); node.style.cssText = `left:${(tile.x + .5) * size}px;top:${(tile.y + .95) * size}px;width:${Math.round(w * size)}px;z-index:${Math.round((tile.y + 1) * size) - 1};`; world.appendChild(node); });
     // 鄰居留在原位（仍可交談完成「跟鄰居說話」），頭上冒出祭典招呼。
     scene.neighbors.forEach((item) => { const tile = (s.map.tiles || []).find((tl) => tl.npc === item.id); if (!tile) return; const node = document.createElement("span"); node.className = "r63a-festival-scene r63a-festival-cheer"; node.dataset.festivalNeighbor = item.id; node.textContent = ({ mayor: "祭典開始囉！", elder: "新麥，來吃啦！", merchant: "攤位擺好囉！", child: "彩旗！快來看！" })[item.id] || "收穫祭快樂"; node.setAttribute("aria-label", `${item.name}在收穫祭打招呼`); node.style.cssText = `left:${(tile.x + .5) * size}px;top:${(tile.y - .55) * size}px;z-index:${Math.round((tile.y + 2) * size)};`; world.appendChild(node); });
     const stallTile = tileOf(scene.stall.tileId); if (!stallTile) return;
-    const stall = document.createElement("button"); stall.type = "button"; stall.className = "r63a-festival-scene r63a-festival-stall"; stall.dataset.festivalStall = scene.stall.id; stall.dataset.tileId = scene.stall.tileId; stall.innerHTML = `<img src="assets/generated/content-r70/festival-stall.png?v=content-r93-20261223-1" alt="" draggable="false"><b>${esc(scene.stall.name)}</b>`; stall.setAttribute("aria-label", "查看收穫祭三個目標與獎勵，參加作物評比"); stall.style.cssText = `left:${(stallTile.x + .5) * size}px;top:${(stallTile.y + .05) * size}px;z-index:${Math.round((stallTile.y + 1) * size)};`;
+    const stall = document.createElement("button"); stall.type = "button"; stall.className = "r63a-festival-scene r63a-festival-stall"; stall.dataset.festivalStall = scene.stall.id; stall.dataset.tileId = scene.stall.tileId; stall.innerHTML = `<img src="assets/generated/content-r70/festival-stall.png?v=content-r95-20261226-1" alt="" draggable="false"><b>${esc(scene.stall.name)}</b>`; stall.setAttribute("aria-label", "查看收穫祭三個目標與獎勵，參加作物評比"); stall.style.cssText = `left:${(stallTile.x + .5) * size}px;top:${(stallTile.y + .05) * size}px;z-index:${Math.round((stallTile.y + 1) * size)};`;
     // R73B（第 5 項）：抽出攤位視窗開啟函式，結算「回到攤位」時可重新開啟同一視窗。
     function openFestivalStallPanel() {
       const live = A.festivalScene(s, Date.now());
       if (!live.active || !live.stall) { notify("這一場收穫祭已經結束，布置也收起來了。"); refresh(s); return; }
-      const goalText = live.stall.goals.map((goal) => `<li>${goal.complete ? "✓" : "○"} ${esc(goal.name)} ${goal.current}/${goal.required}</li>`).join("");
+      const goalText = live.stall.goals.map((goal) => `<li>${goal.complete ? ico("check") : ico("hourglass")} ${esc(goal.name)} ${goal.current}/${goal.required}</li>`).join("");
       const entries = A.festivalEntries(s, Date.now());
       const judgedBreakdown = live.stall.judging ? (window.StoryR76 && window.StoryR76.festivalBreakdown ? window.StoryR76.festivalBreakdown(live.stall.judging) : null) : null;
-      const entryHtml = live.stall.judging ? `<p class="r64a-judged">本場已評比：${live.stall.judging.stars} 顆星・總分 ${judgedBreakdown ? judgedBreakdown.total : (live.stall.judging.totalScore || 0)}／5・${esc(live.stall.judging.rewardText)}</p>${live.stall.judging.stallReputation ? `<p class="r77c-stall-reputation" data-r77c-stall-reputation>${esc(live.stall.judging.stallReputation.text)}</p>` : ""}${judgedBreakdown ? `<ul class="r76b-judge-breakdown" data-r76b-judged-breakdown>${judgedBreakdown.rows.map((row) => `<li>${row.got ? "✓" : "○"} ${esc(row.label)}</li>`).join("")}</ul>` : ""}` : entries.length ? `<fieldset class="r64a-festival-entry"><legend>選三樣作物或料理</legend>${entries.map((row) => `<button type="button" data-festival-entry="${esc(row.id)}" aria-pressed="false"><span aria-hidden="true">${ico(row.icon)}</span>${esc(row.name)} <small>${row.quantity} 份</small></button>`).join("")}</fieldset><p class="project-desc">種類多樣、有當季作物又有料理，星等會更高。</p><button type="button" id="festivalJudge" disabled>參加作物評比（已選 0/3）</button>` : '<p class="project-desc">背包裡還沒有可參賽的作物或料理。</p>';
+      const entryHtml = live.stall.judging ? `<p class="r64a-judged">本場已評比：${live.stall.judging.stars} 顆星・總分 ${judgedBreakdown ? judgedBreakdown.total : (live.stall.judging.totalScore || 0)}／5・${esc(live.stall.judging.rewardText)}</p>${live.stall.judging.stallReputation ? `<p class="r77c-stall-reputation" data-r77c-stall-reputation>${esc(live.stall.judging.stallReputation.text)}</p>` : ""}${judgedBreakdown ? `<ul class="r76b-judge-breakdown" data-r76b-judged-breakdown>${judgedBreakdown.rows.map((row) => `<li>${row.got ? ico("check") : "沒得分"} ${esc(row.label)}</li>`).join("")}</ul>` : ""}` : entries.length ? `<fieldset class="r64a-festival-entry"><legend>選三樣作物或料理</legend>${entries.map((row) => `<button type="button" data-festival-entry="${esc(row.id)}" aria-pressed="false"><span aria-hidden="true">${ico(row.icon)}</span>${esc(row.name)} <small>${row.quantity} 份</small></button>`).join("")}</fieldset><p class="project-desc">種類多樣、有當季作物又有料理，星等會更高。</p><button type="button" id="festivalJudge" disabled>參加作物評比（已選 0/3）</button>` : '<p class="project-desc">背包裡還沒有可參賽的作物或料理。</p>';
       const box = modal("祭典攤位", `<p class="project-desc">本場有 10 分鐘。完成三個現場目標，也別忘了每場一次的作物評比。</p><ul class="r63a-stall-goals">${goalText}</ul><p class="project-desc"><b>獎勵：</b>${esc(live.stall.rewardText)}</p><button type="button" id="festivalStallR72">擺攤叫賣</button>${entryHtml}`);
       const stallR72Button = box.querySelector("#festivalStallR72"); if (stallR72Button && window.FestivalStallR72) stallR72Button.onclick = () => window.FestivalStallR72.open(s, { notify, save: () => { if (farm() && farm().safeSaveNow) farm().safeSaveNow(); }, onStart: () => { if (farm() && farm().closeModal) farm().closeModal("worldModal"); }, onReturnToStall: () => openFestivalStallPanel(), onClose: () => refresh(s) });
       const picked = [];
       box.querySelectorAll("[data-festival-entry]").forEach((button) => { button.onclick = () => { const id = button.dataset.festivalEntry; const index = picked.indexOf(id); if (index >= 0) picked.splice(index, 1); else if (picked.length < 3) picked.push(id); button.setAttribute("aria-pressed", String(picked.includes(id))); const submit = box.querySelector("#festivalJudge"); submit.disabled = picked.length !== 3; submit.textContent = `參加作物評比（已選 ${picked.length}/3）`; }; });
-      const submit = box.querySelector("#festivalJudge"); if (submit) submit.onclick = () => { const result = A.judgeFestivalEntry(s, picked, Date.now()); if (result.ok && farm() && farm().safeSaveNow) farm().safeSaveNow(); const breakdown = result.ok && window.StoryR76 && window.StoryR76.festivalBreakdown ? window.StoryR76.festivalBreakdown(result) : null; const breakdownHtml = breakdown ? `<p class="r76b-judge-total" data-r76b-judge-total>總分 ${breakdown.total}／${breakdown.max}・${esc(breakdown.thresholdText)}</p><ul class="r76b-judge-breakdown" data-r76b-judge-breakdown>${breakdown.rows.map((row) => `<li>${row.got ? "✓" : "○"} ${esc(row.label)}</li>`).join("")}</ul>` : ""; const detail = result.ok ? `${breakdownHtml}${result.stallReputation ? `<p class="r77c-stall-reputation" data-r77c-stall-reputation>${esc(result.stallReputation.text)}</p>` : ""}<ul>${result.details.map((row) => `<li><b>${esc(row.name)}</b>：${esc(row.sources.length ? row.sources.join("、") : "本次沒有加分")}</li>`).join("")}</ul><p><b>下次提示：</b>${esc(result.tip)}</p><p><b>獎勵：</b>${esc(result.rewardText)}</p>` : ""; modal("作物評比結果", `<img class="r70-judge-art" src="assets/generated/content-r70/judge-table.png?v=content-r93-20261223-1" alt="作物評比桌" draggable="false"><p class="r64a-stars" aria-label="${result.ok ? result.stars : 0} 顆星">${result.ok ? "★".repeat(result.stars) + "☆".repeat(3 - result.stars) : "☆☆☆"}</p><p>${esc(result.message)}</p>${detail}`); refresh(s); };
+      const submit = box.querySelector("#festivalJudge"); if (submit) submit.onclick = () => { const result = A.judgeFestivalEntry(s, picked, Date.now()); if (result.ok && farm() && farm().safeSaveNow) farm().safeSaveNow(); const breakdown = result.ok && window.StoryR76 && window.StoryR76.festivalBreakdown ? window.StoryR76.festivalBreakdown(result) : null; const breakdownHtml = breakdown ? `<p class="r76b-judge-total" data-r76b-judge-total>總分 ${breakdown.total}／${breakdown.max}・${esc(breakdown.thresholdText)}</p><ul class="r76b-judge-breakdown" data-r76b-judge-breakdown>${breakdown.rows.map((row) => `<li>${row.got ? ico("check") : "沒得分"} ${esc(row.label)}</li>`).join("")}</ul>` : ""; const detail = result.ok ? `${breakdownHtml}${result.stallReputation ? `<p class="r77c-stall-reputation" data-r77c-stall-reputation>${esc(result.stallReputation.text)}</p>` : ""}<ul>${result.details.map((row) => `<li><b>${esc(row.name)}</b>：${esc(row.sources.length ? row.sources.join("、") : "本次沒有加分")}</li>`).join("")}</ul><p><b>下次提示：</b>${esc(result.tip)}</p><p><b>獎勵：</b>${esc(result.rewardText)}</p>` : ""; modal("作物評比結果", `<img class="r70-judge-art" src="assets/generated/content-r70/judge-table.png?v=content-r95-20261226-1" alt="作物評比桌" draggable="false"><p class="r64a-stars" aria-label="${result.ok ? result.stars : 0} 顆星">${result.ok && result.stars ? ico("sparkle").repeat(result.stars) : "0 顆星"}</p><p>${esc(result.message)}</p>${detail}`); refresh(s); };
     }
     stall.onclick = (event) => { event.stopPropagation(); openFestivalStallPanel(); };
     world.appendChild(stall);
@@ -1358,27 +1381,47 @@
         || overlays.some((o) => Math.min(r.right, o.right) > Math.max(r.left, o.left) && Math.min(r.bottom, o.bottom) > Math.max(r.top, o.top));
     });
   }
+  // 縮圖沿用地圖圖集，地物與人物都取自遊戲素材。
+  const miniImages = new Map();
   function paintMinimap(s, size) {
-    const button = el("worldMinimap"); if (!button) return;
+    const button = el("worldMinimap"); if (!button || !button.getClientRects().length) return;
     const canvas = button.querySelector("canvas"), ctx = canvas.getContext("2d"); if (!ctx) return;
-    const colors = { grass: "#89ae60", soil: "#b98d56", path: "#e0c88c", water: "#6baabe" };
+    function stamp(url, x, y, side, frame) {
+      if (!url) return;
+      let img = miniImages.get(url);
+      if (!img) {
+        img = new Image(); miniImages.set(url, img); img.src = url;
+      }
+      if (!img.complete || !img.naturalWidth) return;
+      const f = frame || {x:0, y:0, w:img.naturalWidth, h:img.naturalHeight};
+      ctx.drawImage(img, f.x, f.y, f.w, f.h, x*10 + 5 - side/2, y*10 + 5 - side/2, side, side);
+    }
+    const terrain = { grass:"grass_center_01", soil:"soil_dry_c", path:"path_c", water:"water_c" };
+    const frames = {}, scene = el("mapScene");
     ctx.clearRect(0, 0, 220, 120);
-    s.map.tiles.forEach((tile) => { ctx.fillStyle = tile.region === "east" && !s.flags.bridgeRepaired ? "#516f45" : colors[tile.terrain] || "#89ae60"; ctx.fillRect(tile.x * 10, tile.y * 10, 10, 10); });
-    s.map.tiles.filter((tile) => tile.structureId || tile.npc).forEach((tile) => { ctx.fillStyle = tile.npc ? "#eed793" : "#885253"; ctx.fillRect(tile.x * 10 + 2, tile.y * 10 + 2, 6, 6); });
-    const scene = el("mapScene");
-    ctx.strokeStyle = "rgba(255,255,235,.55)"; ctx.lineWidth = 1;
-    ctx.strokeRect(-s.camera.x / size * 10, -s.camera.y / size * 10, scene.clientWidth / size * 10, scene.clientHeight / size * 10);
-    /* R84C 第 5 項：還沒撿的鎮誌舊物在小地圖上畫一顆金色菱形（深色外框），一眼找得到在哪。 */
+    const width = scene.clientWidth, height = scene.clientHeight;
+    for (const tile of s.map.tiles) {
+      const f = frames[tile.terrain] ||= window.Atlas.getFrame("terrain", terrain[tile.terrain] || terrain.grass);
+      const x = tile.x * size + s.camera.x, y = tile.y * size + s.camera.y;
+      const visible = x + size > 0 && y + size > 0 && x < width && y < height;
+      ctx.globalAlpha = tile.region === "east" && !s.flags.bridgeRepaired ? .45 : visible ? 1 : .72;
+      if (f) stamp(f.image, tile.x, tile.y, 10, f);
+    }
+    ctx.globalAlpha = 1;
+    for (const tile of s.map.tiles) {
+      if (tile.npc || tile.structureId) stamp(window.FarmIcon.src(tile.npc ? "flag" : "signpost"), tile.x, tile.y, 12);
+    }
     let marks = []; try { marks = window.StoryR76 && window.StoryR76.r84MinimapMarks ? window.StoryR76.r84MinimapMarks(s, Date.now()) : []; } catch (e) { marks = []; }
-    marks.forEach((m) => { const cx = m.x * 10 + 5, cy = m.y * 10 + 5; ctx.beginPath(); ctx.moveTo(cx, cy - 7); ctx.lineTo(cx + 6, cy); ctx.lineTo(cx, cy + 7); ctx.lineTo(cx - 6, cy); ctx.closePath(); ctx.fillStyle = "#f2c14e"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#3b2a12"; ctx.stroke(); });
+    marks.forEach(m => stamp(window.FarmIcon.src("treasure"), m.x, m.y, 15));
     button.dataset.r84cMarks = marks.map((m) => m.x + "," + m.y).join(";");
-    ctx.fillStyle = "#2b2118"; ctx.fillRect(s.player.x * 10, s.player.y * 10, 10, 10); ctx.fillStyle = "#ff5a3c"; ctx.fillRect(s.player.x * 10 + 1, s.player.y * 10 + 1, 8, 8); ctx.fillStyle = "#fff6e3"; ctx.fillRect(s.player.x * 10 + 3, s.player.y * 10 + 3, 4, 4); button.dataset.playerDot = s.player.x + "," + s.player.y;
+    stamp(window.FarmIcon.src(s.gender === "m" ? "face_kai" : "face_miri"), s.player.x, s.player.y, 16);
+    button.dataset.playerDot = s.player.x + "," + s.player.y;
     button.onclick = (e) => { const r = canvas.getBoundingClientRect(); const x = Math.floor((e.clientX - r.left) / r.width * s.map.width), y = Math.floor((e.clientY - r.top) / r.height * s.map.height); const tile = window.getTileXY(s, x, y); if (tile) { farm().setTool("hand"); farm().clickTile(tile.id); } };
   }
   function updateObjectiveArrow() {
     if (!current || window.innerWidth > 859) { const old = el("objectiveArrow"); if (old) old.classList.remove("show"); return; }
     let arrow = el("objectiveArrow");
-    if (!arrow) { arrow = document.createElement("div"); arrow.id = "objectiveArrow"; arrow.className = "objective-arrow"; arrow.dataset.audit = "objective-arrow"; arrow.setAttribute("aria-hidden", "true"); arrow.innerHTML = '<span class="oa-arrow">➤</span><small>目標</small>'; document.body.appendChild(arrow); }
+    if (!arrow) { arrow = document.createElement("div"); arrow.id = "objectiveArrow"; arrow.className = "objective-arrow"; arrow.dataset.audit = "objective-arrow"; arrow.setAttribute("aria-hidden", "true"); arrow.innerHTML = '<img class="oa-arrow" width="24" height="12" alt="" src="assets/generated/r95/arrow.png"><small>目標</small>'; document.body.appendChild(arrow); }
     if (document.querySelector(".side-panel.world-panel-open, .modal.show")) { arrow.classList.remove("show"); return; }
     const dock = el("questDock");
     let tid = dock && dock.dataset.targetId ? dock.dataset.targetId : null;
@@ -1485,7 +1528,7 @@
   function welcome(s, offline) {
     current = s;
     if (!s.adventure.welcomeSeen) {
-      const box = modal("籃底有祖母留下的便箋", '<p class="project-desc">老農班伯一早就去修釣台，還沒吃早飯。種兩畦小麥，烤張熱餅帶給他吧。</p><button type="button" class="btn buy" id="stoveWelcome">種小麥，做第一份早餐</button><button class="btn buy" aria-description="先種下第一株小麥，跟著第一道光照料它，等麥穗成熟後親手收成。留好兩份小麥，再把第一份餐籃送給鎮長葛瑞。" id="worldSunBegin">開始種小麥，跟著光走</button><button class="btn ghost" id="worldBegin">先逛逛農場</button>');
+      const box = modal("籃底有祖母留下的便箋", '<p class="project-desc">班伯一早就去修釣台，還沒吃早飯。到田邊小灶種兩畦小麥，烤張熱餅給他吧。</p><button type="button" class="btn buy" id="stoveWelcome">跟葛瑞種麥，烤餅給班伯</button><button class="btn buy" aria-description="先種下第一株小麥，跟著第一道光照料它，等麥穗成熟後親手收成。留好兩份小麥，再把第一份餐籃送給鎮長葛瑞。" id="worldSunBegin">開始種小麥，跟著光走</button><button class="btn ghost" id="worldBegin">先逛逛農場</button>');
       const finish = () => { s.adventure.welcomeSeen = true; farm().closeModal("worldModal"); farm().safeSaveNow(); };
       box.querySelector(".sun-welcome-scene")?.removeAttribute("srcset");
       const scene = box.querySelector(".sun-welcome-scene");
@@ -1545,7 +1588,7 @@
     if (npcId === "mayor" && !basketDelivered && q && q.id === "c1_homecoming") return current.gender === "m" ? "你就是她的孫子凱吧？咳，歡迎詞改天再唸。先去祖母的田種下第一格，讓我看看。" : "你就是她的孫女米莉吧？咳，歡迎詞改天再唸。先去祖母的田種下第一格，讓我看看。";
     if (q && q.npcId === npcId) {
       if (q.canClaim) return ({ mayor: "都備齊了？拿來，我當場蓋章。", elder: "備齊了喔？緊拿來，我看看。", merchant: "都齊了？快拿來，我秤都擺好了！", child: "都找到了喔？快給我看，快給我看！" })[npcId] || "東西都備好了？拿過來一起看看吧。";
-      const asks = { c1_first_harvest: "拿 2 份小麥來開市。我先看過，市集的人才會認你這塊田。", c1_first_meal: "去農舍灶台，烤一份農家麥餅。剛回來第一天，晚餐不要隨便吃。", c2_fishing_dock: "四份木料、兩份石材，先把釣台修好。修好了，就拿我那支魚竿去試。", c2_river_basket: "釣兩尾魚，採一份溪畔薄荷。我只收一尾魚和薄荷，野餐桌的木料算我的，划算吧！", c2_picnic_table: "野餐桌修好，再來找我排座位。順便帶兩份胡蘿蔔，我試做點心，做壞算我的。", c3_good_neighbors: "動物顧三次，訂單交兩張，再拿兩份小麥來給我。平常的事先做好，野餐又不會跑掉。", c3_garden: "要整理花園、烤胡蘿蔔餅，還要泡薄荷茶！第一朵小花不要踩到喔，我要壓進筆記本。", c3_harvest_picnic: "要一份麥餅、一份胡蘿蔔烤餅、一壺薄荷茶，還有兩尾魚！都帶來就開飯，還要拍合照！", c4_market_expansion: "番茄、草莓加木料，搭鮮貨桌；日曬乾貨加石材，搭耐放貨架。哪套先備齊，就直接給我哪套。", c4_tasting_stall: "草莓市集塔加胡蘿蔔，或是一道「好吃」以上的料理加 2 份日曬乾貨。哪套先備齊，就端哪套來。", c4_notice_bench: "木料、石材加熱食，走石木整修；6 枚追光印章給我看過，再交 2 份乾貨，走防潮坐墊。照規矩，兩套都算數。", c5_festival_tables: "5 份木料、3 份胡蘿蔔、3 份番茄，缺一樣桌子都擺不穩。清單我夾在帽子裡，不會忘。", c5_invite_neighbors: "要自己開口請喔！鎮長爺爺、老農班伯、蘿拉阿姨，還有我！然後再煮一份胡蘿蔔田埂濃湯。", c5_festival_dinner: "番茄燉鍋、草莓市集塔、胡蘿蔔濃湯，三道都端上長桌。四個人都叫到了，就可以開動！" }; // R92：主線進行中找本人，用他自己的口氣講要準備什麼；沒列到的任務才唸任務說明
+      const asks = { c1_first_harvest: "拿 2 份小麥來開市。我先看過，市集的人才會認你這塊田。", c1_first_meal: "去農舍灶台烤張麥餅。剛回來，第一餐可得吃飽。", c2_fishing_dock: "四份木料、兩份石材，先把釣台修好。修好了，就拿我那支魚竿去試。", c2_river_basket: "釣兩尾魚，採一份溪畔薄荷。我只收一尾魚和薄荷，野餐桌的木料算我的，划算吧！", c2_picnic_table: "野餐桌修好，再來找我排座位。順便帶兩份胡蘿蔔，我試做點心，做壞算我的。", c3_good_neighbors: "動物顧三次，訂單交兩張，再拿兩份小麥來給我。平常的事先做好，野餐又不會跑掉。", c3_garden: "要整理花園、烤胡蘿蔔餅，還要泡薄荷茶！第一朵小花不要踩到喔，我要壓進筆記本。", c3_harvest_picnic: "要一份麥餅、一份胡蘿蔔烤餅、一壺薄荷茶，還有兩尾魚！都帶來就開飯，還要拍合照！", c4_market_expansion: "番茄、草莓加木料，搭鮮貨桌；日曬乾貨加石材，搭耐放貨架。哪套先備齊，就直接給我哪套。", c4_tasting_stall: "草莓市集塔加胡蘿蔔，或是一道「好吃」以上的料理加 2 份日曬乾貨。哪套先備齊，就端哪套來。", c4_notice_bench: "木料、石材加熱食，走石木整修；6 枚追光印章給我看過，再交 2 份乾貨，走防潮坐墊。照規矩，兩套都算數。", c5_festival_tables: "5 份木料、3 份胡蘿蔔、3 份番茄，缺一樣桌子都擺不穩。清單我夾在帽子裡，不會忘。", c5_invite_neighbors: "要自己開口請喔！鎮長爺爺、老農班伯、蘿拉阿姨，還有我！然後再煮一份胡蘿蔔田埂濃湯。", c5_festival_dinner: "番茄燉鍋、草莓市集塔、胡蘿蔔濃湯，三道都端上長桌。四個人都叫到了，就可以開動！" }; // R92：主線進行中找本人，用他自己的口氣講要準備什麼；沒列到的任務才唸任務說明
       if (asks[q.id]) return asks[q.id];
       const ownNames = { mayor: ["鎮長葛瑞", "鎮長"], elder: ["老農班伯"], merchant: ["商人蘿拉", "蘿拉"], child: ["孩童圖圖", "圖圖"] }[npcId] || [];
       return ownNames.reduce((line, name) => line.replaceAll(name, "我"), q.description);
@@ -1562,7 +1605,7 @@
   window.FarmWorld.hushSpeak = hushSpeak; // R79C：開下方對話框前收掉這一種
   /* R84B 第 3 項：右下大鈕寫任務卡那一步時，按下去做同一件事。 */
   window.FarmWorld.goNextFarmStep = goNextFarmStep;
-  /* R85A 第 1 項：任務卡、手札、右下大鈕共用的「現在做」那一步（測試與畫面檢查截圖工具讀這一支，不必各自重算）。 */
+  /* R85A 第 1 項：任務卡、手札、右下大鈕共用的「現在做」那一步（測試與截圖工具讀這一支，不必各自重算）。 */
   window.FarmWorld.currentStep = () => { const p = current ? presentStep(current, Date.now()) : null; return p ? { kind: p.kind, title: p.title, progress: p.progress, text: p.text, short: p.short, label: p.label, targetId: p.targetId || "", action: p.step ? p.step.action || "" : "", source: p.one ? p.one.source : "" } : null; };
   window.FarmWorld.goStep = goStep;
   window.FarmWorld.resumeRiver = () => { closePanels(); const q = A.summary(current,Date.now()).currentQuest; if (q) goQuest(q); else visitSite("fishing_dock"); };

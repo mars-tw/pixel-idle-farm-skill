@@ -99,9 +99,10 @@
   padding:4px 4px 6px;
   overflow:auto;
   overscroll-behavior:contain;
-  scrollbar-color:#a47945 transparent;
+  scrollbar-width:none;
   touch-action:pan-y;
 }
+#farmRewards90 .rw90-body::-webkit-scrollbar { display:none; }
 #farmRewards90 .rw90-body > * { flex-shrink:0; }
 #farmRewards90 :is(.rw90-grid,.rw90-list,.rw90-prizes) { display:grid;gap:var(--gap); }
 #farmRewards90 .rw90-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,292px),1fr));}
@@ -139,7 +140,8 @@
 #farmRewards90 .rw90-letter { flex-direction:column; align-items:flex-start; gap:4px; padding:1.1em; }
 #farmRewards90 footer { font-size:.9em; color:var(--fern); }
 #farmRewards90 footer:empty, #farmRewards90 footer:has(>span:only-child:empty) { display:none; }
-#farmRewards90 footer a { color:#69421f; padding:8px 3px; white-space:nowrap; flex:none; }
+#farmRewards90 footer a { color:#69421f; padding:8px 9px; white-space:nowrap; flex:none; display:inline-flex; align-items:center; min-height:44px; text-decoration:none; background:#ffe39b; border:2px solid var(--wood); border-radius:10px; }
+#farmRewards90 footer a:active { background:#ffcd68; }
 @media (orientation:landscape) and (max-height:500px) {
   #farmRewards90[open] { --gap:7px;font-size:calc(14px * var(--ui-font-scale,1)); }
   #farmRewards90 .rw90-card { width:min(100%,900px); }

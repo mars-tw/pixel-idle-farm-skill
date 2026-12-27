@@ -1,0 +1,134 @@
+/* 農場共用觸控設定。可捲動的選單、田地拖曳和存檔文字各自處理輸入。 */
+html, body {
+  overscroll-behavior: none;
+  overflow: hidden;
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+}
+body, body * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
+img { -webkit-user-drag: none; }
+body textarea, body [contenteditable="true"], body input:not([type="range"]) {
+  -webkit-touch-callout: default;
+  user-select: text;
+  -webkit-user-select: text;
+  font-size: max(16px, 1em);
+}
+a, a:visited { color: #315d3a; text-decoration: none !important; }
+button, summary, [role=button] { touch-action: manipulation; -webkit-appearance: none; appearance: none; }
+button:active:not(:disabled), summary:active, [role=button]:active, a:active { filter: brightness(.84); }
+summary { list-style: none; color: #603715; font-weight: 800; min-height: 44px; padding: 10px; }
+summary::-webkit-details-marker { display: none; }
+#settingsModal summary::after { content: "展開"; float: right; font-size: .85em; color: #356438; }
+#settingsModal details[open] > summary::after { content: "收起"; }
+#settingsModal input[type=range] {
+  -webkit-appearance: none; appearance: none; background: transparent; height: 44px;
+  margin: 0; min-width: 76px; max-width: 32vw; touch-action: pan-y;
+}
+#settingsModal input[type=range]::-webkit-slider-runnable-track {
+  height: 10px; background: #e6c386; border: 2px solid #855328; border-radius: 5px;
+}
+#settingsModal input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 27px; height: 27px; margin-top: -11px;
+  background: url("../assets/generated/r85/sun-32.png") center / contain no-repeat;
+}
+#settingsModal input:disabled { opacity: .5; }
+#settingsModal .farm-privacy a { display: inline-flex; align-items: center; min-height: 44px; font-weight: bold; }
+#farmAsk {
+  margin: auto; width: min(350px, 92vw); max-height: 88dvh;
+  padding: 30px 22px 20px; color: #4d2e1a; text-align: center;
+}
+#farmAsk p { font-size: 17px; line-height: 1.6; margin: 0 0 16px; font-weight: 700; }
+#farmAsk button { padding: 8px; min-width: 43%; max-width: 46%; margin: 0 2%; vertical-align: middle; }
+#farmAsk::backdrop { background: #23142788; }
+#r90Recovery textarea { display: block; width: 100%; max-height: 25vh; }
+
+/* 九宮格框，保留角上的花和葉子，文字可換行。 */
+html body #worldDialogue.world-dialogue,
+html body #worldModal.show:has(#stoveWelcome) .modal-card,
+html body #farmAsk {
+  border: 8px solid transparent !important;
+  border-image: url("../assets/generated/r95/dialogue.png") 35 42 26 56 fill / 35px 42px 26px 56px / 15px 4px 3px 6px stretch !important;
+  background: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #532f1d;
+}
+html body #worldDialogue.world-dialogue { overflow: visible; padding: 12px 15px; }
+html body #worldDialogue .dialogue-close, html body #worldDialogue .dialogue-continue {
+  min-height: 44px; padding: 6px 10px; border-radius: 8px; border: 2px solid #83501f;
+}
+html body #worldDialogue .dialogue-continue { color: #fffadd; background: #306041; border-color: #1c432d; }
+@media (max-height: 560px) {
+  html body #worldDialogue.world-dialogue { padding: 6px 12px; max-height: 42dvh; overflow: auto; }
+}
+#objectiveArrow.objective-arrow { gap: 4px; padding: 5px; max-width: 64px; background: #253d29; color: #fff5cd; }
+#objectiveArrow small { font-size: 11px; }
+#objectiveArrow .oa-arrow { flex: none; image-rendering: pixelated; }
+.qmarker .qdot { display: none; }
+.qmarker .qpin, .npc-nameplate-near::after {
+  width: 22px; height: 11px; margin: 6px auto;
+  background: url("../assets/generated/r95/arrow.png") center / contain no-repeat;
+  transform: rotate(90deg); image-rendering: pixelated;
+}
+.npc-nameplate-near::after {
+  content: ""; position: absolute; bottom: -15px; left: calc(50% - 11px); margin: 0; pointer-events: none;
+}
+.npc-nameplate-near.plate-side-right::after { left: -19px; top: calc(50% - 5px); transform: rotate(180deg); }
+.npc-nameplate-near.plate-side-left::after { left: auto; right: -19px; top: calc(50% - 5px); transform: none; }
+
+/* 四格雨滴濺落、四格雪花翻轉。只動這一層，不重畫地圖。 */
+#weatherLayer { overflow: hidden; }
+#weatherLayer i {
+  position: absolute; width: 16px; height: 22px; image-rendering: pixelated;
+  background: url("../assets/generated/r95/rain.png") no-repeat;
+  animation: farm-rain var(--period) linear var(--delay) infinite, farm-frames var(--period) steps(4) var(--delay) infinite;
+}
+#weatherLayer.snow i {
+  height: 16px; background-image: url("../assets/generated/r95/snow.png");
+  animation-name: farm-snow, farm-frames;
+}
+#weatherLayer i:nth-child(3n) { scale: .65; }
+@keyframes farm-frames { to { background-position: -64px 0; } }
+@keyframes farm-rain {
+  0% { transform: translate(42px,-110px); opacity: 0; }
+  16%, 75% { opacity: .52; }
+  84% { transform: translate(-12px,96px); opacity: .75; }
+  100% { transform: translate(-12px,96px); opacity: 0; }
+}
+@keyframes farm-snow {
+  0% { transform: translate(0,-6vh); opacity: 0; }
+  18% { opacity: .82; }
+  45% { transform: translate(19px,19vh); }
+  80% { opacity: .72; }
+  100% { transform: translate(-10px,51vh); opacity: 0; }
+}
+html.perf-low #weatherLayer i:nth-child(n+11) { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  #weatherLayer i { animation: none !important; opacity: .44; }
+  #weatherLayer i:nth-child(n+13) { display: none; }
+}
+
+.dpad-btn img { pointer-events: none; }
+.dpad-btn[data-dir=left] img { transform: rotate(180deg); }
+.dpad-btn[data-dir=up] img { transform: rotate(-90deg); }
+.dpad-btn[data-dir=down] img { transform: rotate(90deg); }
+.sa-icon-btn[data-audit=assistant-collapse] { min-width: 48px; font-size: 13px; }
+
+#worldModal #worldMaterialQty {
+  display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr));
+  align-items: center; gap: 8px; margin: 6px 0 12px; font-size: 15px;
+}
+#worldModal #worldMaterialQty button {
+  min-width: 0; min-height: 44px; margin: 0; padding: 4px;
+  border-radius: 8px; border: 2px solid #8d5428; font-weight: 750;
+  background: #fff3d2; color: #572e15; box-shadow: 0 2px #683f24;
+}
+#worldModal #worldMaterialQty button[aria-pressed=true] {
+  background: #265939; color: #fff9dc; border-color: #153b26; box-shadow: none;
+}

@@ -81,6 +81,7 @@
       const outcome = new Promise(done => { resolve = done; });
       function clear() {
         clearTimeout(timer);
+        if (showing) env.FarmAudio?.adEnd?.();
         handles.splice(0).forEach(h => { try { Promise.resolve(h?.remove?.()).catch(() => {}); } catch (_) {} });
         locked = false;
       }
@@ -136,6 +137,7 @@
         clearTimeout(timer);
         timer = setTimeout(() => end("pending"), options.showTimeoutMs ?? 180000);
         showing = true;
+        env.FarmAudio?.adBegin?.();
         try {
           const item = await sdk.showRewardVideoAd(loaded?.adId ? { adId: loaded.adId } : undefined);
           if (item?.amount > 0) earn(item);

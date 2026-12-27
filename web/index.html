@@ -2,8 +2,9 @@
 <html lang="zh-Hant">
 <head><script src="native-host.js"></script>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#FFB627">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#251d35">
+<style>html,body{background-color:#251d35}</style>
 <title>陽光農場：籃底的手記</title>
 <script>
 (() => {
@@ -26,9 +27,9 @@
   loadingPreload.as = "image";
   loadingPreload.href = loadingSources[window.FARM_LOADING_SEASON];
   document.head.appendChild(loadingPreload);
-  const VERSION = "content-r93-20261223-1";
+  const VERSION = "content-r95-20261226-1";
   window.FARM_CACHE_VERSION = VERSION;
-  window.FARM_APP_VERSION = "1.2.1";
+  window.FARM_APP_VERSION = "1.2.2";
   window.FARM_VERSION_QUERY = "?v=" + VERSION;
 })();
 </script>
@@ -51,7 +52,7 @@
        引用端「單一來源單次扣減」：底部讓位一律寫 max(env(safe-area-inset-bottom), var(--fixed-bottom-inset))，
        不得在 var 之外再疊加 env()（重複扣減）。
        【z 階表（R72.1 R72-04 文件化；新增固定層請按表插階，勿再撞層）】
-         5     #mapScene（isolation 棧上下文；內側：9500 vfx／9700 weather／9850 touch-preview／
+         5     #mapScene（isolation 棧上下文；子層：9500 vfx／9700 weather／9850 touch-preview／
                 9860 seed-hud／9880 scene-action-bar／9895 map-fit-toggle／
                 9900 mobile-controls・smart-assistant／9910 build-wheel・object-bubble）
          30    .side-tabs（桌機 sticky）
@@ -138,38 +139,38 @@
   .ui-icon { display: inline-block; flex: 0 0 auto; width: 32px; height: 32px;
     background-size: contain; background-position: center; background-repeat: no-repeat;
     image-rendering: pixelated; vertical-align: middle; }
-  .i-crop-wheat{background-image:url("assets/generated/r66/native/crop_wheat-32.png?v=content-r93-20261223-1")}
-  .i-crop-carrot{background-image:url("assets/generated/r66/native/crop_carrot-32.png?v=content-r93-20261223-1")}
-  .i-crop-tomato{background-image:url("assets/generated/r66/native/crop_tomato-32.png?v=content-r93-20261223-1")}
-  .i-crop-strawberry{background-image:url("assets/generated/r66/native/crop_strawberry-32.png?v=content-r93-20261223-1")}
-  .i-crop-corn{background-image:url("assets/generated/r66/native/crop_corn-32.png?v=content-r93-20261223-1")}
-  .i-crop-pumpkin{background-image:url("assets/generated/r66/native/crop_pumpkin-32.png?v=content-r93-20261223-1")}
-  .i-crop-radish{background-image:url("assets/generated/r66/native/crop_radish-32.png?v=content-r93-20261223-1")}
-  .i-crop-bell-pepper{background-image:url("assets/generated/r66/native/crop_bell_pepper-32.png?v=content-r93-20261223-1")}
-  .i-crop-potato{background-image:url("assets/generated/r66/native/crop_potato-32.png?v=content-r93-20261223-1")}
-  .i-crop-sunflower{background-image:url("assets/generated/r66/native/crop_sunflower-32.png?v=content-r93-20261223-1")}
-  .i-crop-grapes{background-image:url("assets/generated/r66/native/crop_grapes-32.png?v=content-r93-20261223-1")}
-  .i-crop-melon{background-image:url("assets/generated/r66/native/crop_melon-32.png?v=content-r93-20261223-1")}
-  .i-crop-pea{background-image:url("assets/generated/r66/native/crop_pea-32.png?v=content-r93-20261223-1")}
-  .i-crop-sweet-potato{background-image:url("assets/generated/r66/native/crop_sweet_potato-32.png?v=content-r93-20261223-1")}
-  .i-crop-winter-kale{background-image:url("assets/generated/r66/native/crop_winter_kale-32.png?v=content-r93-20261223-1")}
-  .i-tool-plant{background-image:url("assets/generated/r66/native/tool_plant-32.png?v=content-r93-20261223-1")}
-  .i-tool-harvest{background-image:url("assets/generated/r66/native/tool_harvest-32.png?v=content-r93-20261223-1")}
-  .i-tool-water{background-image:url("assets/generated/r66/native/tool_water-32.png?v=content-r93-20261223-1")}
-  .i-tool-clear{background-image:url("assets/generated/r66/native/tool_clear-32.png?v=content-r93-20261223-1")}
-  .i-tool-build{background-image:url("assets/generated/r66/native/tool_build-32.png?v=content-r93-20261223-1")}
-  .i-tool-inspect{background-image:url("assets/generated/r66/native/tool_inspect-32.png?v=content-r93-20261223-1")}
-  .i-tab-tile{background-image:url("assets/generated/r66/native/tab_tile-32.png?v=content-r93-20261223-1")}
-  .i-tab-orders{background-image:url("assets/generated/r66/native/tab_orders-32.png?v=content-r93-20261223-1")}
-  .i-tab-upgrades{background-image:url("assets/generated/r66/native/tab_upgrades-32.png?v=content-r93-20261223-1")}
-  .i-tab-story{background-image:url("assets/generated/r66/native/tab_story-32.png?v=content-r93-20261223-1")}
-  .i-tab-journal{background-image:url("assets/generated/r66/native/tab_journal-32.png?v=content-r93-20261223-1")}
-  .i-system-coin{background-image:url("assets/generated/r66/native/system_coin-32.png?v=content-r93-20261223-1")}
-  .i-system-xp{background-image:url("assets/generated/r66/native/system_xp-32.png?v=content-r93-20261223-1")}
-  .i-system-storage{background-image:url("assets/generated/r66/native/system_storage-32.png?v=content-r93-20261223-1")}
-  .i-system-settings{background-image:url("assets/generated/r66/native/system_settings-32.png?v=content-r93-20261223-1")}
-  .i-system-help{background-image:url("assets/generated/r66/native/system_help-32.png?v=content-r93-20261223-1")}
-  .i-system-reset{background-image:url("assets/generated/r66/native/system_reset-32.png?v=content-r93-20261223-1")}
+  .i-crop-wheat{background-image:url("assets/generated/r66/native/crop_wheat-32.png?v=content-r95-20261226-1")}
+  .i-crop-carrot{background-image:url("assets/generated/r66/native/crop_carrot-32.png?v=content-r95-20261226-1")}
+  .i-crop-tomato{background-image:url("assets/generated/r66/native/crop_tomato-32.png?v=content-r95-20261226-1")}
+  .i-crop-strawberry{background-image:url("assets/generated/r66/native/crop_strawberry-32.png?v=content-r95-20261226-1")}
+  .i-crop-corn{background-image:url("assets/generated/r66/native/crop_corn-32.png?v=content-r95-20261226-1")}
+  .i-crop-pumpkin{background-image:url("assets/generated/r66/native/crop_pumpkin-32.png?v=content-r95-20261226-1")}
+  .i-crop-radish{background-image:url("assets/generated/r66/native/crop_radish-32.png?v=content-r95-20261226-1")}
+  .i-crop-bell-pepper{background-image:url("assets/generated/r66/native/crop_bell_pepper-32.png?v=content-r95-20261226-1")}
+  .i-crop-potato{background-image:url("assets/generated/r66/native/crop_potato-32.png?v=content-r95-20261226-1")}
+  .i-crop-sunflower{background-image:url("assets/generated/r66/native/crop_sunflower-32.png?v=content-r95-20261226-1")}
+  .i-crop-grapes{background-image:url("assets/generated/r66/native/crop_grapes-32.png?v=content-r95-20261226-1")}
+  .i-crop-melon{background-image:url("assets/generated/r66/native/crop_melon-32.png?v=content-r95-20261226-1")}
+  .i-crop-pea{background-image:url("assets/generated/r66/native/crop_pea-32.png?v=content-r95-20261226-1")}
+  .i-crop-sweet-potato{background-image:url("assets/generated/r66/native/crop_sweet_potato-32.png?v=content-r95-20261226-1")}
+  .i-crop-winter-kale{background-image:url("assets/generated/r66/native/crop_winter_kale-32.png?v=content-r95-20261226-1")}
+  .i-tool-plant{background-image:url("assets/generated/r66/native/tool_plant-32.png?v=content-r95-20261226-1")}
+  .i-tool-harvest{background-image:url("assets/generated/r66/native/tool_harvest-32.png?v=content-r95-20261226-1")}
+  .i-tool-water{background-image:url("assets/generated/r66/native/tool_water-32.png?v=content-r95-20261226-1")}
+  .i-tool-clear{background-image:url("assets/generated/r66/native/tool_clear-32.png?v=content-r95-20261226-1")}
+  .i-tool-build{background-image:url("assets/generated/r66/native/tool_build-32.png?v=content-r95-20261226-1")}
+  .i-tool-inspect{background-image:url("assets/generated/r66/native/tool_inspect-32.png?v=content-r95-20261226-1")}
+  .i-tab-tile{background-image:url("assets/generated/r66/native/tab_tile-32.png?v=content-r95-20261226-1")}
+  .i-tab-orders{background-image:url("assets/generated/r66/native/tab_orders-32.png?v=content-r95-20261226-1")}
+  .i-tab-upgrades{background-image:url("assets/generated/r66/native/tab_upgrades-32.png?v=content-r95-20261226-1")}
+  .i-tab-story{background-image:url("assets/generated/r66/native/tab_story-32.png?v=content-r95-20261226-1")}
+  .i-tab-journal{background-image:url("assets/generated/r66/native/tab_journal-32.png?v=content-r95-20261226-1")}
+  .i-system-coin{background-image:url("assets/generated/r66/native/system_coin-32.png?v=content-r95-20261226-1")}
+  .i-system-xp{background-image:url("assets/generated/r66/native/system_xp-32.png?v=content-r95-20261226-1")}
+  .i-system-storage{background-image:url("assets/generated/r66/native/system_storage-32.png?v=content-r95-20261226-1")}
+  .i-system-settings{background-image:url("assets/generated/r66/native/system_settings-32.png?v=content-r95-20261226-1")}
+  .i-system-help{background-image:url("assets/generated/r66/native/system_help-32.png?v=content-r95-20261226-1")}
+  .i-system-reset{background-image:url("assets/generated/r66/native/system_reset-32.png?v=content-r95-20261226-1")}
   .btn .ui-icon, .side-tab .ui-icon, .pane-head .ui-icon, h2 .ui-icon { margin: -4px 2px -4px -2px; }
   .res-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: stretch; }
   .res {
@@ -616,9 +617,6 @@
   .er-copy { font-size: 12px; color: var(--ink-soft); margin-bottom: 8px; }
   .er-actions { display: flex; gap: 8px; }
   .er-actions .btn { flex: 1; min-height: 44px; padding: 8px 10px; }
-    width: min(420px, calc(100vw - 24px)); min-height: 44px; border: 2px solid #94bd68; border-radius: 10px;
-    background: #eef8dd; color: #285b1d; box-shadow: 0 12px 30px rgba(0,0,0,.22); padding: 9px 12px;
-    font-size: 13px; font-weight: 950; cursor: pointer; text-align: center; }
   html.text-small { --ui-font-scale: .94; }
   html.text-medium { --ui-font-scale: 1; }
   html.text-large { --ui-font-scale: 1.12; }
@@ -691,14 +689,10 @@
   #mapScene[data-weather="clear"]::after { background: linear-gradient(155deg, rgba(255,250,222,.06), transparent 48%); }
   #mapScene[data-weather="sunny"]::after { background: linear-gradient(150deg, rgba(255,225,142,.15), transparent 52%, rgba(255,193,82,.07)); }
   #mapScene[data-weather="rain"]::after { background:
-      repeating-linear-gradient(0deg, transparent 0 31px, rgba(180,215,231,.08) 31px 32px),
       linear-gradient(180deg, rgba(43,69,91,.10), rgba(31,55,72,.24)); mix-blend-mode: multiply; }
   #mapScene[data-weather="storm"]::after { background:
-      repeating-linear-gradient(0deg, transparent 0 23px, rgba(154,195,219,.10) 23px 24px),
       linear-gradient(180deg, rgba(28,42,64,.18), rgba(17,30,47,.34)); mix-blend-mode: multiply; }
   #mapScene[data-weather="snow"]::after { background:
-      radial-gradient(ellipse at 16% 92%, rgba(255,255,255,.32), transparent 35%),
-      radial-gradient(ellipse at 78% 84%, rgba(248,253,255,.28), transparent 38%),
       linear-gradient(180deg, rgba(229,242,250,.10), rgba(242,248,250,.25)); }
   #mapScene[data-weather="fog"]::after { background: linear-gradient(180deg, rgba(240,244,237,.14), rgba(218,226,218,.22)); }
   #mapScene[data-weather="windy"]::after { background: linear-gradient(105deg, transparent, rgba(228,247,211,.09), transparent); }
@@ -742,13 +736,9 @@
   #mapScene[data-season="冬"] #groundLayer::before { background: rgba(154,181,188,.30); opacity: .30; }
   #mapScene[data-weather="rain"] #groundLayer::after,
   #mapScene[data-weather="storm"] #groundLayer::after { opacity: .30; mix-blend-mode: multiply;
-    background: repeating-linear-gradient(135deg, rgba(41,71,91,.34) 0 2px, rgba(66,91,102,.15) 2px 8px); }
+    background: #4a697d; }
   #mapScene[data-weather="storm"] #groundLayer::after { opacity: .42; }
-  #mapScene[data-weather="snow"] #groundLayer::after { opacity: .76; mix-blend-mode: normal;
-    background:
-      radial-gradient(circle at 7px 5px, rgba(247,251,249,.88) 0 1px, transparent 2px),
-      radial-gradient(ellipse at 25px 29px, rgba(229,239,238,.68) 0 3px, transparent 4px);
-    background-size: 32px 32px, 48px 48px; }
+  #mapScene[data-weather="snow"] #groundLayer::after { background: #eff8ff; opacity: .22; }
   #mapScene[data-weather="fog"] #groundLayer::after { opacity: .20; background: rgba(223,230,221,.48); }
   /* 地面磚（terrain atlas 背景；可點擊）*/
   .gtile { position: absolute; image-rendering: pixelated; background-repeat: no-repeat; background-size: 100% 100%; }
@@ -789,12 +779,6 @@
   /* 任務標記（地圖上目標）*/
   #markerLayer { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 9000; }
   .qmarker { position: absolute; transform: translate(-50%, -100%); animation: qbob 1s ease-in-out infinite; text-align: center; }
-  .qmarker .qdot { width: 13px; height: 13px; border-radius: 50%; background: #ffcf3a; border: 2px solid #fff8e0;
-    box-shadow: 0 0 10px rgba(255,200,60,.9); margin: 0 auto 1px; }
-  .qmarker .qpin { width: 0; height: 0; margin: 0 auto; border-left: 7px solid transparent; border-right: 7px solid transparent;
-    border-top: 10px solid #ffcf3a; filter: drop-shadow(0 2px 1px rgba(0,0,0,.35)); }
-  .qmarker-ready .qdot { background: #7bdb7b; box-shadow: 0 0 8px #4bc94b; }
-  .qmarker-ready .qpin { border-top-color: #7bdb7b; }
   @keyframes qbob { 0%,100%{ transform: translate(-50%,-100%);} 50%{ transform: translate(-50%,-118%);} }
   /* Stage 6：NPC 對話泡泡（地圖上，名 + 台詞）*/
   .npc-bubble { position: absolute; transform: translate(-50%, -100%); z-index: 9200; max-width: 190px;
@@ -816,11 +800,8 @@
     opacity: 0; transition: opacity .6s ease; }
   #weatherLayer.rain, #weatherLayer.sunny, #weatherLayer.windy, #weatherLayer.fog, #weatherLayer.snow, #weatherLayer.storm { opacity: 1; }
   #weatherLayer::before, #weatherLayer::after { content: ""; position: absolute; inset: 0; }
-  #weatherLayer.rain::before { background-image: repeating-linear-gradient(115deg,
-      rgba(214,232,255,.55) 0 2px, transparent 2px 34px); opacity: .38; animation: rainFall .5s linear infinite; }
   #weatherLayer.rain::after { background: linear-gradient(180deg, rgba(40,58,88,.16), rgba(24,36,58,.24));
     mix-blend-mode: multiply; }
-  @keyframes rainFall { from { background-position: 0 0; } to { background-position: -34px 118px; } }
   #weatherLayer.sunny::before { background: linear-gradient(160deg, rgba(255,214,140,.22),
       rgba(255,182,90,.08) 55%, transparent 80%); mix-blend-mode: soft-light; }
   #weatherLayer.sunny::after { background-image:
@@ -844,26 +825,14 @@
     animation: fogDrift 8s ease-in-out infinite alternate; }
   #weatherLayer.fog::after { background: linear-gradient(180deg, rgba(225,230,215,.18), rgba(150,160,145,.12)); }
   @keyframes fogDrift { from { background-position: 0 0, -30px 0; } to { background-position: 0 0, 30px 0; } }
-  #weatherLayer.snow::before { background-image:
-      radial-gradient(circle at 12px 10px, rgba(255,255,255,.86) 0 1px, transparent 2px),
-      radial-gradient(circle at 34px 24px, rgba(235,248,255,.72) 0 1px, transparent 2px);
-    background-size: 48px 48px; animation: snowFall 1.8s linear infinite; }
   #weatherLayer.snow::after { background: linear-gradient(180deg, rgba(225,240,255,.16), rgba(180,210,235,.18)); }
-  @keyframes snowFall { from { background-position: 0 0, 0 0; } to { background-position: 18px 64px, -12px 58px; } }
-  #weatherLayer.storm::before { background-image: repeating-linear-gradient(115deg,
-      rgba(150,205,255,.55) 0 2px, transparent 2px 11px); animation: rainFall .32s linear infinite; }
   #weatherLayer.storm::after { background: linear-gradient(180deg, rgba(20,28,48,.25), rgba(12,18,34,.36)); mix-blend-mode: multiply; }
-  html.perf-low #weatherLayer.rain::before { background-image: repeating-linear-gradient(115deg,
-      rgba(214,232,255,.38) 0 1px, transparent 1px 58px); opacity: .24; animation: none; }
   html.perf-low #weatherLayer.sunny::after { background-image:
       radial-gradient(72px 72px at 25% 32%, rgba(255,244,200,.22), transparent 72%); animation: none; }
   html.perf-low #mapScene[data-weather="windy"] #groundLayer::after { background-image: repeating-linear-gradient(12deg,
       transparent 0 54px, rgba(238,255,224,.20) 54px 56px, transparent 56px 112px); animation: none; }
   html.perf-low #weatherLayer.fog::before { background:
       linear-gradient(180deg, rgba(238,242,230,.14), rgba(238,242,230,.24)); animation: none; }
-  html.perf-low #weatherLayer.snow::before { background-image: radial-gradient(circle at 12px 10px, rgba(255,255,255,.7) 0 1px, transparent 2px); animation: none; }
-  html.perf-low #weatherLayer.storm::before { background-image: repeating-linear-gradient(115deg,
-      rgba(150,205,255,.45) 0 2px, transparent 2px 14px); animation: none; }
   html.perf-low #mapScene::before { opacity: .68; transition: none; }
   html.perf-low #mapScene::after { opacity: .72; transition: none; }
   html.perf-low #groundLayer::before { opacity: .12; transition: none; }
@@ -954,7 +923,7 @@
      原則：
      1. body 固定 100dvh 不產生頁級捲動；.wrap 是垂直 flex 殼。
      2. header 與底部工具列/系列 footer 常駐（flex 不縮），.main 佔剩餘高度。
-     3. 窄螢幕（<860px）：.main 整塊 overflow-y 內捲，內側面板取消巢狀捲動，
+     3. 窄螢幕（<860px）：.main 整塊 overflow-y 內捲，子面板取消巢狀捲動，
         確保所有互動元素都位於「自身完整可見、可垂直捲動」的 .main 容器內。
      4. 桌機（>=860px）：.main 不捲，左右面板各自內捲；地圖場景以 flex 自適應縮放，
         smart assistant 清單限高內捲。
@@ -1054,7 +1023,7 @@
       --fixed-bottom-inset: calc(50px + env(safe-area-inset-bottom, 0px));
     }
     /* R69：關鍵按鈕須在遊戲畫面內零捲動可點。
-       側頁籤改為視口固定底欄；選中分頁改為底部抽片（內側捲動），點同一頁籤可收合。 */
+       側頁籤改為視口固定底欄；選中分頁改為底部抽片（區塊內捲動），點同一頁籤可收合。 */
     .side-tabs {
       position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 9800; height: auto;
       padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -1112,7 +1081,7 @@
     .dpad { left: 10px; bottom: 10px; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); }
     .dpad-btn, .action-a { min-width: 44px; min-height: 44px; font-size: 18px; }
     .action-a { right: 12px; bottom: 14px; min-width: 56px; min-height: 56px; }
-    /* R70：橫式種子快捷列讓開 D-pad 柱與 A 鍵（視覺重疊；守門同步補橫式視口） */
+    /* R70：橫式種子快捷列讓開 D-pad 柱與 A 鍵（避免橫向畫面重疊） */
     #mapScene .seed-hud { left: auto; right: 84px; top: 8px; max-width: calc(100vw - 240px); }
     /* R70：橫式底部三層互搶重構——流內內容讓出 D-pad/A 高度；頁籤欄水平內縮
        R72：同時保證讓出固定底欄實高（JS 實測值） */
@@ -1149,31 +1118,31 @@
     html.mobile-controls-enabled .scene-action-bar { bottom: 172px; }
   }
 </style>
-<link rel="stylesheet" href="src/world.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/art-r82.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/art-r83.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/art-r84.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/art-r85.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/art-r86.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/art-r87.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/art-r88.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/art-r89.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r1.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r6.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r8.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r9.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r10.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r11.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r12.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r13.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r14.css?v=content-r93-20261223-1">
-  <link rel="stylesheet" href="src/content-r15.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r16.css?v=content-r93-20261223-1">
-  <link rel="stylesheet" href="src/content-r17.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r21.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r22.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r23.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r24.css?v=content-r93-20261223-1">
+<link rel="stylesheet" href="src/world.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/art-r82.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/art-r83.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/art-r84.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/art-r85.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/art-r86.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/art-r87.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/art-r88.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/art-r89.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r1.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r6.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r8.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r9.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r10.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r11.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r12.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r13.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r14.css?v=content-r95-20261226-1">
+  <link rel="stylesheet" href="src/content-r15.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r16.css?v=content-r95-20261226-1">
+  <link rel="stylesheet" href="src/content-r17.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r21.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r22.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r23.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r24.css?v=content-r95-20261226-1">
 <style id="r25-layout">
 /* R25 B線：版面與畫面可讀性（開場／對話／手機 HUD／名牌／田格狀態） */
 /* 6 桌面開場：便箋卡片置中定高，插圖完整顯示不裁切 */
@@ -1213,34 +1182,34 @@ body:has(#worldDialogue:not([hidden])) #mobileControls { visibility: visible; }
 .gtile.farm-plot.state-growing { box-shadow: inset 0 0 0 2px rgba(110, 192, 74, .85), inset 0 2px 4px rgba(0, 0, 0, .2); }
 .gtile.farm-plot.state-ready { box-shadow: inset 0 0 0 3px #ffd94a, 0 0 12px rgba(255, 210, 80, .75); }
 </style>
-<link rel="stylesheet" href="src/content-r26.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r27.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r28.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r29.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r30.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r31.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r34.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r35.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r36b.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r37a.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r37b.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r38b.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r39b.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r40a.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r40b.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r41.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r42.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r49-art.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r55a.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r55b.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r58b.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/field-kitchen.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/content-r85b.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/r90-app.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/r90-decor.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/r90-rewards.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/petal-ui.css?v=content-r93-20261223-1">
-<link rel="stylesheet" href="src/farm-icons.css?v=content-r93-20261223-1">
+<link rel="stylesheet" href="src/content-r26.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r27.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r28.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r29.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r30.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r31.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r34.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r35.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r36b.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r37a.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r37b.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r38b.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r39b.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r40a.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r40b.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r41.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r42.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r49-art.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r55a.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r55b.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r58b.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/field-kitchen.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/content-r85b.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/r90-app.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/r90-decor.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/r90-rewards.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/petal-ui.css?v=content-r95-20261226-1">
+<link rel="stylesheet" href="src/farm-icons.css?v=content-r95-20261226-1">
 <style id="farm-market-viewport">
 @media (orientation:landscape) and (max-height:560px) {
   html body .side-panel.world-panel-open .side-body:has(> .side-pane[data-pane="orders"].sel) {
@@ -1252,6 +1221,7 @@ body:has(#worldDialogue:not([hidden])) #mobileControls { visibility: visible; }
   html body .side-panel.world-panel-open .side-body > .side-pane[data-pane="orders"].sel { min-height:0 !important; max-height:none !important; }
 }
 </style>
+<link rel="stylesheet" href="src/farm-app.css?v=content-r95-20261226-1">
 <style id="mars-native-farm-safearea">
 @media (max-width: 859px), (any-pointer: coarse) and (max-height: 500px) {
   .toolbar { top: calc(12px + env(safe-area-inset-top, 0px)) !important; right: max(12px, env(safe-area-inset-right, 0px)) !important; }
@@ -1261,11 +1231,11 @@ body:has(#worldDialogue:not([hidden])) #mobileControls { visibility: visible; }
 </style>
 </head>
 <body class="r68-loading">
-<div class="startup-loading" id="startupLoading" data-season="spring" data-audit="r68-loading" role="status" aria-live="polite" aria-busy="true" aria-label="陽光農場載入中">
+<div class="startup-loading" id="startupLoading" data-season="spring" data-audit="r68-loading" role="status" aria-live="polite" aria-busy="true" aria-label="正在打開陽光農場">
   <div class="startup-loading-art" id="startupLoadingArt" aria-hidden="true"></div>
   <div class="startup-loading-copy">
     <strong>陽光農場</strong>
-    <span>四季晨光正在甦醒</span>
+    <span>正在打開農場…</span>
     <div class="startup-loading-progress" aria-hidden="true"></div>
   </div>
 </div>
@@ -1316,7 +1286,7 @@ body:has(#worldDialogue:not([hidden])) #mobileControls { visibility: visible; }
 </script>
 <div class="wrap">
   <header>
-    <div class="title" title="陽光農場：籃底的手記"><img class="farm-logo" src="assets/generated/r89/logo-320.png?v=content-r93-20261223-1" alt="陽光農場" width="160" height="64"><small>籃底的手記</small></div>
+    <div class="title" title="陽光農場：籃底的手記"><img class="farm-logo" src="assets/generated/r89/logo-320.png?v=content-r95-20261226-1" alt="陽光農場" width="160" height="64"><small>籃底的手記</small></div>
     <div class="res-bar" id="resBar"><!-- 資源列由 JS 渲染 --></div>
   </header>
 
@@ -1347,11 +1317,11 @@ body:has(#worldDialogue:not([hidden])) #mobileControls { visibility: visible; }
           <div id="objectBubble" class="object-bubble" data-audit="object-bubble" hidden></div>
           <div id="mobileControls" class="mobile-controls" data-audit="mobile-controls" aria-label="手機操作鍵">
             <div class="dpad" aria-label="方向鍵">
-              <button class="dpad-btn" data-dir="up" aria-label="往上走" type="button" tabindex="-1">▲</button>
-              <button class="dpad-btn" data-dir="left" aria-label="往左走" type="button" tabindex="-1">◀</button>
+              <button class="dpad-btn" data-dir="up" aria-label="往上走" type="button" tabindex="-1"><img width="26" height="13" alt="" src="assets/generated/r95/arrow.png"></button>
+              <button class="dpad-btn" data-dir="left" aria-label="往左走" type="button" tabindex="-1"><img width="26" height="13" alt="" src="assets/generated/r95/arrow.png"></button>
               <span class="dpad-center" aria-hidden="true"></span>
-              <button class="dpad-btn" data-dir="right" aria-label="往右走" type="button" tabindex="-1">▶</button>
-              <button class="dpad-btn" data-dir="down" aria-label="往下走" type="button" tabindex="-1">▼</button>
+              <button class="dpad-btn" data-dir="right" aria-label="往右走" type="button" tabindex="-1"><img width="26" height="13" alt="" src="assets/generated/r95/arrow.png"></button>
+              <button class="dpad-btn" data-dir="down" aria-label="往下走" type="button" tabindex="-1"><img width="26" height="13" alt="" src="assets/generated/r95/arrow.png"></button>
             </div>
             <button class="action-a" id="actionA" type="button" aria-label="做前面這件事" tabindex="-1">A</button>
           </div>
@@ -1433,7 +1403,7 @@ body:has(#worldDialogue:not([hidden])) #mobileControls { visibility: visible; }
   <div class="modal-card">
     <h2 id="offlineTitle"><img class="px-icon" src="assets/generated/r93/icons/moon.png" alt="">歡迎回來！</h2>
     <div id="offlineBody" class="modal-body"></div>
-    <button class="btn" id="offlineOk">太好了，繼續種田 ▶</button>
+    <button class="btn" id="offlineOk">太好了，繼續種田</button>
   </div>
 </div>
 
@@ -1443,19 +1413,19 @@ body:has(#worldDialogue:not([hidden])) #mobileControls { visibility: visible; }
     <h2 id="howToTitle"><span class="ui-icon i-system-help" aria-hidden="true"></span>怎麼玩</h2>
     <div class="modal-body">
       <ol>
-        <li><b>① 移動</b>：點地圖選目的地，或用左下方向盤；走到目標旁邊再互動。</li>
-        <li><b>② 工具模式</b>：手可種植/收成，水壺可澆水，清除可移除石頭、樹樁與灌木，建造可放建築。</li>
-        <li><b><img class="px-icon" src="assets/generated/r85/sun-32.png" alt="">陽光光斑</b>：田上不時會灑下一道光，約 16 秒後散去。在光裡種下或澆水，作物馬上長快一截；在光裡收成多一份。雨天和起霧時不會出現，放著不玩也不會累積。</li>
-        <li><b>③ 行動鍵</b>：手機右下 A 會執行面前最合適的動作；點地圖也會開啟可用動作。</li>
-        <li><b>④ 好用的地方</b>：信箱看信與任務，訂單看板交貨，水井替田澆水，倉庫與市集可處理庫存。</li>
-        <li><b>⑤ 任務</b>：上方任務會標出下一步；先種麥、澆水、交首單，再清路與修橋進東林。</li>
-        <li><b>⑥ 動物</b>：蓋雞舍、畜舍或鴨舍後可飼養動物；餵食、澆水、梳理會提高產物品質。</li>
-        <li><b>⑦ 橋梁</b>：清樹樁得木、清石頭得石，材料足夠後到東邊斷橋修復，解鎖東林採集。</li>
-        <li><b>⑧ 離線</b>：稻草人幫手會在你離開時收成、補種，離線收益最多計入 8 小時。</li>
+        <li><b>移動</b>　點地圖上的目的地，走到旁邊就能動手。想自己走，可以到設定打開方向鍵。</li>
+        <li><b>工具</b>　用「手」播種、收成，用「澆水」照顧作物。要蓋房子，先選「建造」，再點空地。</li>
+        <li><b><img class="px-icon" src="assets/generated/r85/sun-32.png" alt="">田裡的光</b>　光斑只停留約 16 秒。趁這時播種或澆水，作物會長得更快。趁光還在時收成，能多拿一份。下雨或起霧時沒有光斑，離線也不會累積。</li>
+        <li><b>行動鍵</b>　打開方向鍵後，按右下角的 A 就能處理眼前的事。也可以直接點地圖。</li>
+        <li><b>去哪裡</b>　到信箱看信、接任務，到訂單看板交貨。水井能幫忙澆水，收成可以放進倉庫或拿去市集賣。</li>
+        <li><b>任務</b>　跟著上方的提示種小麥、澆水、交第一張訂單，再清路、修橋，去東林逛逛。</li>
+        <li><b>動物</b>　蓋好雞舍、畜舍或鴨舍，就能養動物。記得餵食、給水、梳毛，收成的品質會更好。</li>
+        <li><b>修橋</b>　清掉樹樁和石頭，收集木材和石材。湊齊後去修東邊的斷橋，就能進東林採集。</li>
+        <li><b>離線</b>　你離開時，稻草人會幫忙收成、補種，最多算 8 小時。</li>
       </ol>
       <p class="tip">訂單通常比直售划算，連續完成還會加錢。離開時農場長了什麼，設定裡可以再看一次。</p>
     </div>
-    <button class="btn" id="howToOk">開始種田 ▶</button>
+    <button class="btn" id="howToOk">開始種田</button>
   </div>
 </div>
 
@@ -1473,59 +1443,60 @@ body:has(#worldDialogue:not([hidden])) #mobileControls { visibility: visible; }
     <div class="daily-fixed-head"><div><h2 id="dailyTitle">晨光日誌</h2><p id="dailyDate"></p></div><div class="daily-head-actions"><button id="dailyTopBack" type="button">返回農場</button><button id="dailyTopClose" type="button" aria-label="關閉每日印章冊">×</button></div></div>
     <div class="daily-tabs"><button id="dailyToday" type="button" aria-pressed="true">今日農務</button><button id="dailyCollection" type="button" aria-pressed="false">祖母手記</button><button id="dailyHeirloom" type="button" aria-pressed="false">陽光餐籃</button></div>
     <div id="dailyBody" aria-live="polite"></div>
-    <div class="daily-nav"><button id="dailyPrev" type="button" aria-label="上一項">←</button><span id="dailyPage"></span><button id="dailyNext" type="button" aria-label="下一項">→</button></div>
+    <div class="daily-nav"><button id="dailyPrev" type="button" aria-label="上一項"><img width="24" height="12" alt="" src="assets/generated/r95/arrow.png" style="transform:rotate(180deg)"></button><span id="dailyPage"></span><button id="dailyNext" type="button" aria-label="下一項"><img width="24" height="12" alt="" src="assets/generated/r95/arrow.png"></button></div>
     <p id="dailyFooter"></p><button class="btn ghost" id="dailyClose" type="button">返回農場</button>
   </div>
 </div>
 <div id="toast-zone" role="status" aria-live="polite" aria-atomic="false"></div>
 <div id="errorRecovery" class="error-recovery" data-audit="error-recovery" role="status" aria-live="polite" aria-atomic="true" hidden>
-  <div class="er-title">發生小問題，進度已保存</div>
-  <div class="er-copy">可以先繼續遊玩；若畫面異常，請重新載入。</div>
+  <div class="er-title">農場剛才卡了一下</div>
+  <div class="er-copy">先按「繼續」試試看。還是卡住的話，再重開農場。</div>
   <div class="er-actions">
     <button class="btn ghost" id="errorContinue">繼續</button>
-    <button class="btn buy" id="errorReload">重載</button>
+    <button class="btn buy" id="errorReload">重開農場</button>
   </div>
 </div>
 
-<script src="src/farm-icons.js?v=content-r93-20261223-1"></script>
-<script src="src/config.js?v=content-r93-20261223-1"></script>
-<script src="src/daily.js?v=content-r93-20261223-1"></script>
-<script src="src/heirloom.js?v=content-r93-20261223-1"></script>
-<script src="src/sunplay-r75.js?v=content-r93-20261223-1"></script>
-<script src="src/game.js?v=content-r93-20261223-1"></script>
-<script src="src/adventure.js?v=content-r93-20261223-1"></script>
-<script src="src/petals91.js?v=content-r93-20261223-1"></script>
-<script src="src/state.js?v=content-r93-20261223-1"></script>
-<script src="src/atlas.js?v=content-r93-20261223-1"></script>
-<script src="src/field-kitchen.js?v=content-r93-20261223-1"></script>
-<script src="src/field-kitchen-ui.js?v=content-r93-20261223-1"></script>
-<script src="src/world-ui.js?v=content-r93-20261223-1"></script>
-<script src="src/content-r17.js?v=content-r93-20261223-1"></script>
-  <script src="src/content-r16.js?v=content-r93-20261223-1"></script>
-<script src="src/content-r1.js?v=content-r93-20261223-1"></script>
-<script src="src/content-r8.js?v=content-r93-20261223-1"></script>
-<script src="src/content-r6.js?v=content-r93-20261223-1"></script>
-<script src="src/daily-ui.js?v=content-r93-20261223-1"></script>
-<script src="src/heirloom-ui.js?v=content-r93-20261223-1"></script>
-<script src="src/content-r23.js?v=content-r93-20261223-1"></script>
-<script src="src/content-r24.js?v=content-r93-20261223-1"></script>
-<script src="src/r90-decor.js?v=content-r93-20261223-1"></script>
-<script src="src/petal-ui.js?v=content-r93-20261223-1"></script>
-<script src="src/r90-rewards.js?v=content-r93-20261223-1"></script>
-<script src="src/r90-app.js?v=content-r93-20261223-1"></script>
-<script src="src/ui.js?v=content-r93-20261223-1"></script>
-<script src="src/art-r84.js?v=content-r93-20261223-1"></script>
-<script src="src/neighbors-r61.js?v=content-r93-20261223-1"></script>
-<script src="src/midgame-r66.js?v=content-r93-20261223-1"></script>
-<script src="src/festival-stall-r72.js?v=content-r93-20261223-1"></script>
-<script src="src/cooking-r75.js?v=content-r93-20261223-1"></script>
-<script src="src/story-r76.js?v=content-r93-20261223-1"></script>
-<script src="src/sunbook-r76.js?v=content-r93-20261223-1"></script>
-<script src="src/choices-r77.js?v=content-r93-20261223-1"></script>
-<script src="src/waitplay-r82.js?v=content-r93-20261223-1"></script>
-<script src="src/rainplay-r85.js?v=content-r93-20261223-1"></script>
-<script src="src/ads-config.js?v=content-r93-20261223-1"></script>
-<script src="src/ads-rewarded.js?v=content-r93-20261223-1"></script>
-<script src="src/sunny-paws.js?v=content-r93-20261223-1"></script>
+<script src="src/farm-icons.js?v=content-r95-20261226-1"></script>
+<script src="src/config.js?v=content-r95-20261226-1"></script>
+<script src="src/daily.js?v=content-r95-20261226-1"></script>
+<script src="src/heirloom.js?v=content-r95-20261226-1"></script>
+<script src="src/sunplay-r75.js?v=content-r95-20261226-1"></script>
+<script src="src/game.js?v=content-r95-20261226-1"></script>
+<script src="src/adventure.js?v=content-r95-20261226-1"></script>
+<script src="src/petals91.js?v=content-r95-20261226-1"></script>
+<script src="src/state.js?v=content-r95-20261226-1"></script>
+<script src="src/atlas.js?v=content-r95-20261226-1"></script>
+<script src="src/field-kitchen.js?v=content-r95-20261226-1"></script>
+<script src="src/field-kitchen-ui.js?v=content-r95-20261226-1"></script>
+<script src="src/world-ui.js?v=content-r95-20261226-1"></script>
+<script src="src/content-r17.js?v=content-r95-20261226-1"></script>
+  <script src="src/content-r16.js?v=content-r95-20261226-1"></script>
+<script src="src/content-r1.js?v=content-r95-20261226-1"></script>
+<script src="src/content-r8.js?v=content-r95-20261226-1"></script>
+<script src="src/content-r6.js?v=content-r95-20261226-1"></script>
+<script src="src/daily-ui.js?v=content-r95-20261226-1"></script>
+<script src="src/heirloom-ui.js?v=content-r95-20261226-1"></script>
+<script src="src/content-r23.js?v=content-r95-20261226-1"></script>
+<script src="src/content-r24.js?v=content-r95-20261226-1"></script>
+<script src="src/r90-decor.js?v=content-r95-20261226-1"></script>
+<script src="src/petal-ui.js?v=content-r95-20261226-1"></script>
+<script src="src/r90-rewards.js?v=content-r95-20261226-1"></script>
+<script src="src/r90-app.js?v=content-r95-20261226-1"></script>
+<script src="src/audio-director.js?v=content-r95-20261226-1"></script>
+<script src="src/ui.js?v=content-r95-20261226-1"></script>
+<script src="src/art-r84.js?v=content-r95-20261226-1"></script>
+<script src="src/neighbors-r61.js?v=content-r95-20261226-1"></script>
+<script src="src/midgame-r66.js?v=content-r95-20261226-1"></script>
+<script src="src/festival-stall-r72.js?v=content-r95-20261226-1"></script>
+<script src="src/cooking-r75.js?v=content-r95-20261226-1"></script>
+<script src="src/story-r76.js?v=content-r95-20261226-1"></script>
+<script src="src/sunbook-r76.js?v=content-r95-20261226-1"></script>
+<script src="src/choices-r77.js?v=content-r95-20261226-1"></script>
+<script src="src/waitplay-r82.js?v=content-r95-20261226-1"></script>
+<script src="src/rainplay-r85.js?v=content-r95-20261226-1"></script>
+<script src="src/ads-config.js?v=content-r95-20261226-1"></script>
+<script src="src/ads-rewarded.js?v=content-r95-20261226-1"></script>
+<script src="src/sunny-paws.js?v=content-r95-20261226-1"></script>
 </body>
 </html>

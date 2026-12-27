@@ -504,6 +504,7 @@
   }
   /* 折光的那一下：一道光從原本的格子掃到新格子，落點亮一下。 */
   function playBeam(state, from, to) {
+    root.FarmAudio?.play("sun_push");
     if (typeof document === "undefined") return; const world = document.getElementById("mapWorld"); if (!world) return;
     const start = tilePoint(state, Array.isArray(from) ? from[0] : from), end = tilePoint(state, to); if (!end) return;
     const endX = end.left + end.size / 2, endY = end.top + end.size / 2;

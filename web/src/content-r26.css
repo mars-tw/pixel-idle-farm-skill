@@ -107,7 +107,7 @@ body:has(#worldDialogue:not([hidden])) #smartAssistant {
 .qmarker { margin-left: 0; }
 .npc-nameplate-near { margin: 0; }
 
-/* 10：對比與一致——主要淡色小字加深至 4.5:1 以上；完成狀態加 ✓；0% 進度條看得出是空的。 */
+/* 10：主要淡色小字加深至 4.5:1 以上，完成狀態加上勾選圖。 */
 .order .o-client { color: #365314; }
 .order .o-reward { color: #7a5200; }
 .order .o-reward .xp { color: #1f5a73; }
@@ -120,7 +120,7 @@ body:has(#worldDialogue:not([hidden])) #smartAssistant {
 .adventure-meta { color: #44573f; }
 .adventure-quest.claimed { opacity: 1; }
 .adventure-quest.claimed h3 { color: #43584a; }
-.adventure-quest.claimed .world-chapter span:last-child::before { content: "✓ "; font-weight: 900; }
+.adventure-quest.claimed .world-chapter > span:last-child::before { content: ""; display:inline-block; width:1.15em; height:1.15em; margin-right:.2em; vertical-align:-.15em; background:url("../assets/generated/r93/icons/check.png") center/contain no-repeat; image-rendering:pixelated; }
 .world-meter { background: #f2ecd2; box-shadow: inset 0 0 0 1px rgba(38, 58, 32, .55); }
 .world-meter i { background: #2f6b33; }
 .story-progress-track { background: #e7dcbb; box-shadow: inset 0 0 0 1px #c9b27a; }

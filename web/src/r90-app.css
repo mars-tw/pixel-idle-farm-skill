@@ -72,8 +72,8 @@ html body #farmMenu:not([hidden]){overflow-y:auto;overscroll-behavior:contain;ma
 #questDock.r90-quest>div{flex:1;min-width:0;padding-left:4px}
 #questDock.r90-quest strong,#questDock.r90-quest small{display:block;line-height:1.35;color:#583116;font-size:14px}
 #questDock.r90-quest small{font-size:12px;color:#704922}
-#questDock .r90-solid,#questDock .r90-soft,.r90-journal button,#r90Recovery button{border:1px solid var(--r90-wood);border-radius:9px;min-height:44px;font-size:14px;font-weight:750;padding:5px 9px;background:var(--r90-leaf);color:#fff8dc;box-shadow:0 2px #55351b}
-#questDock .r90-soft,#r90Recovery button.r90-soft{color:#573517;background:#ffe6b1}
+#questDock .r90-solid,#questDock .r90-soft,.r90-journal button,#r90Recovery button,#farmAsk button{border:1px solid var(--r90-wood);border-radius:9px;min-height:44px;font-size:14px;font-weight:750;padding:5px 9px;background:var(--r90-leaf);color:#fff8dc;box-shadow:0 2px #55351b}
+#questDock .r90-soft,#r90Recovery button.r90-soft,#farmAsk button.r90-soft{color:#573517;background:#ffe6b1}
 #r90Recovery button{display:block;width:100%;margin:8px 0 0}
 html body #actionA:not([hidden]){border-radius:20px;background-color:#315b37}
 html body #mapScene #seedHud .seed{border-radius:10px}

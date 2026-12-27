@@ -25,8 +25,6 @@ body:has(#buildWheel:not([hidden])) #questDock .qp-step { display: none; }
 /* R32 B 線（第 6～10 項）：畫面減量與名牌。只調整版面、定位與顯示規則。 */
 /* 6：側放名牌的指向三角——任務標記的 .qpin 留在 NPC 頭頂原位；靠近名牌側放時三角改在靠 NPC 的一側。 */
 .qmarker.plate-side-left .npc-nameplate, .qmarker.plate-side-right .npc-nameplate { margin-left: auto; margin-right: auto; }
-.npc-nameplate-near.plate-side-right::after { left: -6px; right: auto; bottom: auto; top: 50%; transform: translateY(-50%); border-left: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-right: 6px solid rgba(24, 42, 32, .92); }
-.npc-nameplate-near.plate-side-left::after { left: auto; right: -6px; bottom: auto; top: 50%; transform: translateY(-50%); border-right: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 6px solid rgba(24, 42, 32, .92); }
 /* 7：方向鍵預設隱藏（設定「顯示方向鍵」開啟後才顯示）；互動鍵無目標時隱藏。 */
 html:not(.show-dpad) .dpad { display: none !important; }
 html.show-dpad .dpad { display: grid; }

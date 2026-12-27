@@ -16,6 +16,33 @@
     const b=doc.createElement('button');
     b.type='button'; b.className=cls; b.textContent=text; b.onclick=cb; return b;
   }
+  // 確認動作只由明確按下主按鈕觸發。返回、取消、離開都保留現況。
+  function askPlayer(message, action) {
+    if (el('farmAsk')) return Promise.resolve(false);
+    return new Promise(resolve => {
+      const box = doc.createElement('dialog');
+      box.id = 'farmAsk';
+      box.setAttribute('aria-labelledby','askText');
+      const copy = doc.createElement('p');
+      copy.id = 'askText';
+      copy.textContent = message;
+      const cancel = button('先不要','r90-soft',()=>box.close('cancel'));
+      cancel.autofocus = true;
+      box.append(copy,cancel,button(action,'r90-solid',()=>box.close('accept')));
+      box.onclose = () => { box.remove(); resolve(box.returnValue === 'accept'); };
+      doc.body.append(box);
+      box.showModal();
+    });
+  }
+  const canEdit = e => e.target.closest?.('input,textarea,[contenteditable="true"]');
+  for (const event of ['contextmenu','dragstart','selectstart','gesturestart']) {
+    doc.addEventListener(event, e => {
+      if (event === 'gesturestart' || !canEdit(e)) e.preventDefault();
+    }, {capture:true, passive:false});
+  }
+  doc.addEventListener('touchmove', e => {
+    if (e.touches.length > 1) e.preventDefault();
+  }, {passive:false});
   function recovery(){
     el('startupLoading')?.remove();
     doc.body.classList.remove('r68-loading');
@@ -26,17 +53,26 @@
     const [title,text,back,ask]=imported?['匯入的農場打不開','你原本的農場還在這台裝置裡，按一下就能回去接著玩。','回到原本的農場','要回到匯入前的農場嗎？剛匯入的那一份會另外留著。']
       :[crashed?'農場這次沒打開':'先保留你的農場',crashed?'進度還留著，沒有被改掉。先重新打開看看，還是不行就還原上一次的備份。':'這次沒能讀取進度，沒有寫入新檔。請先確認裝置還有空間，或更新遊戲後重試。','還原上一次的備份','保留目前的原檔，改用上次可讀取的備份？'];
     alert.innerHTML='<h1>'+title+'</h1><p>'+text+'</p><p role="status"></p>';
-    const restore=button(back,imported?'r90-solid':'r90-soft',()=>{
-      if (!host.confirm(ask)) return;
+    const restore=button(back,imported?'r90-solid':'r90-soft',async()=>{
+      if (!await askPlayer(ask,back)) return;
       if(host.recoverLocal90())location.reload();
       else alert.querySelector('[role=status]').textContent='找不到能使用的備份。請保留這個 App 與原始資料。';
     }),reload=button('重新讀取',imported?'r90-soft':'r90-solid',()=>location.reload());
-    alert.append(...(imported?[restore,reload]:[reload,restore]),button('下載原始存檔','r90-soft',()=>{
+    alert.append(...(imported?[restore,reload]:[reload,restore]),button('複製原始存檔','r90-soft',async()=>{
       try {
         const raw=localStorage.getItem(host.GAME.saveKey);
         if(!raw)throw Error();
-        const u=URL.createObjectURL(new Blob([raw],{type:'application/octet-stream'}));
-        const a=doc.createElement('a');a.download='sunshine-original-save.txt';a.href=u;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000);
+        const status=alert.querySelector('[role=status]');
+        try {
+          await host.navigator.clipboard.writeText(raw);
+          status.textContent='原始存檔已複製，請貼到自己的備忘錄裡。';
+        } catch {
+          const copy=alert.querySelector('textarea') || doc.createElement('textarea');
+          copy.readOnly=true; copy.value=raw;
+          copy.setAttribute('aria-label','原始存檔');
+          alert.append(copy); copy.focus(); copy.select();
+          status.textContent='請按住下方的文字，複製原始存檔。';
+        }
       }catch{alert.querySelector('[role=status]').textContent='目前無法讀取儲存空間。'}
     }));
     doc.body.append(alert);alert.addEventListener('cancel',ev=>ev.preventDefault());alert.showModal();
@@ -138,7 +174,7 @@
     if(pending)nav.append(button('晨光鎮回訪','r90-soft',()=>host.FarmRewards90.openVisit()));
     if(nav.childElementCount)block.append(nav);
   }
-  // Shared menu for touch, keyboard, PWA and both native shells.
+  // 共用的農場選單。
   function installTools(){
     const shell=el('farmMenu');if (!shell||el('r90Paths'))return;
     const grid=doc.createElement('div');grid.id='r90Paths';
@@ -190,6 +226,7 @@
   }
   // Android 返回鍵：先收最上面那一層視窗。沒有東西可收才傳回 false，讓系統把遊戲收到背景。
   function back(){
+    if(el('farmAsk')?.open){ el('farmAsk').close('cancel');return true; }
     if(el('r90Recovery')?.open)return false;
     const seen=n=>!!n&&n.getClientRects().length>0&&host.getComputedStyle(n).visibility!=='hidden';
     const inner=el('paws-market-dialog')?.shadowRoot;
@@ -231,7 +268,7 @@
     requestAnimationFrame(()=>{installTools();resumeFestival();});
     host.setInterval(()=>{if(f()?.state()?.flags?.r90FestivalPending)resumeFestival()},750);
   }
-  host.Farm90={init,back,task,go,river,riverLabel,journal,objective,startMeal,recovery,
+  host.Farm90={askPlayer,init,back,task,go,river,riverLabel,journal,objective,startMeal,recovery,
     basketDelivered:s=>delivered.add(s),
     busy:()=>!!overlay()||waiting,
     deferClaim:()=>{waiting=true;queueMicrotask(()=>{if(!overlay())waiting=false})}};

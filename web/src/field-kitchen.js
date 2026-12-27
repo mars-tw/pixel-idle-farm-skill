@@ -25,10 +25,15 @@
       : delivered && hasMeal ? 'serve' : delivered && wheat >= 2 ? 'cook'
       : !delivered && started && wheat >= 4 && a.byTarget.harvest.wheat >= 2 ? 'send' : 'grow';
     const plots = s.plots.slice(0,n).map((p,i)=>({p,i})).filter(x=>!x.p.cropId || x.p.cropId==='wheat')
-      .sort((x,y)=>Number(!!y.p.cropId)-Number(!!x.p.cropId) || x.i-y.i).slice(0,2).map(({p,i})=>{
+      // 先選有麥子的田，再依田號排。收完左畦，右畦仍在原來的位置。
+      .sort((x,y)=>Number(!!y.p.cropId)-Number(!!x.p.cropId) || x.i-y.i).slice(0,2).sort((x,y)=>x.i-y.i).map(({p,i})=>{
         const progress=G.getCropProgress(s,p,now);
         const action=!p.cropId?'plant':progress.ready?'harvest':!progress.wet?'water':'wait';
-        return {i,action,sec:Math.ceil(progress.remainingMs/1000),ratio:progress.ratio};
+        // 只調整這株實際的倒數。每輪澆水時間只用一次，重開小灶或讀檔都不重置。
+        const canSun=stage==='grow' && action==='wait' && p.stoveSunnedAt!==p.wateredAt &&
+          !G.SUNPATCH.blockedWeather[G.currentWeather(s,now)];
+        const sunMs=canSun?Math.min(progress.remainingMs,progress.ratio>.43?3000:1000):0;
+        return {i,action,sec:Math.ceil(progress.remainingMs/1000),ratio:progress.ratio,sunMs};
       });
     return {stage,plots,wheat,target:delivered?2:4,turn:b.turn,album:b.guests,guest:guests[b.turn%3],seeds:a.r58.r59.seedPacks.wheat || 0};
   }
@@ -40,6 +45,15 @@
       if(result.ok) A.finishTutorial(s,now);
       return result;
     }
+    if (op==='catch') {
+      const tile=st.plots.find(t=>t.i===index);
+      if(!tile?.sunMs)return fail('看看麥穗，變金黃就能收了。');
+      const plot=s.plots[index];
+      plot.stoveSunnedAt=plot.wateredAt;
+      plot.plantedAt-=tile.sunMs;
+      const ripe=G.getCropProgress(s,plot,now).ready;
+      return {ok:true,boostMs:tile.sunMs,message:'第 '+(index+1)+' 畦'+(ripe?'熟了，趁現在收吧！':'可以早 '+tile.sunMs/1000+' 秒收成。')};
+    }
     if (['plant','water','harvest'].includes(op)) {
       const tile=st.plots.find(x=>x.i===index);
       if(!tile || tile.action!==op || (st.stage!=='grow' && op!=='harvest')) return fail('田裡的狀態變了，再看一次。');
@@ -48,7 +62,7 @@
       if(!result.ok) return fail(result.reason==='no_coins'?'沒有種子了，先回市集賣些作物。':'這一格現在不能操作。');
       A.record(s,{type:op,cropId:'wheat',count:op==='harvest'?result.added:1},now);
       if(!s.adventure.claimed.c1_homecoming) A.finishTutorial(s,now);
-      return {ok:true,message:op==='harvest'?'收了 '+result.added+' 份小麥。':op==='water'?'澆好水了。':'小麥種好了。'};
+      return {ok:true,added:result.added||0,message:op==='harvest'?'收了 '+result.added+' 份小麥。':op==='water'?'澆好水了。':'小麥種好了。'};
     }
     if (op==='send' && st.stage==='send') return A.claim(s,'c1_first_harvest',now);
     if (op==='cook' && st.stage==='cook') return A.cook(s,bread,now);
@@ -112,7 +126,22 @@
     }
     return {ok:count>0,message:count?'澆好 '+count+' 畦，等麥穗變金色就能收。':'沒有需要澆水的小麥。'};
   }
-  const api={status,action,guests,picnic,pack,choose,tend,trips};
+  // 指尖滑過兩畦，放開才收。兩畦都放得下才動手，收成仍走農場共用規則。
+  function sweep(s,now,first,last) {
+    const st=status(s,now);
+    if(st.stage!=='grow'||first===last||![first,last].every(i=>st.plots.some(p=>p.i===i && p.action==='harvest')))
+      return {ok:false,message:'兩畦都變金黃，就能一起收。'};
+    const need=G.harvestSize(s,first,now)+G.harvestSize(s,last,now);
+    if(G.storageCapacity(s)-G.storageUsed(s)<need)
+      return {ok:false,message:'倉庫放不下兩畦，先收一畦或去市集賣點東西吧。'};
+    const a=action(s,'harvest',now,first);
+    if(!a.ok)return a;
+    const b=action(s,'harvest',now,last);
+    if(!b.ok)return a;
+    const added=a.added+b.added;
+    return {ok:true,added,count:2,message:'兩畦一起收，拿到 '+added+' 份小麥！'};
+  }
+  const api={status,action,guests,picnic,pack,choose,tend,trips,sweep};
   if(node){module.exports=api;return;}
   root.FieldKitchen=api;
 })(typeof window==='undefined'?globalThis:window);

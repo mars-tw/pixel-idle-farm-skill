@@ -211,8 +211,7 @@ html[data-performance-tier="low"] #weatherLayer[data-weather="clear"]::after { a
 /* 陽光光斑：落在田上的暖色光柱、光池、上升光點與剩餘時間條 */
 .sun-beam { position: absolute; pointer-events: none; image-rendering: auto; animation: r79SunIn .5s ease-out both; }
 .sun-beam .sun-ray { position: absolute; left: 6%; right: 6%; top: 0; bottom: 18%;
-  background: linear-gradient(180deg, rgba(255,240,170,0) 0%, rgba(255,232,140,.32) 55%, rgba(255,222,110,.5) 100%);
-  clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%); mix-blend-mode: screen; animation: r79SunPulse 2.4s ease-in-out infinite; }
+  background: url("../assets/generated/r89/sunshaft-384.png") center/100% 100% no-repeat; mix-blend-mode: screen; animation: r79SunPulse 2.4s ease-in-out infinite; }
 .sun-beam .sun-pool { position: absolute; left: -12%; right: -12%; bottom: 2%; height: 34%;
   background: radial-gradient(50% 50% at 50% 55%, rgba(255,244,170,.75), rgba(255,214,90,.35) 55%, transparent 74%);
   mix-blend-mode: screen; animation: r79SunPulse 2.4s ease-in-out infinite reverse; }

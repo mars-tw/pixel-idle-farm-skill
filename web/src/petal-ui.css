@@ -25,7 +25,7 @@
 #farmRewards90 .petal-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 #farmRewards90 .petal-tabs button{min-width:0;background:#fff8e5}
 #farmRewards90 .petal-tabs button[aria-pressed=true]{background:#ffe3ac;color:#51331e;border-color:#894918}
-#farmRewards90 .petal-tabs button[aria-pressed=true]::before{content:"✓ ";color:#20553c}
+#farmRewards90 .petal-tabs button[aria-pressed=true]::before{content:"";display:inline-block;width:1em;height:1em;margin-right:.2em;vertical-align:-.1em;background:url("../assets/generated/r93/icons/check.png") center/contain no-repeat;image-rendering:pixelated}
 #farmRewards90 .petal-tip,#farmRewards90 .petal-note{font-weight:600;color:#674629;line-height:1.42}
 #farmRewards90 .petal-note{padding-left:8px;border-left:3px solid #d49839}
 #farmRewards90 .petal-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}

@@ -1405,6 +1405,14 @@
     const locked = Object.keys(order.wants || {}).map((itemId) => CROPS[itemId]).filter((crop) => crop && crop.unlockLevel > (state.level || 1));
     return locked.length ? locked.map((crop) => `${crop.name} Lv ${crop.unlockLevel} 解鎖`).join("、") : "";
   }
+  // 只讀取一筆已領取、還有次數的本機收據。重新開啟、預覽報酬都不扣次數。
+  function orderBonusTicket(state) {
+    const r = state.r90Rewards;
+    if (!r?.wallet || !r.events) return null;
+    return Object.values(r.events).find(e => e?.kind === "orders" && e.target === "board" &&
+      e.result === "earned" && r.events[e.id] === e && Number.isInteger(e.due) && e.due > 0 && e.due <= 3);
+  }
+  function orderBonusLeft(state) { return orderBonusTicket(state)?.due || 0; }
   // 刻意設計：訂單是固定契約價（rewardCoins/rewardXp 在生成當下就定了），不吃天氣 sellMul——
   // 天氣只影響「直售」（sellMultiplier）。避免訂單獎勵隨天氣忽高忽低，讓訂單成為穩定的收益來源。
   function orderPayout(state, order, now, qualityBonus) {
@@ -1413,7 +1421,9 @@
     const sellBonus = sellLv > 0 ? UPGRADES.sellBonus.levels[sellLv - 1].value : 0;
     const coins = Math.round((order.rewardCoins + (qualityBonus || 0)) * (1 + sellBonus + achievementBonus(state)) * streakMul * (1 + mealOrderBonus(state, now)));
     const xp = Math.round(order.rewardXp * streakMul);
-    return { coins, xp, streakMul, qualityBonus: qualityBonus || 0 };
+    // 先結清一般玩家的所有加成，再以整數無條件捨去。少於 13 金時保留這次機會。
+    const extra = coins >= 13 && orderBonusLeft(state) ? Math.floor(coins * 8 / 100) : 0;
+    return { coins: coins + extra, xp, streakMul, qualityBonus: qualityBonus || 0, ...(extra ? {orderBonus: extra} : {}) };
   }
   function fulfillOrder(state, orderId, now, rng) {
     const idx = state.orders.findIndex((o) => o.id === orderId);
@@ -1435,6 +1445,7 @@
     }
     state.orderStreak++;
     const pay = orderPayout(state, order, now, qualityBonus);
+    if (pay.orderBonus) orderBonusTicket(state).due--;
     state.stats.qualitySold = (state.stats.qualitySold || 0) + qualityUsed;
     state.coins += pay.coins;
     state.stats.totalCoinsEarned += pay.coins;
@@ -2810,7 +2821,7 @@
   function milestoneCard(type, data) {
     data = data || {};
     if (type === "chapter_one") return { kind: "milestone", type, title: "第一章完成", earned: "農場重新有了第一批收成", unlocked: "河畔復興與下一章故事", next: "前往河邊，看看等待修復的設施。" };
-    if (type === "market_open") return { kind: "milestone", type, title: "市集開放", earned: "16 金與修繕建材", unlocked: "市集訂單與出貨看板", next: "照任務列去灶台做晚餐；訂單看板之後隨時可以接單。" };
+    if (type === "market_open") return { kind: "milestone", type, title: "市集開放", earned: "16 金與修繕建材", unlocked: "市集訂單與出貨看板", next: "照任務列去農舍灶台烤麥餅。想接單，隨時能去看訂單看板。" };
     if (type === "level_up") {
       const level = data.level || 2;
       const names = levelUnlocks(level).map((entry) => entry.name);
@@ -3280,7 +3291,7 @@
     activePlotCount, plant, harvest, harvestAll, sellItem, sellAll,
     orderNarrative,
     seasonOrderBias, seasonOrderBiasToast, seasonBiasItems, seasonCycleId, seasonEventStatus, claimSeasonEvent,
-    makeOrder, refreshOrders, previewMarketOrders, marketPreviewAction, canFulfill, orderQualityBonus, orderAllocation, orderAllocationFor, orderAllocationText, orderItemStatusText, mainStoryReserve, orderConsumesStoryReserve, orderStoryImpact, orderMissingText, orderLockText, orderPayout, fulfillOrder, trashOrder,
+    makeOrder, refreshOrders, previewMarketOrders, marketPreviewAction, canFulfill, orderQualityBonus, orderAllocation, orderAllocationFor, orderAllocationText, orderItemStatusText, mainStoryReserve, orderConsumesStoryReserve, orderStoryImpact, orderMissingText, orderLockText, orderPayout, orderBonusLeft, fulfillOrder, trashOrder,
     upgradeMaxLevel, nextUpgrade, canBuyUpgrade, upgradeShortfall, upgradeCardInfo, buyUpgrade, resourceSnapshot, resourceDeltaEvents, helperFlags, orderPriorityAdvice,
     currentWeather, updateWeather, runHelperOnline, applyOffline,
     farmSeason, farmActionSuggestions, offlineForageRefreshes,

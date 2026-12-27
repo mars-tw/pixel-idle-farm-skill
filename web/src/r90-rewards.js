@@ -28,11 +28,12 @@
     ["cottage", "櫻花農舍", "典藏", 8]
   ];
   const LIMITS = Object.freeze(Object.fromEntries(products.map(([id,,,n]) => [id,n])));
-  const DAILY = ["harvest", "sun", "build"];
   // Only the local R91 client uses the new shop. Existing cloud pilots and
   // their server-side verifiers still use the original per-product protocol.
   const wallet = env.FARM_CLOUD90_ENDPOINT || env.FARM_CLOUD90_BETA || env.FARM_CLOUD90_SSV
     ? null : env.FarmPetals91;
+  const DAILY = ["harvest", "sun", "build", ...(wallet ? ["orders"] : [])];
+  const ORDER_USES = 3;
   const kinds = [...DAILY, "gold", "item", ...(wallet ? ["petal"] : [])];
   const balance = s => wallet?.inspect(s?.r90Rewards)?.balance || 0;
   const quantity = (s,id) => wallet?.quantity(s,id) || 0;
@@ -54,9 +55,11 @@
     const tally = { sun: 0, harvest: 0, build: 0, total: 0 };
     if (record?.legacy?.day === day) tally.sun = safeInt(record.legacy.count, 3);
     for (const e of events(record)) {
-      if (e.result === "earned" && e.day === day && DAILY.includes(e.kind)) tally[e.kind]++;
+      if (e.result === "earned" && e.day === day && DAILY.includes(e.kind)) {
+        tally[e.kind] = (tally[e.kind] || 0) + 1;
+      }
     }
-    tally.total = tally.sun + tally.harvest + tally.build;
+    tally.total = tally.sun + tally.harvest + tally.build + (tally.orders || 0);
     return tally;
   }
   function progress(record, target) {
@@ -278,6 +281,10 @@
     const n = counts(r);
     if (n.total >= 6 || n[kind] >= 2) return "今天已領完，明天再來。";
     if (records.some(e => DAILY.includes(e.kind) && inflight(e))) return pending;
+    if (kind === "orders") {
+      if (target !== "board" || !isGuest() || ssvEnabled()) return "目前無法領取訂單加成。";
+      return env.Game.orderBonusLeft(s) ? "用完這次的加成，就能再領。" : "";
+    }
     if (kind === "sun") {
       if (r.legacy?.due || records.some(e => e.kind === "sun" && e.due)) return "上次的陽光會在瓶裡有空位時補上。";
       return capacity(s) < 2 ? "蓄光瓶要先空出 2 格。" : "";
@@ -296,6 +303,7 @@
     let changed = false;
     const r = s.r90Rewards;
     for (const e of [r.legacy, ...events(r)]) {
+      if (e?.kind === "orders") continue; // 只有成功交單才會扣掉次數。
       const due = safeInt(e?.due,2);
       if (!due) continue;
       let amount = 0;
@@ -317,11 +325,17 @@
   function credit(s, e) {
     if (e.result === "earned") return false;
     const r = s.r90Rewards;
+    if (e.kind === "orders") {
+      const n = counts(r, e.day);
+      if (e.result !== "pending" || env.Game.orderBonusLeft(s) || n.total >= 6 || n.orders >= 2) return false;
+      e.due = ORDER_USES;
+    }
     e.result = "earned";
     if (e.kind === "gold") r.gold[e.target] = "earned";
-    else if (DAILY.includes(e.kind)) e.due = e.kind === "sun" ? 2 : 1;
+    else if (DAILY.includes(e.kind) && e.kind !== "orders") e.due = e.kind === "sun" ? 2 : 1;
     deliver(s);
     persist(s);
+    env.FarmAudio?.play?.("reward");
     env.__farm?.refreshResources?.();
     return true;
   }
@@ -397,6 +411,7 @@
   }
   function success(s, e) {
     if (dirty === s) return "獎勵正在儲存。請保留遊戲畫面，並確認裝置空間。";
+    if (e.kind === "orders") return "訂單加成領到了！交單時會自動加上去。";
     if (e.due) return "已記下這次獎勵，有空位時會自動補上。";
     if (e.kind === "petal" || (e.kind==="item" && s.r90Rewards.wallet?.folded[e.id]))
       return "收到 "+wallet.AD+" 枚花瓣幣，目前有 "+balance(s)+" 枚。";
@@ -475,6 +490,7 @@
             if (kind === "item" && owns(s,target)) return false;
             if (kind === "gold" && s.r90Rewards.gold[target] !== "offered") return false;
             if (kind === "build" && !support(s).some(p => p.target === target && p.material === entry.material)) return false;
+            if (kind === "orders" && env.Game.orderBonusLeft(s)) return false;
             if (kind === "sun" && capacity(s) < 2 || kind === "harvest" && room(s) < 1) return false;
             e.result = "pending";
             if (!persist(s) || !await finish(s,e) || !watching()) return false;
@@ -537,14 +553,18 @@
     const s = v.s, r = s.r90Rewards;
     if (!s.adventure?.claimed?.c1_first_meal)
       return '<p>和班伯完成「回家的第一餐」後，這裡會有農務獎勵。</p>' + back();
-    if (!v.available) return '<p>' +
+    const left = wallet ? env.Game.orderBonusLeft(s) : 0;
+    const bonus = left ? '<p class="rw90-lead">還有 ' + left + ' 張訂單能多拿 8% 金幣。滿 13 金才算，小數捨去。離線也能用。</p>' : "";
+    if (!v.available) return bonus + '<p>' +
       (v.probing ? "正在確認能否播放廣告…" : "這台裝置目前無法提供獎勵廣告。你可以繼續種田、收成，也可以到市集補購建材。") +
       '</p>' + back();
     const n = counts(r), h = r.harvest, crop = env.CROPS[h?.cropId];
     const row = (name, kind, detail, action) => '<article class="rw90-row"><div><h3>' + name +
-      ' <small>今日剩 ' + Math.max(0,Math.min(2-n[kind],6-n.total)) + ' 次</small></h3><p>' +
+      ' <small>今日剩 ' + Math.max(0,Math.min(2-(n[kind] || 0),6-n.total)) + ' 次</small></h3><p>' +
       esc(detail) + '</p></div>' + action + '</article>';
-    return '<p class="rw90-lead">每次自選看 1 支。今天還能領 ' + Math.max(0,6-n.total) + ' 次，午夜換日。</p>' +
+    return '<p class="rw90-lead">想拿哪一種，就看 1 支廣告。今天還能領 ' + Math.max(0,6-n.total) + ' 次，午夜重算。</p>' +
+      (bonus || (wallet ? row("訂單加成","orders","接下來 " + ORDER_USES + " 張滿 13 金的訂單，每張多拿 8% 金幣。小數捨去，用完才能再領。",
+        viewButton(v,"orders","board","看廣告領 " + ORDER_USES + " 張訂單加成")) : "")) +
       row("豐收","harvest",crop ? "剛收成的" + crop.name + "，多拿 1 份普通品。" : "親手收割一畦後，可多拿同種作物 1 份。",
         crop ? viewButton(v,"harvest",h.id,"看廣告領" + crop.name + " 1 份") : "") +
       row("陽光","sun","留在蓄光瓶，想催熟作物或曬乾貨時再用。",viewButton(v,"sun","sun","看廣告領 2 點陽光")) +

@@ -543,6 +543,7 @@
   }
 
   function openFireGame(state, recipeId) {
+    root.FarmAudio?.play("sizzle");
     const recipe = recipeOf(state, recipeId) || { name: "這道料理" };
     document.querySelectorAll(".r75b-cook-overlay").forEach((node) => node.remove());
     const reduced = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -566,7 +567,6 @@
       + '<button type="button" data-r75b-vent>掀蓋・火變小</button>'
       + '<button type="button" data-r75b-direct>直接做（家常）</button>'
       + "</div>"
-      + (root.navigator && root.navigator.maxTouchPoints > 0 ? "" : '<p class="r75b-cook-hint">空白鍵添柴、Enter 鍵掀蓋，滑鼠也可以按。</p>') /* 手機平板沒有鍵盤，不寫按鍵 */
       + "</div>";
     document.body.appendChild(overlay);
     const pointer = overlay.querySelector(".r75b-fire-pointer");
@@ -628,6 +628,7 @@
       const result = gradeOverride ? cookWithGrade(state, recipeId, gradeOverride, Date.now()) : finishFireSession(state, recipeId, session, Date.now());
       if (!result.ok) { toast(result.message); if (root.FarmWorld && typeof root.FarmWorld.openKitchen === "function") root.FarmWorld.openKitchen(); return; }
       persist(state);
+      root.FarmAudio?.play("meal_done");
       showCookResultCard(state, recipeId, result, snap);
     }
     function frame(nowMs) {
@@ -646,7 +647,7 @@
       else if (event.key === "Escape") { event.preventDefault(); close(); }
     }
     overlay.querySelector("[data-r75b-wood]").onclick = () => render(session.addWood());
-    overlay.querySelector("[data-r75b-vent]").onclick = () => render(session.vent());
+    overlay.querySelector("[data-r75b-vent]").onclick = () => { root.FarmAudio?.play("pot_lid"); render(session.vent()); };
     overlay.querySelector("[data-r75b-direct]").onclick = () => finishCook("home");
     overlay.querySelector("[data-r75b-close]").onclick = () => close();
     if (potArt) {
@@ -760,7 +761,7 @@
     if (panel) observer.observe(panel, { childList: true, subtree: true });
     const modalRoot = document.body;
     if (modalRoot) observer.observe(modalRoot, { childList: true, subtree: true });
-    /* 遊戲重畫地圖時走的是函式，這裡跟既有鄰居設施一樣定時補上招牌與種子袋。 */
+    /* 遊戲會自行呼叫函式重畫地圖，這裡跟既有鄰居設施一樣定時補上招牌與種子袋。 */
     setInterval(() => {
       const state = browserState();
       const world = document.querySelector("#mapWorld");

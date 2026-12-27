@@ -18,7 +18,6 @@
     const bx=id==='river_perch'?58+animation*7:64,by=phase?.canReel?37:30;
     stage.style.setProperty('--bobber-x',ox+(bx)*scale+'px');stage.style.setProperty('--bobber-y',oy+by*scale+'px');stage.dataset.waterAnchor=bx+','+by;
   }
-  drawLine(stage,Number(stage.querySelector('.pond-fisher')?.dataset.pose||0));
   if(!img?.complete||!img.naturalWidth||canvas.dataset.frame===key&&canvas.dataset.cacheKey===cacheKey&&canvas.dataset.ripplePhase===(phase?.motion||'ended'))return;
   canvas.width=128;canvas.height=112;const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,128,112);if(stage.dataset.blind!=='true')ctx.drawImage(img,46,52,35,31);const pixels=ctx.getImageData(0,0,128,112);for(let i=0;i<pixels.data.length;i+=4){if(pixels.data[i+3]){pixels.data[i]=41;pixels.data[i+1]=61;pixels.data[i+2]=70;pixels.data[i+3]=Math.round(pixels.data[i+3]*.65);}}ctx.putImageData(pixels,0,0);canvas.dataset.silhouette=stage.dataset.blind==='true'?'hidden':'true';
   // Generated connected water clusters. Never substitute a row of square markers.
@@ -32,15 +31,8 @@
   // own active pose; neither the physics root nor the whole sprite is bobbed.
   const pose=phase?.canReel?{river_carp:0,silver_dace:1,river_perch:2}[id]:phase&&phase.index>0?1:0;
   const fisher=stage.querySelector('.pond-fisher');if(fisher){fisher.src='assets/generated/content-r13/fishing-'+pose+'.png'+(window.FARM_VERSION_QUERY||'');fisher.dataset.pose=String(pose);}
-  drawLine(stage,pose);
   canvas.dataset.waterFrame=kind+'-'+waterFrame;canvas.dataset.waterSourceFrame=kind+'-'+waterSourceFrame;canvas.dataset.sourceFrame=id+'-1';
   canvas.dataset.frame=key;canvas.dataset.cacheKey=cacheKey;canvas.dataset.ripplePhase=motion;stage.dataset.artFrame=String(frame);
- }
- function drawLine(stage,pose){
-  const fisher=stage.querySelector('.pond-fisher'),bobber=stage.querySelector('.pond-bobber');if(!fisher||!bobber)return;
-  let line=stage.querySelector('.pond-line');if(!line){line=document.createElementNS('http://www.w3.org/2000/svg','svg');line.classList.add('pond-line');line.setAttribute('aria-hidden','true');line.innerHTML='<path fill="none" stroke="#fff6e3" stroke-width="1.5"/>';stage.appendChild(line);}
-  const r=stage.getBoundingClientRect(),f=fisher.getBoundingClientRect(),b=bobber.getBoundingClientRect(),tip=[[95.5,42.5],[95.5,24.5],[85.5,8.5]][pose],x=f.left-r.left+tip[0]*f.width/96,y=f.top-r.top+tip[1]*f.height/96,bx=b.left-r.left+b.width*(15/32),by=b.top-r.top+b.height*(10/48);
-  line.setAttribute('viewBox',`0 0 ${r.width} ${r.height}`);line.querySelector('path').setAttribute('d',`M${x},${y} Q${(x+bx)/2},${Math.max(y,by)+9} ${bx},${by}`);
  }
  function catchReceipt(box,s,id,first){
   let e=box.querySelector('.catch-receipt');if(!e){e=document.createElement('div');e.className='catch-receipt';box.querySelector('.pond-catch').after(e);}
@@ -72,5 +64,5 @@
    window.FarmWorld.requestResidentPose(e,src,{pose,gesture:pose==='wait'||pose==='sit'?'rest':'sip-or-bite'});
   });
  },100);
- window.ContentR8={drawWater,drawLine,catchReceipt,memory,art};
+ window.ContentR8={drawWater,catchReceipt,memory,art};
 })();
