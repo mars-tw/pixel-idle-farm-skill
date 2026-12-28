@@ -1,0 +1,157 @@
+/* Free collections share the farm's paper texture and sprite sheets. */
+#r90DecorEditor .r90d-top,
+#r90DecorEditor .r90d-bottom {
+  background-color:#fff0ce;
+  background-image:var(--sun-texture);
+  background-blend-mode:soft-light;
+}
+#r90DecorEditor .r90d-summary {
+  min-height:48px;
+  gap:9px;
+}
+#r90DecorEditor .r90d-summary strong {
+  color:#234e36;
+  font-size:15px;
+  max-width:8em;
+}
+#r90DecorEditor .r90d-summary span {
+  font-size:14px;
+  line-height:1.32;
+}
+#r90DecorEditor .garden-face {
+  height:48px;
+  width:44px;
+  image-rendering:pixelated;
+  object-fit:contain;
+  flex:none;
+}
+#r90DecorEditor .garden-face[hidden] {display:none}
+#r90DecorEditor .garden-groups {
+  overflow:auto;
+  overscroll-behavior:contain;
+  display:grid;
+  grid-template-columns:repeat(7,minmax(44px,1fr));
+  gap:5px;
+  padding:1px 0 4px;
+  scroll-snap-type:x proximity;
+  touch-action:pan-x;
+}
+#r90DecorEditor .garden-groups button {
+  border-width:1px;
+  font-size:14px;
+  scroll-snap-align:start;
+  padding:4px 1px;
+}
+#r90DecorEditor .garden-groups button[data-complete="true"]::after {
+  content:"";
+  position:absolute;
+  right:1px;
+  top:1px;
+  width:13px;
+  height:13px;
+  background:url("../assets/generated/r93/icons/sparkle.png") center/contain no-repeat;
+  image-rendering:pixelated;
+}
+#r90DecorEditor .r90d-tray {
+  padding:2px 0 5px;
+  gap:8px;
+}
+#r90DecorEditor .r90d-tray button {
+  height:90px;
+  min-width:84px;
+  font-size:13px;
+  padding:1px 5px 3px;
+  gap:2px;
+}
+#r90DecorEditor .r90d-tray button small {
+  color:#6c472b;
+  font-size:12px;
+}
+#r90DecorEditor .r90d-tray button[aria-pressed="true"] small {color:#ffecaa}
+#r90DecorEditor .r90d-actions button {min-height:48px}
+#r90DecorEditor .r90d-actions button.r90d-ok:not(:disabled) {
+  background-color:#236143;
+  color:#fffcec;
+}
+.r90d-icon.garden-frame {
+  display:grid;
+  place-items:center;
+}
+.garden-frame > span {
+  position:relative;
+  display:block;
+  overflow:hidden;
+  pointer-events:none;
+}
+.garden-frame > span > img {
+  display:block;
+  position:absolute;
+  max-width:none;
+  max-height:none;
+  image-rendering:pixelated;
+  pointer-events:none;
+}
+.r90d-prop[data-garden-role="side"] > .r90d-icon {inset:12% 5% auto;width:90%;height:88%}
+.r90d-prop[data-garden-role="small"] > .r90d-icon {inset:26% 15% auto;width:70%;height:70%}
+.r90d-prop.r90d-chime > .r90d-icon {animation:none}
+#r90DecorEditor .r90d-target {
+  width:17px;
+  height:17px;
+  margin:-8.5px;
+  border:none;
+  border-radius:0;
+  box-shadow:none;
+  image-rendering:pixelated;
+  background:transparent url("../assets/generated/r89/sprout-32.png") center/contain no-repeat;
+  filter:brightness(1.25) drop-shadow(0 1px 1px #fff1c0);
+}
+#r90DecorEditor .r90d-target.r90d-hook {
+  background-image:url("../assets/generated/r93/icons/sparkle.png");
+  transform:none;
+  width:20px;
+  height:20px;
+  margin:-10px;
+}
+#r90DecorEditor .r90d-surface .r90d-draft {
+  background:transparent;
+  box-shadow:none;
+  outline:none;
+  border-radius:0;
+  filter:brightness(1.12) drop-shadow(0 0 2px #fff5bd) drop-shadow(0 0 4px #ffe067);
+}
+#r90DecorEditor .r90d-draft::before {
+  content:"";
+  position:absolute;
+  right:95%;
+  top:36%;
+  width:52%;
+  height:28%;
+  background:url("../assets/generated/r95/arrow.png") center/contain no-repeat;
+  image-rendering:pixelated;
+  pointer-events:none;
+}
+@media(max-width:363px) {
+  #r90DecorEditor .garden-groups {gap:3px}
+  #r90DecorEditor .r90d-summary strong {font-size:14px;max-width:6em}
+  #r90DecorEditor .r90d-summary span {font-size:13px}
+  #r90DecorEditor .r90d-summary {gap:5px}
+  #r90DecorEditor .r90d-tray button {min-width:77px}
+}
+@media(orientation:landscape) and (max-height:520px) {
+  #r90DecorEditor .r90d-shell {grid-template-columns:minmax(0,1fr) minmax(238px,39%)}
+  #r90DecorEditor .r90d-bottom {
+    grid-template-rows:auto auto minmax(83px,1fr) auto;
+    align-items:center;
+    gap:2px;
+    padding-bottom:5px;
+  }
+  #r90DecorEditor .r90d-summary {min-height:46px;display:flex;flex-wrap:wrap;gap:2px}
+  #r90DecorEditor .r90d-summary strong {font-size:13px;max-width:none}
+  #r90DecorEditor .r90d-summary span {font-size:12px;text-wrap:wrap}
+  #r90DecorEditor .garden-face {height:24px;width:24px}
+  #r90DecorEditor .r90d-tray button {height:79px;min-width:68px;font-size:12px}
+  #r90DecorEditor .r90d-tray button .r90d-icon {height:36px;width:36px}
+  #r90DecorEditor .r90d-tray button small {font-size:11px}
+  #r90DecorEditor .r90d-actions {grid-template-columns:repeat(3,minmax(44px,1fr)) minmax(72px,1.5fr);gap:4px}
+  #r90DecorEditor .r90d-actions button {font-size:12px;padding-inline:0;min-height:44px}
+}

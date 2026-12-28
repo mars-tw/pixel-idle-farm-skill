@@ -1,0 +1,112 @@
+/* 沿用手記紙張、花邊與田裡原來的動物圖集。 */
+#worldModal.show:has(#visitU3) .modal-card {
+  width: min(496px, 100%); max-width: 100%; max-height: 100%;
+  padding: 8px 14px 12px; background: #fff5df url("../assets/generated/r89/paper-128.png") repeat !important;
+  border-color: #744428; border-radius: 14px;
+}
+#worldModal.show:has(#visitU3) .modal-body {
+  min-height: 0; max-height: none; margin: 6px 0 0; padding: 2px;
+  overscroll-behavior: contain; scrollbar-gutter: auto;
+}
+#worldModal.show:has(#visitU3) #worldModalTitle {
+  flex: none; min-height: 46px; margin: 0; padding: 0 58px 0 38px;
+  display: flex; align-items: center; color: #53321c; text-align: left;
+  border: 0; font-size: calc(18px * var(--ui-font-scale, 1));
+  background: url("../assets/generated/r89/note-32.png") left center / 32px 32px no-repeat !important;
+}
+#worldModal.show:has(#visitU3) .world-modal-close {
+  top: 7px; right: 10px; width: 54px; min-height: 46px; color: #62351b; background: #f1ddb4;
+}
+#visitU3 {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px;
+  font: 600 calc(16px * var(--ui-font-scale, 1))/1.48 system-ui, sans-serif;
+  color: #492d1e; text-align: left;
+}
+#visitU3 button {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 48px; min-width: 44px; margin: 0; padding: 6px;
+  font: 750 calc(15px * var(--ui-font-scale, 1))/1.25 system-ui, sans-serif;
+  color: #553114; background: #f8dfa5; border: 1px solid #916131;
+  border-radius: 10px; box-shadow: 0 2px #9b6432; cursor: pointer; white-space: normal;
+}
+#visitU3 button:focus-visible, #visitU3 summary:focus-visible {
+  outline: 3px solid #205e81; outline-offset: -3px;
+}
+#visitU3 button:disabled { opacity: .73; cursor: default; }
+#visitU3 .vu-tabs, #visitU3 .vu-actions, #visitU3 .vu-footer {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+}
+#visitU3 .vu-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#visitU3 .vu-tabs button {
+  flex-direction: column; gap: 2px; padding: 4px 1px;
+  background: #eedcb9; border: 0; box-shadow: none;
+}
+#visitU3 .vu-tabs button[aria-pressed="true"] { color: #fff6d1; background: #365635; }
+#visitU3 small { font-size: calc(12px * var(--ui-font-scale, 1)); font-weight: 650; }
+#visitU3 .vu-scene {
+  display: grid; grid-template-columns: minmax(94px, 38%) 1fr; align-items: center;
+  background-size: cover; background-position: 52% 50%; border-radius: 10px;
+  min-height: clamp(118px, 18dvh, 160px); overflow: hidden;
+}
+#visitU3 .vu-portrait {
+  justify-self: center; align-self: end; display: block;
+  width: min(100%, 148px); height: auto; max-height: 152px;
+  object-fit: contain; object-position: bottom; image-rendering: pixelated;
+  filter: drop-shadow(1px 2px 2px #42291177);
+}
+#visitU3 .vu-caption {
+  justify-self: end; min-width: 0; margin: 8px 8px 8px 0; padding: 14px 14px 12px 20px;
+  border-image: url("../assets/generated/r95/dialogue.png") 35 42 26 56 fill / 22px 26px 16px 34px stretch;
+  display: grid; gap: 2px; text-align: center;
+  font-size: calc(14px * var(--ui-font-scale, 1)); line-height: 1.32;
+}
+#visitU3 .vu-caption strong { font-size: calc(17px * var(--ui-font-scale, 1)); }
+#visitU3 .vu-caption span:last-child { color: #874017; font-weight: 800; }
+#visitU3 p { margin: 0 2px; }
+#visitU3 p + p { margin-top: 6px; }
+#visitU3 .vu-memory, #visitU3 .vu-note { color: #326040; font-size: calc(14px * var(--ui-font-scale, 1)); }
+#visitU3 .vu-reply { color: #854115; }
+#visitU3 .vu-actions:empty { display: none; }
+#visitU3 .vu-actions button { background: #356144; color: #fffbe4; border-color: #21422e; box-shadow: 0 2px #1f472f; }
+#visitU3 .vu-actions button[data-u3-birthday] {
+  grid-column: 1/-1; color: #6c291e; background: #ffdfae; border-color: #aa663d; box-shadow: 0 2px #97502e;
+}
+#visitU3 .vu-plays { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#visitU3 [data-u3-play="3"] { grid-column: 1/-1; }
+#visitU3 .vu-album summary {
+  padding: 10px 4px 10px 34px; color: #754826;
+  background: url("../assets/generated/r89/wheat-32.png") left center/28px no-repeat;
+}
+#visitU3 .vu-album { font-size: calc(14px * var(--ui-font-scale, 1)); }
+#visitU3 .vu-album summary::after { float: right; content: "展開"; }
+#visitU3 .vu-album[open] summary::after { content: "收起"; }
+#visitU3 .vu-pets, #visitU3 .vu-flock {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+}
+#visitU3 .vu-pets { gap: 8px; font-size: calc(14px * var(--ui-font-scale, 1)); }
+#visitU3 .vu-pets b { flex: 1; }
+#visitU3 [data-vu-pose] {
+  flex: none; background-repeat: no-repeat; image-rendering: pixelated;
+  animation: vu-pose 760ms steps(1, end) infinite;
+}
+@keyframes vu-pose { 50% { background-position: var(--next-pose); } }
+@media (prefers-reduced-motion: reduce) { #visitU3 [data-vu-pose] { animation: none; } }
+@media (max-width: 360px), (max-height: 620px) {
+  #worldModal.show:has(#visitU3) .modal-card { padding: 7px 9px 10px; }
+  #visitU3 { gap: 8px; font-size: calc(15px * var(--ui-font-scale, 1)); }
+  #visitU3 .vu-caption { margin: 4px 4px 4px 0; padding: 13px 9px 11px 16px; }
+  #visitU3 .vu-caption strong { font-size: calc(15px * var(--ui-font-scale, 1)); }
+  #visitU3 .vu-scene { min-height: 102px; }
+  #visitU3 .vu-portrait { max-height: 115px; }
+  #visitU3 .vu-plays button { font-size: calc(14px * var(--ui-font-scale, 1)); padding: 3px; }
+}
+@media (max-height: 560px) and (min-width: 620px) {
+  #worldModal.show:has(#visitU3) .modal-card { width: min(884px, 100%); }
+  #visitU3 { grid-template-columns: minmax(256px, 42%) minmax(0, 1fr); gap: 8px 14px; align-items: start; }
+  #visitU3 :is(.vu-tabs, .vu-pets) { grid-area: 1/1; }
+  #visitU3 .vu-scene { grid-area: 2/1/4/2; align-self: stretch; }
+  #visitU3 .vu-text { grid-area: 1/2; }
+  #visitU3 .vu-actions { grid-area: 2/2; }
+  #visitU3 .vu-footer { grid-area: 3/2; }
+  #visitU3 .vu-album { grid-column: 1/-1; }
+}

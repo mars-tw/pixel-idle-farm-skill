@@ -47,7 +47,7 @@ body[data-handover] .ob[data-kind='tea-porch']{visibility:visible!important}
 .delivery-goal{border:3px solid #d95737;box-shadow:0 0 0 2px #fff6e3,0 0 0 4px #3e2f23;background:#fff6e355}
 .delivery-goal[hidden]{display:none!important}
 .carry-label[data-anchor='edge']{width:140px;max-width:140px}
-.carry-label[data-anchor='edge']::after{content:'◯ 落腳點';display:block;white-space:nowrap;font-size:12px;border-bottom:2px solid #d95737}
+.carry-label[data-anchor='edge']::after{content:'落腳點';display:block;white-space:nowrap;font-size:12px;border-bottom:2px solid #d95737}
 .gather-stage .meal-player,.farm-gathering .meal-player{overflow:visible;z-index:10}
 .meal-server{position:absolute;left:0;top:0;width:64px;height:86px;image-rendering:pixelated;pointer-events:none;transform-origin:center}
 .gather-stage .serving-plate[data-matched='true'],.farm-gathering .serving-plate[data-matched='true'],.gather-stage .serving-plate.in-transit{width:32px!important;height:26px!important;transform:none}

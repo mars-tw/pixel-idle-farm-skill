@@ -1,0 +1,161 @@
+/* 沿用農舍的花邊紙、魚和鐵鍋逐格圖。標題與關閉鈕不跟著內容捲動。 */
+#worldModal.show:has(#farmSkill) .modal-card {
+  width: min(94vw, 448px);
+  max-height: calc(100dvh - max(26px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom)));
+  display: flex;
+  flex-direction: column;
+  border: 8px solid transparent;
+  border-image: url("../assets/generated/r95/dialogue.png") 35 42 26 56 fill / 35px 42px 26px 56px / 15px 4px 3px 6px stretch;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 4px 13px 13px;
+  overflow: visible;
+}
+#worldModal:has(#farmSkill) #worldModalTitle {
+  color: #603819;
+  padding: 0 56px 0 6px;
+  margin: 0;
+  font: 900 21px/48px system-ui;
+}
+#worldModal:has(#farmSkill) .world-modal-close {
+  top: 4px;
+  right: 10px;
+  min-width: 48px;
+  min-height: 44px;
+  border-radius: 10px;
+  color: #56361a;
+  background: #ffebbb;
+}
+#worldModal:has(#farmSkill) .modal-body {
+  max-height: none;
+  margin: 0;
+  padding: 0 1px 3px;
+  overflow-y: auto;
+}
+#worldModal #farmSkill {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  color: #51321b;
+  font: 600 calc(15px * var(--ui-font-scale, 1))/1.45 system-ui;
+}
+#farmSkill h3, #farmSkill p { margin: 0; }
+#farmSkill h3 { font-size: 1.15em; color: #2c5639; line-height: 1.4; }
+#farmSkill .skill-score {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: #7d3d10;
+  font-size: .95em;
+  font-variant-numeric: tabular-nums;
+}
+#farmSkill .skill-score span { flex-shrink: 0; }
+#farmSkill .skill-coach { color: #255a3f; font-weight: 800; }
+#farmSkill .skill-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+#worldModal #farmSkill button, #worldModal button[data-skill-book] {
+  display: flex;
+  min-width: 44px;
+  min-height: 48px;
+  height: auto;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 7px 4px;
+  border: 1px solid #a86c33;
+  border-bottom-width: 3px;
+  border-radius: 10px;
+  background: #ffe6ab;
+  box-shadow: none;
+  color: #573517;
+  font: 800 calc(15px * var(--ui-font-scale, 1))/1.35 system-ui;
+  white-space: normal;
+  cursor: pointer;
+}
+#worldModal #farmSkill button[aria-pressed="true"],
+#worldModal #farmSkill .skill-main, #worldModal button[data-skill-book] {
+  color: #fff8da;
+  background: #286143;
+  border-color: #163d2e;
+}
+#worldModal #farmSkill button:disabled {
+  background: #ecdfc8;
+  border-color: #bca481;
+  color: #705842;
+  cursor: default;
+}
+#worldModal #farmSkill button:active:not(:disabled) { filter: brightness(.86); }
+#worldModal #farmSkill button:focus-visible { outline: 3px solid #1c6b62; outline-offset: -4px; }
+#worldModal #farmSkill button.skill-spot {
+  display: grid;
+  grid-template-columns: 55px 1fr auto;
+  gap: 9px;
+  padding: 4px 10px;
+  text-align: left;
+}
+#worldModal #farmSkill button small { display: block; font-size: .9em; font-weight: 600; }
+#worldModal #farmSkill button.skill-spot > small { color: #27563d; text-align: right; }
+#worldModal button[data-skill-book] {
+  width: 100%;
+  flex-direction: row;
+  gap: 8px;
+  margin: 6px 0 10px;
+}
+#worldModal button[data-skill-book] img { width: 30px; height: 30px; image-rendering: pixelated; }
+#farmSkill img { display: block; image-rendering: pixelated; object-fit: contain; }
+#farmSkill .skill-spot img { width: 55px; height: 48px; }
+#farmSkill .skill-panorama {
+  width: 100%;
+  height: clamp(80px, 19dvh, 168px);
+  object-fit: cover;
+  border-radius: 9px;
+}
+#farmSkill .skill-river, #farmSkill .skill-pot, #farmSkill .skill-haul {
+  display: flex;
+  height: clamp(90px, 20dvh, 166px);
+  align-items: center;
+  justify-content: space-evenly;
+}
+#farmSkill .skill-river {
+  background: url("../assets/generated/content-r7/quiet-water.webp") center / cover;
+  image-rendering: pixelated;
+  border-radius: 10px;
+  overflow: hidden;
+}
+#farmSkill .skill-river img, #farmSkill .skill-pot img, #farmSkill .skill-haul img {
+  height: 100%;
+  max-width: 48%;
+}
+#farmSkill .skill-river img:first-child { align-self: end; object-position: bottom; }
+#farmSkill .skill-pot img:last-child { height: 72%; }
+#farmSkill .skill-haul img { max-width: 75%; }
+@media (max-height: 685px) {
+  #worldModal #farmSkill { gap: 7px; font-size: calc(14px * var(--ui-font-scale, 1)); }
+  #worldModal #farmSkill button { min-height: 44px; font-size: calc(14px * var(--ui-font-scale, 1)); }
+  #farmSkill .skill-panorama { height: 82px; }
+  #farmSkill .skill-pot, #farmSkill .skill-river, #farmSkill .skill-haul { height: 88px; }
+  #farmSkill .skill-spot img { height: 38px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #worldModal.show:has(#farmSkill) .modal-card { width: min(93vw, 750px); }
+  #worldModal #farmSkill { grid-template-columns: minmax(0, 34fr) minmax(0, 66fr); gap: 5px 13px; }
+  #farmSkill > * { grid-column: 2; }
+  #farmSkill > :is(.skill-panorama, .skill-river, .skill-pot, .skill-haul) {
+    grid-area: 1 / 1 / span 7;
+    height: min(46dvh, 165px);
+  }
+  #worldModal #farmSkill[data-phase="recipes"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #farmSkill[data-phase="recipes"] > * { grid-column: 1 / -1; }
+  #farmSkill[data-phase="recipes"] > .skill-spot { grid-column: auto; }
+  #worldModal #farmSkill button.skill-spot { grid-template-columns: 38px 1fr auto; }
+  #farmSkill .skill-spot img { width: 38px; }
+}

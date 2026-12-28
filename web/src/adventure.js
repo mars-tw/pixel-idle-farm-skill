@@ -744,7 +744,7 @@
     const npc = (C.NPCS || {})[q.npcId] || { name: "鎮民" };
     const current = row ? Math.min(qty(row.current, Number.MAX_SAFE_INTEGER), row.required) : null;
     return { questId: q.id, chapter: q.chapter, chapterName: q.chapterName, name: row && row.name ? row.name : q.canClaim ? `找${npc.name}回報` : q.name,
-      current, required: row ? row.required : null, progress: row ? `${current}/${row.required}` : q.canClaim ? `✓ 回報${npc.name}` : "1/1" };
+      current, required: row ? row.required : null, progress: row ? `${current}/${row.required}` : q.canClaim ? `回報${npc.name}` : "1/1" };
   }
   /* R85A 第 1 項：「一個下一步」唯一來源。任務卡標題、任務卡按鈕、手札「現在做」、右下大鈕都讀這一支，畫面端不再各自判斷。
      step 是 nowStep（祖母手記、舊麥種故事、今日三件事、主線認得的農務、光的那一步）；沒有就是主線這一步（guide）。
@@ -778,14 +778,14 @@
     if (step) {
       const row = stepRow(state, q, rows, step);
       const title = row === "claim" ? `找${npc.name}回報` : row ? row.name : (step.title || step.short || step.actionLabel || "");
-      const progress = row === "claim" ? `✓ 回報${npc.name}` : row ? count(row) : "";
+      const progress = row === "claim" ? `回報${npc.name}` : row ? count(row) : "";
       return Object.assign(base, { source: step.guidanceScope || (row ? "quest" : "farm"), step, title, progress, rowName: row && row !== "claim" ? row.name : "",
         text: step.text || "", short: step.short || title, actionLabel: step.actionLabel || "", action: step.action || "", tileId: step.tileId || null, plotIndex: step.plotIndex != null ? step.plotIndex : null, target: step.target || null });
     }
     if (!q) return Object.assign(base, { source: "free", step: null, title: "繼續經營農場", progress: "", rowName: "", text: "村民留下了野餐合照。繼續經營你的農場。", short: "繼續經營農場", actionLabel: "繼續經營", action: "free", tileId: null, plotIndex: null, target: null });
     const row = g && g.route ? g.step : rows.find((r) => r && !r.complete) || null;
     const title = row && row.name ? row.name : q.canClaim ? `找${npc.name}回報` : q.name;
-    return Object.assign(base, { source: "quest", step: null, title, progress: row ? count(row) : q.canClaim ? `✓ 回報${npc.name}` : "1/1", rowName: row ? row.name : "",
+    return Object.assign(base, { source: "quest", step: null, title, progress: row ? count(row) : q.canClaim ? `回報${npc.name}` : "1/1", rowName: row ? row.name : "",
       text: g && g.stepText ? g.stepText : q.name, short: title, actionLabel: g ? g.actionLabel : "前往交談", action: "quest", tileId: null, plotIndex: null, target: q.npcId || null, route: g && g.route ? g.route : "" });
   }
 

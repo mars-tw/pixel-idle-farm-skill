@@ -1159,7 +1159,7 @@
       });
   }
   function marketPreviewAction(state) {
-    if (state && state.adventure && state.adventure.claimed && state.adventure.claimed.c1_first_harvest) return { harvested: 2, target: "elder", label: "✓ 已交給老農班伯" };
+    if (state && state.adventure && state.adventure.claimed && state.adventure.claimed.c1_first_harvest) return { harvested: 2, target: "elder", label: "已交給老農班伯" };
     const harvested = Math.min(2, Math.max(0, Number(state && state.storage && state.storage.items && state.storage.items.wheat) || 0));
     return harvested < 2
       ? { harvested, target: "field", label: `交給老農班伯 2 份小麥（已收 ${harvested}/2）` }
@@ -1335,10 +1335,11 @@
     let reason; if (item.storyReserve > 0 && priorOrders > 0) reason = item.available > 0 ? `你手上 ${item.stock} 份有 ${item.storyReserve} 份先留給${storyReserveTargetName(state, itemId)}、${priorOrders} 份先給前面的訂單` : `你手上 ${item.stock} 份先留給${storyReserveTargetName(state, itemId)}和前面的訂單`;
     else if (item.storyReserve > 0) reason = item.available > 0 ? `你手上 ${item.stock} 份有 ${item.storyReserve} 份先留給${storyReserveTargetName(state, itemId)}` : `你手上 ${item.stock} 份先留給${storyReserveTargetName(state, itemId)}`;
     else if (item.priorReserved > 0) reason = item.available > 0 ? `你手上 ${item.stock} 份有 ${item.priorReserved} 份先給前面的訂單` : `你手上 ${item.stock} 份先給前面的訂單了`;
-    else if (item.stock > 0) reason = `你手上 ${item.stock} 份可以先交這張`;
+    else if (item.stock > 0) reason = `手上有 ${item.stock} 份`;
     else reason = `你手上還沒有${name}`;
-    const grow = CROPS[itemId] ? `所以還要再種 ${item.missing} 格（約 ${orderGrowDurationText(itemId)}）` : `所以還差 ${item.missing} 份${name}`;
-    return `這張要 ${item.required} 份${name}；${reason}，${grow}`;
+    const base = CROPS[itemId]?.yield;
+    const grow = base > 0 ? `。每格收 ${base} 份，種 ${Math.ceil(item.missing / base)} 格就夠了（約 ${orderGrowDurationText(itemId)}）` : "。";
+    return `這張要 ${item.required} 份${name}。${reason}，還差 ${item.missing} 份${grow}`;
   }
   function orderAllocationText(state, order, itemNames) {
     const row = orderAllocationFor(state, order.id);
@@ -3210,7 +3211,8 @@
     const rawMs = Math.max(0, now - last);
     const offlineMs = Math.min(rawMs, GAME.offlineCapMs);
     const cappedFrom = rawMs > GAME.offlineCapMs ? rawMs : 0;
-    const summary = { offlineMs, cappedFromMs: cappedFrom, perCrop: {}, lost: 0, readyPlots: 0, replanted: 0, coins: 0, xp: 0, forageReady: [] };
+    const startCoins=state.coins;
+    const summary = { offlineMs, cappedFromMs: cappedFrom, perCrop: {}, pendingCrops:{}, lost: 0, readyPlots: 0, replanted: 0, coins: 0, xp: 0, forageReady: [] };
     if (offlineMs <= 0) { state.lastSeenAt = now; return summary; }
 
     const flags = helperFlags(state);
@@ -3242,7 +3244,10 @@
       if (plot.cropId) {
         const period = plotGrowMs(state, plot, offlineNow);
         const age = Math.max(0, offlineNow - plot.plantedAt);
-        if (age >= period) summary.readyPlots++;
+        if (age >= period) {
+          summary.readyPlots++;
+          summary.pendingCrops[crop.id]=(summary.pendingCrops[crop.id]||0)+1;
+        }
         // 保留未完成的一輪或一畦成熟作物。滿倉等待和超過上限的時間
         // 都不能留到下次登入再算；一起平移澆水時間以維持濕土。
         const shift = now - offlineNow + Math.max(0, age - period);
@@ -3276,6 +3281,7 @@
     summary.forageReady = offlineForageRefreshes(state, last, offlineNow);
     summary.forageReadyCount = summary.forageReady.length;
     checkAchievements(state);
+    summary.coins=state.coins-startCoins;
     state.lastSeenAt = now;
     return summary;
   }

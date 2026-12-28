@@ -70,7 +70,7 @@
   const ORDER_TRASH_CONFIRM_MS = 5000;
   const SAVE_BACKUP_SUFFIX = "_backup_r31";
   /* 給玩家看的版本號跟商店同一個；底下那個只拿來換掉舊檔案。 */
-  const APP_VERSION = window.FARM_APP_VERSION || "1.2.2";
+  const APP_VERSION = window.FARM_APP_VERSION || "1.3.0";
 
   // ---------- 物品/建材顯示 ----------
   const FX_MAX_PARTICLES = 28;
@@ -1413,8 +1413,8 @@
     const panel = (typeof body.closest === "function" ? body.closest(".side-panel") : null) || body.parentElement;
     if (!panel) return;
     if (panelScrollHintEl && panelScrollHintEl.parentElement && panelScrollHintEl.parentElement !== body) { panelScrollHintEl.remove(); panelScrollHintEl = null; }
-    const pane = body.querySelector ? body.querySelector(".side-pane.sel") : null; const hasMore = !!(pane && pane.querySelector && pane.querySelector(".r32-show-more, .r60-show-more, .r81c-later-toggle[aria-expanded=false]")); /* R81C：手札「以後再說（N 項）」收著時，它就是那一種提示，不再另外跳「往下還有」 */ const scrollable = body.scrollHeight > body.clientHeight + 2; const atBottom = body.scrollTop + body.clientHeight >= body.scrollHeight - 2; if (!scrollable || atBottom || hasMore) { if (panelScrollHintEl) { panelScrollHintEl.remove(); panelScrollHintEl = null; } return; } if (!panelScrollHintEl) { panelScrollHintEl = document.createElement("div"); panelScrollHintEl.className = "panel-scroll-hint r55-scroll-hint"; panelScrollHintEl.dataset.audit = "panel-scroll-hint"; panelScrollHintEl.setAttribute("aria-hidden", "true"); panelScrollHintEl.innerHTML = "往下還有 <span aria-hidden=\"true\">⌄</span>"; } if (panelScrollHintEl.parentElement !== body) body.appendChild(panelScrollHintEl); panelScrollHintEl.hidden = false; // R63B（第 9 項）：手札（故事分頁）顯示下方還剩幾項
-    if (pane && pane.dataset && pane.dataset.pane === "story" && typeof body.getBoundingClientRect === "function") { const br = body.getBoundingClientRect(); const cards = [...pane.querySelectorAll(".adventure-quest, .r58-card, .story-card, .r61b-card, .quest")]; const below = cards.filter((c) => { const r = c.getBoundingClientRect(); return r.height > 0 && r.top >= br.bottom - 2; }).length; const hiddenN = pane.querySelectorAll(".r32-panel-hidden").length; const n = below + hiddenN; const label = "往下還有 " + n + " 項 ⌄"; if (n > 0 && panelScrollHintEl.textContent !== label) panelScrollHintEl.textContent = label; } else if (/往下還有 \d+ 項/.test(panelScrollHintEl.textContent || "")) panelScrollHintEl.innerHTML = "往下還有 <span aria-hidden=\"true\">⌄</span>";
+    const pane = body.querySelector ? body.querySelector(".side-pane.sel") : null; const hasMore = !!(pane && pane.querySelector && pane.querySelector(".r32-show-more, .r60-show-more, .r81c-later-toggle[aria-expanded=false]")); /* R81C：手札「以後再說（N 項）」收著時，它就是那一種提示，不再另外跳「往下還有」 */ const scrollable = body.scrollHeight > body.clientHeight + 2; const atBottom = body.scrollTop + body.clientHeight >= body.scrollHeight - 2; if (!scrollable || atBottom || hasMore) { if (panelScrollHintEl) { panelScrollHintEl.remove(); panelScrollHintEl = null; } return; } if (!panelScrollHintEl) { panelScrollHintEl = document.createElement("div"); panelScrollHintEl.className = "panel-scroll-hint r55-scroll-hint"; panelScrollHintEl.dataset.audit = "panel-scroll-hint"; panelScrollHintEl.setAttribute("aria-hidden", "true"); panelScrollHintEl.innerHTML = "往下還有"; } if (panelScrollHintEl.parentElement !== body) body.appendChild(panelScrollHintEl); panelScrollHintEl.hidden = false; // R63B（第 9 項）：手札（故事分頁）顯示下方還剩幾項
+    if (pane && pane.dataset && pane.dataset.pane === "story" && typeof body.getBoundingClientRect === "function") { const br = body.getBoundingClientRect(); const cards = [...pane.querySelectorAll(".adventure-quest, .r58-card, .story-card, .r61b-card, .quest")]; const below = cards.filter((c) => { const r = c.getBoundingClientRect(); return r.height > 0 && r.top >= br.bottom - 2; }).length; const hiddenN = pane.querySelectorAll(".r32-panel-hidden").length; const n = below + hiddenN; const label = "往下還有 " + n + " 項"; if (n > 0 && panelScrollHintEl.textContent !== label) panelScrollHintEl.textContent = label; } else if (/往下還有 \d+ 項/.test(panelScrollHintEl.textContent || "")) panelScrollHintEl.innerHTML = "往下還有";
     return;
   }
   function setupPanelScrollHint() {
@@ -1723,7 +1723,13 @@
   }
 
   // ---------- 訂單 ----------
-  function orderSig() { return state.orders.map((o) => o.id).join("|") + "#" + state.orderStreak; }
+  function orderSig() {
+    // 田裡直接收割也會改變訂單優先順序，即使訂單編號完全沒變。
+    const stock = state.storage;
+    return state.orders.map(o => o.id + ":" + Object.keys(o.wants).map(id =>
+      [id,stock.items[id] || 0,stock.quality?.[id] || 0,G.mainStoryReserve(state,id)].join("/")
+    ).join(",")).join("|") + "#" + state.orderStreak + "#" + G.orderBonusLeft(state);
+  }
   function clearPendingOrderTrash(orderId, rerender) {
     if (orderId && pendingTrashOrderId !== orderId) return;
     if (pendingTrashTimer) clearTimeout(pendingTrashTimer);
@@ -1830,7 +1836,10 @@
           }
           const r = G.fulfillOrder(state, o.id, now());
           if (r.ok) { clearPendingOrderTrash(); G.advanceStory(state, "deliver"); orderCompleteFx(el, r.coins); playSound("order"); enqueueResultFeedback(r); afterChange(true); renderOrders(); }
-          else toast("作物不足，無法交付");
+          else {
+            renderOrders();
+            toast(r.reason==="gone" ? "這張訂單已結束，請看看新訂單。" : "庫存有變動，請看更新後的需求。");
+          }
         };
       const trash = el.querySelector(".trash");
       if (trash) trash.onclick = () => requestOrderTrash(o.id);
@@ -2486,7 +2495,7 @@
     const hasBackup = typeof localStorage !== "undefined" && !!localStorage.getItem(backupSaveKey());
     return `<div class="save-manager" data-audit="save-manager">
       <div class="save-manager-title">存檔管家</div>
-      <p>換手機時，可以用代碼帶走農場進度。花瓣幣、外觀、裝飾和廣告紀錄會留在原本的裝置。</p>
+        <p>換手機時，可以用代碼帶走農場進度和免費擺飾的位置。花瓣幣、外觀和裝飾的解鎖紀錄、廣告獎勵會留在原本的裝置。</p>
       <textarea class="save-code" id="saveCodeBox" data-audit="save-code" placeholder="按「匯出存檔」取得代碼，或在這裡貼上代碼。"></textarea>
       <div class="save-actions">
         <button class="btn ghost" id="exportSaveBtn" data-audit="save-export">匯出存檔</button>
@@ -2701,6 +2710,7 @@
       readyPlots: summary.readyPlots || 0,
       forageReadyCount: forageCount,
       perCrop: Object.assign({}, summary.perCrop || {}),
+      pendingCrops: Object.assign({}, summary.pendingCrops || {}),
       products: Object.assign({}, summary.products || {}),
       replanted: summary.replanted || 0,
       lost: summary.lost || 0,
@@ -2723,9 +2733,9 @@
     }
     const forageCount = summary.forageReadyCount || 0;
     const lines = [
-      `離開 ${summary.minutes || Math.max(5, Math.round((summary.offlineMs || 0) / 60000))} 分鐘`,
-      `離線收益 +${summary.coins || 0} 金`,
-      `作物成熟 ${summary.readyPlots || 0} 株`,
+      `離開 ${Math.round((summary.cappedFromMs||summary.offlineMs)/60000)} 分鐘，結算 ${summary.minutes} 分鐘`,
+      `金幣變化 ${summary.coins>0?"+":""}${summary.coins||0} 金`,
+      `田裡待收 ${summary.readyPlots || 0} 畦`,
       `可以再採的地方 ${forageCount} 處`,
     ];
     const crops = Object.entries(summary.perCrop || {});
@@ -2745,6 +2755,7 @@
     const box = $("settingsList"); if (!box || !state) return;
     const settings = ensureSettings();
     box.innerHTML = [
+      window.FarmWorld ? `<div class="setting-row farm-save-actions"><button type="button" class="btn ghost" id="settingGenderButton">切換主角（${state.gender === "m" ? "凱" : "米莉"}）</button><button type="button" class="btn ghost" id="settingResetButton">重置農場存檔</button></div>` : "",
       settingRowHtml("smartAssistant", "智慧農務助手", "在地圖角落顯示即時行動建議與一鍵前往。", settings.smartAssistant !== false),
       settingRowHtml("offlineSummary", "離線摘要", "離開超過 5 分鐘再回來，會告訴你這段時間長了什麼。", settings.offlineSummary !== false),
       settingRowHtml("soundEnabled", "音效", "農活、動物叫聲和按鈕聲。", settings.soundEnabled !== false),
@@ -2757,7 +2768,6 @@
       settingsSeriesLinksHtml(),
       `<details class="settings-advanced" data-audit="settings-advanced"><summary>進階</summary>${performanceModeHtml(settings.performanceMode || "auto")}${appVersionHtml()}${offlineReviewHtml(state.lastOfflineSummary)}</details>`,
       `<details class="settings-advanced settings-save" data-audit="settings-save"><summary>存檔管理・匯出與匯入</summary>${saveManagerHtml()}</details>`,
-      window.FarmWorld ? `<div class="setting-row"><div><div class="setting-title">農場主角</div><div class="setting-desc">${state.gender === "m" ? "凱" : "米莉"}</div></div><button class="btn ghost" id="settingGenderButton">切換主角</button></div><button class="btn ghost" id="settingResetButton">重置農場存檔</button>` : "",
     ].join("");
     box.querySelectorAll("[data-setting-key]").forEach((btn) => {
       btn.onclick = (ev) => {
@@ -3256,9 +3266,7 @@
       if (tile.plotIndex != null && !locked) cls += " state-" + (!plot || !plot.cropId ? "empty" : prog.ready ? "ready" : prog.wet ? "watered" : prog.stage <= 0 ? "seeded" : "growing");
       if (cell.tileId === selectedTileId) cls += " sel";
       if (pendingTouchFarmAction && cell.tileId === pendingTouchFarmAction.tileId) cls += " touch-pending";
-      const buildable = currentTool() === "build" && !!state.interaction.buildType
-        && tile.terrain === "grass" && !tile.object && !tile.buildingId && !tile.structureId
-        && !tile.blocked && !tile.station && !tile.npc;
+      const buildable = currentTool() === "build" && !!state.interaction.buildType && G.canBuildOn(state, tile);
       if (buildable) cls += " build-target";
       const kind = lockedArea ? "locked-area" : "";
       const frame = terrainFrame(tile, prog);
@@ -3670,7 +3678,12 @@
       const el = addObjectPx(obDyn, "npcs", frame, cx, baselineY, TILE * 1.0, "shadowed", 0, "npc");
       if (el) {
         el.dataset.npc = tile.npc; el.dataset.tileId = tile.id;
-        if(tile.npc==='mayor'){el.style.width='64px';el.style.height='86px';el.style.left=pxv(cx-32);el.style.top=pxv(baselineY-86);el.style.backgroundImage='url(assets/generated/content-r81/mayor-map.png'+(window.FARM_VERSION_QUERY||'')+')';el.style.backgroundSize='64px 86px';el.style.backgroundPosition='0 0';}
+        if(tile.npc==='mayor'){
+          const w=Math.min(64,TILE), h=Math.round(w*86/64);
+          Object.assign(el.style,{width:pxv(w),height:pxv(h),left:pxv(cx-w/2),top:pxv(baselineY-h),
+            backgroundImage:'url(assets/generated/content-r81/mayor-map.png'+(window.FARM_VERSION_QUERY||'')+')',
+            backgroundSize:'100% 100%',backgroundPosition:'0 0'});
+        }
         // Staging offset must not put the foreground child behind the orchard canopy.
         if(tile.npc==='child')el.style.zIndex=Math.round(baselineY);
       }
@@ -3983,7 +3996,7 @@
     pl.dataset.tileId = tile.id; pl.dataset.facing = state.player.facing || "down";
     // One visual height for Miri across idle/walk/actions and camera modes.
     // Physics stays on the original tile; the extra action canvas is visual only.
-    const w = state.gender === 'm' ? TILE*1.18 : Math.max(64,Math.round(TILE*.85/8)*8), h = w * (64 / 48);
+    const w = state.gender === 'm' ? TILE*1.18 : Math.max(Math.min(TILE,64),Math.round(TILE*.85/8)*8), h = w * (64 / 48);
     // Visual stance only: the physics tile and interaction/impact target never move.
     const northOfChild=state.map.tiles.some(t=>t.npc==='child'&&t.x===tile.x&&t.y===tile.y+1);
     const besideNpc=state.map.tiles.some(t=>t.npc&&t.x===tile.x&&Math.abs(t.y-tile.y)===1);
@@ -6071,6 +6084,7 @@
     const t = now();
     checkNewLetters(t, true);
     renderResBar(); renderSeeds(); updateFarm(t);
+    if (orderSig() !== lastOrderSig) renderOrders();
     renderStory(); renderQuestDock(); renderSmartAssistant(true); renderJournal(); syncHud(); renderSceneActionsForSelection();
     if (rerenderPanels) { renderUpgrades(); updateMap(t); }
     updateMailBadges();
@@ -6085,8 +6099,12 @@
     const lines = [];
     const minutes = Math.max(5, Math.round(summary.offlineMs / 60000));
     const forageCount = summary.forageReadyCount || (summary.forageReady || []).length || 0;
-    lines.push(`<div class="ml" data-audit="offline-head">你離開的 ${minutes} 分鐘：離線收益 <span class="v">+${summary.coins || 0} 金</span></div>`);
-    lines.push(`<div class="ml" data-audit="offline-mature">作物成熟 <span class="v">${summary.readyPlots || 0} 株</span></div>`);
+    const actual=Math.round((summary.cappedFromMs||summary.offlineMs)/60000);
+    lines.push(window.FarmYear.photo(G.currentSeason(state,now())));
+    lines.push(`<div class="ml" data-audit="offline-head">離開 ${actual} 分鐘${summary.cappedFromMs?'，結算 '+minutes+' 分鐘':''}</div>`);
+    const ripe=Object.entries(summary.pendingCrops||{}).map(([id,n])=>itemName(id)+' '+n+' 畦').join('、');
+    if(summary.coins||summary.xp)lines.push(`<div class="ml">金幣變化 ${summary.coins>0?'+':''}${summary.coins} 金　經驗 +${summary.xp}</div>`);
+    lines.push(`<div class="ml" data-audit="offline-mature">田裡待收　<span class="v">${escapeHtml(ripe||'沒有待收作物')}</span></div>`);
     if (forageCount > 0) lines.push(`<div class="ml" data-audit="offline-forage">可以再採的地方 <span class="v">${forageCount} 處</span></div>`);
     if (summary.seasonsAdvanced > 0) {
       const reached = (summary.seasonsReached || []).map((id) => {
@@ -6110,18 +6128,22 @@
     }
     const crops = Object.entries(summary.perCrop || {});
     if (crops.length) {
-      crops.forEach(([cid, n]) => lines.push(`<div class="ml">${px(window.CROPS[cid].icon)} ${window.CROPS[cid].name} 自動收成 <span class="v">+${n}</span></div>`));
+      crops.forEach(([cid, n]) => lines.push(`<div class="ml deposited">${px(window.CROPS[cid].icon)} ${window.CROPS[cid].name} 已入庫 <span class="v">+${n}</span></div>`));
     }
-    const products = Object.entries(summary.products || {});
+    const products = Object.entries(summary.products || {}).filter(([,n])=>n>0);
     if (products.length) {
-      products.forEach(([pid, n]) => lines.push(`<div class="ml">${px(itemIconId(pid))} ${itemName(pid)} 動物產出 <span class="v">+${n}</span></div>`));
+      products.forEach(([pid, n]) => lines.push(`<div class="ml deposited">${px(itemIconId(pid))} ${itemName(pid)} 已入庫 <span class="v">+${n}</span></div>`));
     }
     if (summary.replanted > 0) lines.push(`<div class="ml">${px("scarecrow")} 稻草人幫手補種 <span class="v">${summary.replanted} 次</span></div>`);
     if (summary.lost > 0) lines.push(`<div class="ml" style="color:var(--bad)">${px("storage")} 倉庫滿了，放不下 <span class="v">${summary.lost}</span></div>`);
-    if (!crops.length && !products.length && !summary.readyPlots && !forageCount && !(summary.coins > 0) && !(summary.seasonsAdvanced > 0) && !((summary.skippedSeasonEvents || []).length)) lines.push(`<div class="ml">農場靜悄悄，沒有新進度</div>`);
-    if (summary.cappedFromMs > 0) lines.push(`<div class="tip">（離線收益上限 8 小時，實際離開 ${fmtTime(summary.cappedFromMs)}）</div>`);
+    if(!crops.length&&!products.length)lines.push('<div class="ml">這次沒有自動入庫的收成。</div>');
+    if(summary.cappedFromMs)lines.push('<p>離線最多結算 8 小時。</p>');
     $("offlineBody").innerHTML = lines.join("");
+    // 只逐項揭曉這次的結算結果。跳過演出、關閉和翻閱紀錄均不入帳。
+    $("offlineBody").querySelectorAll(".ml").forEach((row,i)=>row.style.setProperty("--reveal",Math.min(i,7)*130+"ms"));
+    $("offlineOk").textContent=summary.readyPlots?'回田裡收成':'回農場';
     openModal("offlineModal", "#offlineOk");
+    if(crops.length||products.length)window.FarmAudio?.play('harvest',{count:crops.length+products.length});
     return true;
   }
 
@@ -6356,7 +6378,11 @@
 
     // 首次玩顯示引導；否則顯示離線摘要
     function showInitialModal() {
-      if (window.FarmWorld) { window.FarmWorld.welcome(state, summary); return; }
+      if (window.FarmWorld) {
+        if (state.adventure.welcomeSeen && state.settings.offlineSummary!==false && !hasOpenModal()) showOfflineSummary(summary);
+        else window.FarmWorld.welcome(state, summary);
+        return;
+      }
       let shownModal = false;
       if (!state.stats || state.stats.plantCount === 0) {
         if ((state.coins === window.GAME.startCoins) && Object.keys(state.stats.harvested).length === 0) {

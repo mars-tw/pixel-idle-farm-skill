@@ -489,9 +489,19 @@
       merged.upgrades[key] = Math.max(0, Math.min(max, raw || 0));
     }
     merged.weather = Object.assign({ id: "clear", untilMs: 0 }, state.weather);
+    if (typeof merged.weather.id!=="string" || !Object.prototype.hasOwnProperty.call(C.WEATHER,merged.weather.id)
+        || !Number.isFinite(merged.weather.untilMs)) merged.weather = {id:"clear",untilMs:0};
+    const cards=state.seasonPostcards;
+    merged.seasonPostcards={};
+    if(cards && typeof cards==="object"){
+      for(const {id} of C.SEASONS)for(const w of Object.keys(C.WEATHER)){
+        const key=id+":"+w;
+        if(cards[key]===true)merged.seasonPostcards[key]=true;
+      }
+    }
     merged.season = Object.assign({ id: "春", untilMs: def.season.untilMs }, state.season);
     if (!(C.SEASONS || []).some((s) => s.id === merged.season.id)) merged.season.id = "春";
-    if (typeof merged.season.untilMs !== "number") merged.season.untilMs = def.season.untilMs;
+    if (!Number.isFinite(merged.season.untilMs)) merged.season.untilMs = def.season.untilMs;
     merged.achievements = Object.assign({}, state.achievements);
     merged.stats = Object.assign({}, def.stats, state.stats);
     merged.stats.harvested = Object.assign({}, state.stats && state.stats.harvested);

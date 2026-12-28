@@ -38,5 +38,5 @@ html[data-performance-tier="low"] #mapWorld .r85b-barrel .r85b-barrel-art, html.
 #r76cStampCard.r85b-fold:not(.r85b-open) .r76c-card-note { display: none; }
 #r76cStampCard.r85b-fold .r76c-card-open { flex: 1 1 auto; }
 #r76cStampCard .r85b-fold-toggle { flex: 0 0 auto; min-width: 64px; min-height: 44px; padding: 4px 10px; border: 2px solid #8a541c; border-radius: 9px; background: #fff3d2; color: #4d3010; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
-#r76cStampCard .r85b-fold-toggle::before { content: "說明 ▾"; }
-#r76cStampCard.r85b-open .r85b-fold-toggle::before { content: "收起 ▴"; }
+#r76cStampCard .r85b-fold-toggle::before { content: "說明"; }
+#r76cStampCard.r85b-open .r85b-fold-toggle::before { content: "收起"; }

@@ -34,6 +34,7 @@
     ? null : env.FarmPetals91;
   const DAILY = ["harvest", "sun", "build", ...(wallet ? ["orders"] : [])];
   const ORDER_USES = 3;
+  const PETAL_DAILY = 2;
   const kinds = [...DAILY, "gold", "item", ...(wallet ? ["petal"] : [])];
   const balance = s => wallet?.inspect(s?.r90Rewards)?.balance || 0;
   const quantity = (s,id) => wallet?.quantity(s,id) || 0;
@@ -43,6 +44,11 @@
   const byId = id => quests.find(q => q[0] === id);
   const now = () => env.Date?.now() ?? Date.now();
   const today = () => Math.floor((now() + 8 * 3600000) / 86400000);
+  // 這是外觀館自己的次數，與六次農務獎勵分開。已入帳的餘額永不截斷。
+  function petalLeft(record, day=today(), ignoreId) {
+    return Math.max(0, PETAL_DAILY - events(record).filter(e =>
+      e.kind==="petal" && (e.result==="earned" || (e.result==="pending" && e.id!==ignoreId)) && e.day===day).length);
+  }
   const uuid = () => env.crypto?.randomUUID?.() ||
     [now().toString(36), Math.random().toString(36).slice(2), Math.random().toString(36).slice(2)].join("-");
   const farm = () => env.__farm?.state?.();
@@ -267,6 +273,7 @@
     if (kind === "gold") return r.gold[target] === "offered" && showing(s,target) ? "" : "這次領獎已結束。";
     const pending = "正在確認上一筆獎勵，確認後就能繼續。";
     if (kind === "petal") {
+      if (!petalLeft(r)) return "今天的花瓣幣已領完，明天再來。";
       if(!wallet || target!=="wallet" || !isGuest() || !wallet.hasSpace(s))return "目前無法再兌換商品。";
       // A local SDK may have been interrupted by the OS. An unanswered
       // receipt must never block the whole wallet after a restart.
@@ -325,6 +332,7 @@
   function credit(s, e) {
     if (e.result === "earned") return false;
     const r = s.r90Rewards;
+    if (e.kind==="petal" && !petalLeft(r,e.day,e.id)) return false;
     if (e.kind === "orders") {
       const n = counts(r, e.day);
       if (e.result !== "pending" || env.Game.orderBonusLeft(s) || n.total >= 6 || n.orders >= 2) return false;
@@ -453,7 +461,7 @@
     if (!persist(s)) {
       delete r.events[id];
       active = null;
-      return tell(view,"暫時無法保存進度，這次沒有播放廣告。");
+      return tell(view,"暫時存不了進度，這次沒有播放廣告。");
     }
     const current = () => attached(s) && owner === ownerId() && s.r90Rewards?.events?.[id];
     const watching = () => !!current() && offered(view) && active === job && env.navigator?.onLine !== false;
@@ -487,6 +495,7 @@
           async beforeShow() {
             if (!watching()) return false;
             const e = current();
+            if (kind==="petal" && !petalLeft(s.r90Rewards,e.day,e.id)) return false;
             if (kind === "item" && owns(s,target)) return false;
             if (kind === "gold" && s.r90Rewards.gold[target] !== "offered") return false;
             if (kind === "build" && !support(s).some(p => p.target === target && p.material === entry.material)) return false;
@@ -588,7 +597,7 @@
   }
   function shopPanel(v) {
     if(wallet && env.FarmPetalUI91)
-      return env.FarmPetalUI91.panel(v,{button,icon,dirty:dirty===v.s,busy:!!active});
+      return env.FarmPetalUI91.panel(v,{button,icon,dirty:dirty===v.s,busy:!!active,petalLeft:petalLeft(v.s.r90Rewards)});
     const s = v.s;
     return '<p class="rw90-lead">' + (v.available ? "每支廣告只算在選定的物品。進度跨日保留，不會連播。" :
       "先看看搭配效果。已經收藏的物品隨時能使用。") + '</p><div class="rw90-grid">' +
@@ -872,6 +881,6 @@
     },5000);
   }
   return { merge, progress, counts, LIMITS, init, hasVisit, prepareImport, owns, onClaim, onHarvest, support,
-    balance, quantity,
+    balance, quantity, petalLeft,
     open: () => show("farm"), openShop: () => show("shop"), openCollection: () => show("collection"), openVisit: () => show("visit"), detach };
 });

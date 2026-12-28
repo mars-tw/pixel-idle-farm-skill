@@ -13,16 +13,17 @@
     const stamp='<span class="petal-amount">'+coin+'<b data-petal-balance>'+balance+'</b> 枚</span>';
     const name='<span class="petal-brand">花瓣幣</span>';
     const atCapacity=!shop.hasSpace(s,account);
-    const available=view.available&&!atCapacity&&!busy&&!dirty;
-    const note=atCapacity?'目前沒有可再購入的商品。':view.probing?'正在確認廣告是否可用…':
+    const left=ui.petalLeft??0;
+    const available=view.available&&!atCapacity&&!busy&&!dirty&&left>0;
+    const note=!left?'今天已沒有可用次數。台灣時間午夜後可以再看廣告。':atCapacity?'目前沒有可再購入的商品。':view.probing?'正在確認廣告是否可用…':
       root.navigator.onLine===false?'目前離線，已有的花瓣幣照常使用。':
       !view.available?'目前沒有可看的廣告，仍可預覽和使用餘額。':'';
     const wallet='<div class="petal-wallet"><div>'+name+stamp+'</div>'+
-      button('earn','賺花瓣幣','earn',!available)+'</div>';
+      button('earn','賺花瓣幣 · 剩 '+left+' 次','earn',!available)+'</div>';
     if(view.offer==='earn'){
       return '<section class="petal-check"><div class="petal-receipt">'+coin+
         '<h3>看完 1 支廣告，獲得 '+shop.AD+' 枚花瓣幣</h3></div>'+
-        '<p>目前有 '+balance+' 枚，領取後共 '+(balance+shop.AD)+' 枚。每次只播放一支，不會自動購買商品。</p>'+
+        '<p>目前有 '+balance+' 枚，領取後共 '+(balance+shop.AD)+' 枚。每天最多 2 次，今天還能領 '+left+' 次。每次只播放一支，不會自動購買商品。</p>'+
         (note?'<p>'+note+'</p>':'')+
         '<div class="rw90-actions">'+button('cancel','先不看','light')+
         button('watch:petal:wallet','看廣告領 '+shop.AD+' 枚','go',!available)+'</div></section>';

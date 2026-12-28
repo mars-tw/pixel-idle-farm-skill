@@ -7,7 +7,7 @@
   const notes = ["harvest_a", "harvest_b", "harvest_c", "harvest_d", "harvest_e", "harvest_f", "harvest_g", "harvest_h"];
   const calls = { chicken: "hen", duck: "duck", cow: "cow", sheep: "sheep", bee: "bee" };
   const chapters = ["c1_first_meal", "c2_picnic_table", "c3_harvest_picnic", "c4_notice_bench", "c5_festival_dinner"];
-  const kitchen = "#worldModal.show #stoveScene, #worldModal.show #kitchenNeighbors, .r75b-cook-overlay";
+  const kitchen = "#worldModal.show #stoveScene, #worldModal.show #kitchenNeighbors, .r75b-cook-overlay, #worldModal.show #farmSkill[data-mode=cook]";
 
   class AudioDirector {
     constructor() {
@@ -194,9 +194,10 @@
       const tile = root.getTileById(state, state.player.tileId);
       const river = tile && (tile.bridge || root.getTileXY(state, tile.x + 1, tile.y)?.terrain === "water"
         || root.getTileXY(state, tile.x - 1, tile.y)?.terrain === "water");
-      const nearWater = river || document.querySelector("#worldModal.show #worldCatch");
+      const nearWater = river || document.querySelector("#worldModal.show #worldCatch,#worldModal.show #farmSkill[data-mode=fish]");
+      const period = night ? "night" : hour < 9 ? "dawn" : hour < 16 ? "day" : "dusk";
       const env = stove ? "amb_hearth" : rain ? "amb_rain" : nearWater ? "amb_river" : night ? "amb_night" : "amb_day";
-      this.change("music", this.level.music ? (rain || night ? "night_rain" : "day") : "", 3);
+      this.change("music", this.level.music ? (rain || night || period==="dusk" ? "night_rain" : "day") : "", 3);
       this.change("ambience", this.level.fx ? env : "", 1.2);
       if (this.stove !== undefined && this.stove !== stove) this.play("door", {db: -6});
       if (this.night !== undefined && this.night !== night) {
@@ -210,6 +211,7 @@
       this.stove = stove;
       this.weather = weather;
       this.night = night;
+      this.period = period;
       const claimed = state.adventure?.claimed;
       const done = chapters.filter(key => claimed?.[key]).length;
       if (state === this.lastState && done > this.completed) this.celebrate();
@@ -219,9 +221,11 @@
       if (now >= this.nextCall) {
         if (this.nextCall && !stove && !night && state.animals?.length) {
           const pet = state.animals[Math.floor(Math.random() * state.animals.length)];
-          this.play(calls[pet.type], {db: -4});
+          const call = period==="dawn" && pet.type==="chicken" ? "rooster" :
+            period==="dusk" ? "cowbell" : calls[pet.type];
+          this.play(call, {db: period==="dusk" ? -10 : -5});
         }
-        this.nextCall = now + 15 + Math.random() * 25;
+        this.nextCall = now + (period==="dawn" ? 14 : period==="dusk" ? 36 : 20) + Math.random() * 22;
       }
     }
 
@@ -302,7 +306,7 @@
       return {
         wanted: !!this.level.music && !this.hidden && !this.ads,
         src: layer?.track ? dir + layer.track + "." + layer.format : null,
-        volume: this.level.music, soundVolume: this.level.fx, ambience: this.layers.ambience?.track,
+        volume: this.level.music, soundVolume: this.level.fx, ambience: this.layers.ambience?.track, period: this.period,
         paused: this.ctx?.state !== "running" || !layer?.track,
         sfx: !!this.sprite, celebrating: !!this.fanfare, played: Object.keys(this.when),
         failed: this.failed.size > 0, errors: Array.from(this.failed)

@@ -147,7 +147,11 @@ body:has(.world-panel-open) #stoveLaunch{visibility:hidden;pointer-events:none}
 #stoveScene .stove-plots img+img{bottom:20%;left:11%;width:78%;height:78%}
 #stoveLaunch.ready{background:#fff29c;color:#304613;border-color:#705016}
 #stoveScene .stove-art>span{z-index:1}
-#stoveScene .stove-plots .r90-touch[data-ripe]{touch-action:none}
+#settingsModal #settingsList .farm-save-actions{grid-template-columns:1fr 1fr;gap:10px}
+#settingsModal #settingsList .farm-save-actions button{min-height:44px;white-space:normal}
+#settingsModal #settingsList #settingResetButton{color:#85371c}
+#settingsModal #settingsClose,#settingsModal #settingsList button,#settingsModal #settingsList summary{min-width:44px;min-height:44px}
+#stoveScene .stove-plots .r90-touch[data-ripe],#stoveScene button[data-stove=harvest]{touch-action:none}
 #stoveScene .stove-plots .r90-touch[data-ripe]:active{filter:brightness(1.18)}
 #stoveScene .stove-plots .r90-touch img:nth-child(3){inset:0 auto auto 0;width:35%;height:35%}
 #stoveScene .stove-controls button[data-stove=catch]{background:#ffeab1;font-size:14px;font-variant-numeric:tabular-nums}

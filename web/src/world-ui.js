@@ -49,8 +49,8 @@
       record.promise=image.decode().then(()=>{if(!image.complete||image.naturalWidth!==48||image.naturalHeight!==64){const error=new Error('Resident pose dimensions are not ready');error.code='RESIDENT_POSE_BAD_DIMENSIONS';throw error;}record.status='ready';poseEvent(owner,{kind:'decoded',url,at:performance.now()});return record;}).catch(error=>{record.status='failed';record.error=error;poseFailure(owner,error,url,true);return record;});
     }
     for(const node of nodes){residentPoseNodes.set(node,owner);owner.states.set(node,{version:0,desiredURL:null,desiredRaw:null,desiredMeta:null,displayedURL:node.complete&&node.naturalWidth>0?node.currentSrc:null,renderedPose:null,pending:false,error:null,promise:null,invalidRaw:null});}
-    owner.ready=Promise.all([...owner.pool.values()].map(record=>record.promise));
-    for(const node of nodes)requestResidentPose(node,node.getAttribute('src'),{pose:poseName(node.getAttribute('src')||'')});
+    const visible=nodes.map(node=>requestResidentPose(node,node.getAttribute('src'),{pose:poseName(node.getAttribute('src')||'')}));
+    owner.ready=Promise.all([...visible,...[...owner.pool.values()].map(record=>record.promise)]);
     return owner;
   }
   function prepareResidentPoses(root){
@@ -67,7 +67,7 @@
     else{state.version++;state.desiredURL=url;state.desiredRaw=String(raw);state.desiredMeta=meta;}
     const version=state.version,generation=owner.generation,record=owner.pool.get(url);
     if(!record){const error=state.error?.code==='RESIDENT_POSE_UNMANAGED_URL'&&state.failedURL===url?state.error:new Error('Requested resident pose is outside the declared frame pool');error.code='RESIDENT_POSE_UNMANAGED_URL';state.failedURL=url;state.error=error;state.pending=false;poseFailure(owner,error,url);return Promise.resolve(false);}
-    const commit=()=>{
+    const commit=async()=>{
       if(!poseOwnerLive(owner,node)||owner.generation!==generation||state.version!==version||state.desiredURL!==url){poseEvent(owner,{kind:'stale-commit-blocked',url,at:performance.now()});return false;}
       state.pending=false;
       if(record.status!=='ready'){state.error=record.error||new Error('Resident pose is not decoded');poseFailure(owner,state.error,url);return false;}
@@ -75,13 +75,25 @@
       const sourceReady=node.currentSrc===url&&node.complete&&node.naturalWidth>0&&node.naturalHeight>0;
       const metadataSame=node.dataset.renderedSrc===url&&node.dataset.renderedPose===(desiredPose||'')&&node.dataset.upperPose===desiredPose&&node.dataset.gesture===desiredGesture&&(!hasReaction||node.dataset.personalReaction===state.desiredMeta.personalReaction);
       if(sourceReady&&metadataSame&&state.displayedURL===url&&state.renderedPose===desiredPose&&!state.error){owner.noopCount++;return true;}
-      if(!sourceReady){node.src=state.desiredRaw;owner.srcCommitCount++;}
+      if(!sourceReady){
+        // WebKit 和 Chromium 可能到下一次微任務才會更新 currentSrc。
+        // 預載完成不代表畫面上的 img 已經換好。換桌、關閉或換姿勢時放棄舊請求。
+        state.pending=true;
+        if(node.src!==url){node.src=state.desiredRaw;owner.srcCommitCount++;}
+        try { await node.decode(); } catch (_) { /* 以下用實際圖片尺寸判斷，避免取消換圖時誤報 */ }
+        if(!poseOwnerLive(owner,node)||owner.generation!==generation||state.version!==version||state.desiredURL!==url)return false;
+        state.pending=false;
+      }
       if(node.currentSrc!==url||!node.complete||node.naturalWidth<=0||node.naturalHeight<=0){const error=state.error?.code==='RESIDENT_POSE_COMMIT_NOT_READY'?state.error:new Error('Decoded resident pose was not ready after native source commit');error.code='RESIDENT_POSE_COMMIT_NOT_READY';state.error=error;poseFailure(owner,error,url);return false;}
       state.error=null;state.displayedURL=url;state.renderedPose=desiredPose;const setData=(key,value)=>{if(node.dataset[key]!==value)node.dataset[key]=value;};setData('renderedSrc',url);setData('renderedPose',desiredPose||'');if(desiredPose)setData('upperPose',desiredPose);setData('gesture',desiredGesture);if(hasReaction)setData('personalReaction',state.desiredMeta.personalReaction);
       owner.visualCommitCount++;poseEvent(owner,{kind:'committed',url,version,at:performance.now()});return true;
     };
-    if(record.status!=='pending')return Promise.resolve(commit());
-    state.pending=true;state.error=null;state.promise=record.promise.then(commit).catch(error=>{state.pending=false;state.error=error;poseFailure(owner,error,url);return false;});return state.promise;
+    state.pending=true;state.error=null;
+    state.promise=record.promise.then(commit).catch(error=>{
+      if(!poseOwnerLive(owner,node)||owner.generation!==generation||state.version!==version)return false;
+      state.pending=false;state.error=error;poseFailure(owner,error,url);return false;
+    });
+    return state.promise;
   }
   function residentPresentationState(root){
     if(!root)return {status:'not-applicable',atBrowserMs:performance.now(),scenes:[],errors:[]};
@@ -1050,7 +1062,7 @@
       c1_homecoming: "門口總算有新苗了，這件我要親自登記。木料你先收著，等河邊的釣台修好，我們再坐下來聊。",
       c1_first_harvest: "把剛收的小麥帶去農舍灶台，烤張麥餅。灶我幫你試過了，火點得起來。",
       c1_first_meal: "這塊餅有你祖母的味道。……煙太大，眼睛癢啦。魚竿和剩下的木料拿去，河邊很久沒人坐了。",
-      c2_fishing_dock: "踏板有穩，好。釣魚別猴急，浮標輕點、橫拉都先別動，等它沉下去再提竿。多看幾次，你就認得牠們了。",
+      c2_fishing_dock: "踏板穩了。先挑個釣點，魚往外衝就鬆點線，游回來再快收。想看浮標也行，等它沉下去再提竿。",
       c2_river_basket: "魚還在跳，薄荷也香，這籃擺出去一定秒殺！木料我備好了，河邊再多放一張桌子，就能請大家來坐。",
       c2_picnic_table: "座位我來排，排座位跟擺攤一樣，我最會。你先去看看動物，接兩張訂單，野餐慢慢準備。",
       c3_good_neighbors: "雞有吃飽，客人的貨也有交，很好。桌邊就是少一點顏色，這些木料拿去弄小花園。",
@@ -1123,13 +1135,15 @@
     let box = el("worldModal");
     if (!box) { box = document.createElement("div"); box.id = "worldModal"; box.className = "modal world-modal"; box.setAttribute("aria-labelledby", "worldModalTitle"); document.body.appendChild(box); }
     delete box.dataset.practice;
+    delete box.dataset.contentView;
+    delete box.dataset.fishingState;
     box.classList.remove("content-r1");
     disposeResidentPoseScenes(box);
     box.innerHTML = `<div class="modal-card"><button class="world-modal-close" aria-label="關閉" title="關閉" style="font-size:14px;padding:0;white-space:nowrap">關閉</button><h2 id="worldModalTitle">${esc(title)}</h2><div class="modal-body">${body}</div></div>`;
     prepareResidentPoses(box);
     if (title === "籃底有祖母留下的便箋") {
       const hero = document.createElement("div"); hero.className = "sun-welcome";
-      hero.innerHTML = '<img class="sun-welcome-scene" src="assets/generated/r49/welcome-px-512.png?v=content-r95-20261226-1" srcset="assets/generated/r49/welcome-px-512.png?v=content-r95-20261226-1 1x, assets/generated/r49/welcome-px-1024.png?v=content-r95-20261226-1 2x" alt="陽光落在餐籃、紅格餐布與祖母的便箋上" width="384" height="192"><img class="sun-portrait" src="assets/generated/r84/grandma-0.png?v=content-r95-20261226-1" alt="留下便箋的祖母" width="96" height="96">';
+      hero.innerHTML = '<img class="sun-welcome-scene" src="assets/generated/r49/welcome-px-512.png?v=content-r96-20261227-1" srcset="assets/generated/r49/welcome-px-512.png?v=content-r96-20261227-1 1x, assets/generated/r49/welcome-px-1024.png?v=content-r96-20261227-1 2x" alt="陽光落在餐籃、紅格餐布與祖母的便箋上" width="384" height="192"><img class="sun-portrait" src="assets/generated/r84/grandma-0.png?v=content-r96-20261227-1" alt="留下便箋的祖母" width="96" height="96">';
       box.querySelector(".modal-card").prepend(hero);
       const titlebar=document.createElement('div');titlebar.className='sun-titlebar';
       const heading=box.querySelector('h2'),close=box.querySelector('.world-modal-close');
@@ -1183,6 +1197,7 @@
     const recipes = A.recipes(current);
     const box = modal("農舍灶台", `<p class="project-desc">做好的料理會留在餐籃裡。</p><button id="kitchenNeighbors">裝一份鄰居餐籃</button>` + recipes.map((r) => `<div class="recipe-row" data-recipe="${r.id}"><h3> ${esc(r.name)} <small>餐籃 ${r.quantity}</small></h3><p class="project-desc">${esc(r.description)}</p><p class="r59-recipe-status">${r.unlocked ? "已學會" : esc(r.unlockText || "尚未學會")}</p><div class="project-cost">${costText(r.requirements)}</div>${r.effect ? `<p class="project-desc r58-buff"><b>效果：</b>${esc(String(r.effect.summary).replace(/。$/, ""))}・家常 ${esc(r.effect.durationText)}</p>` : `<p class="project-desc"><b>分享：</b>送給${esc(r.share.who)}，${esc(r.share.reward)}。</p>`}<button data-cook="${r.id}" ${r.canCook ? "" : "disabled"}>${r.unlocked ? r.canCook ? "做一份" : `做一份・${costText(r.requirements.filter((need) => !need.complete))}` : "尚未學會"}</button>${r.effect && r.quantity > 0 ? `<button data-eat="${r.id}">享用一份・${esc(r.effect.label)}・${esc(r.effect.durationText)}</button>` : ""}</div>`).join(""));
     box.querySelector("#kitchenNeighbors").onclick = () => window.ContentR1.openNeighbors(current);
+    window.FarmSkillsU3?.mountKitchen(box,current);
     box.querySelectorAll("[data-cook]").forEach((b) => { b.onclick = () => {
       farm().closeModal("worldModal");
       const target = homeDoorTile();
@@ -1268,7 +1283,7 @@
     box.querySelector("#worldNoteSave").onclick = () => { current.adventure.note = box.querySelector("#worldNote").value.trim().slice(0, 100); farm().safeSaveNow(); farm().closeModal("worldModal"); notify("留言留在花園裡了。"); };
   }
   function openFishing() {
-    window.ContentR1.openFishing(current);
+    if(!window.FarmSkillsU3?.openFishing(current))window.ContentR1.openFishing(current);
   }
   function paintWorld(s, tileSize, t) {
     current = s;
@@ -1321,11 +1336,11 @@
     const tileOf = (id) => window.getTileById(s, id);
     // R63 整合：布置改用像素圖（長桌沿用宴席桌素材），不用表情符號。
     const art = { bunting: ["assets/generated/content-r70/bunting.png", 2.6], lanterns: ["assets/generated/content-r70/lantern-post.png", .9], long_table: ["assets/generated/content-r10/table.png", 1.7] };
-    scene.decorations.forEach((item) => { const tile = tileOf(item.tileId); if (!tile) return; const [src, w] = art[item.id] || [null, 1]; const node = document.createElement(src ? "img" : "span"); node.className = "r63a-festival-scene r63a-festival-decoration"; node.dataset.festivalDecoration = item.id; if (src) { node.src = src + "?v=content-r95-20261226-1"; node.alt = item.name; node.draggable = false; } else node.textContent = item.name; node.setAttribute("aria-label", item.name); node.style.cssText = `left:${(tile.x + .5) * size}px;top:${(tile.y + .95) * size}px;width:${Math.round(w * size)}px;z-index:${Math.round((tile.y + 1) * size) - 1};`; world.appendChild(node); });
+    scene.decorations.forEach((item) => { const tile = tileOf(item.tileId); if (!tile) return; const [src, w] = art[item.id] || [null, 1]; const node = document.createElement(src ? "img" : "span"); node.className = "r63a-festival-scene r63a-festival-decoration"; node.dataset.festivalDecoration = item.id; if (src) { node.src = src + "?v=content-r96-20261227-1"; node.alt = item.name; node.draggable = false; } else node.textContent = item.name; node.setAttribute("aria-label", item.name); node.style.cssText = `left:${(tile.x + .5) * size}px;top:${(tile.y + .95) * size}px;width:${Math.round(w * size)}px;z-index:${Math.round((tile.y + 1) * size) - 1};`; world.appendChild(node); });
     // 鄰居留在原位（仍可交談完成「跟鄰居說話」），頭上冒出祭典招呼。
     scene.neighbors.forEach((item) => { const tile = (s.map.tiles || []).find((tl) => tl.npc === item.id); if (!tile) return; const node = document.createElement("span"); node.className = "r63a-festival-scene r63a-festival-cheer"; node.dataset.festivalNeighbor = item.id; node.textContent = ({ mayor: "祭典開始囉！", elder: "新麥，來吃啦！", merchant: "攤位擺好囉！", child: "彩旗！快來看！" })[item.id] || "收穫祭快樂"; node.setAttribute("aria-label", `${item.name}在收穫祭打招呼`); node.style.cssText = `left:${(tile.x + .5) * size}px;top:${(tile.y - .55) * size}px;z-index:${Math.round((tile.y + 2) * size)};`; world.appendChild(node); });
     const stallTile = tileOf(scene.stall.tileId); if (!stallTile) return;
-    const stall = document.createElement("button"); stall.type = "button"; stall.className = "r63a-festival-scene r63a-festival-stall"; stall.dataset.festivalStall = scene.stall.id; stall.dataset.tileId = scene.stall.tileId; stall.innerHTML = `<img src="assets/generated/content-r70/festival-stall.png?v=content-r95-20261226-1" alt="" draggable="false"><b>${esc(scene.stall.name)}</b>`; stall.setAttribute("aria-label", "查看收穫祭三個目標與獎勵，參加作物評比"); stall.style.cssText = `left:${(stallTile.x + .5) * size}px;top:${(stallTile.y + .05) * size}px;z-index:${Math.round((stallTile.y + 1) * size)};`;
+    const stall = document.createElement("button"); stall.type = "button"; stall.className = "r63a-festival-scene r63a-festival-stall"; stall.dataset.festivalStall = scene.stall.id; stall.dataset.tileId = scene.stall.tileId; stall.innerHTML = `<img src="assets/generated/content-r70/festival-stall.png?v=content-r96-20261227-1" alt="" draggable="false"><b>${esc(scene.stall.name)}</b>`; stall.setAttribute("aria-label", "查看收穫祭三個目標與獎勵，參加作物評比"); stall.style.cssText = `left:${(stallTile.x + .5) * size}px;top:${(stallTile.y + .05) * size}px;z-index:${Math.round((stallTile.y + 1) * size)};`;
     // R73B（第 5 項）：抽出攤位視窗開啟函式，結算「回到攤位」時可重新開啟同一視窗。
     function openFestivalStallPanel() {
       const live = A.festivalScene(s, Date.now());
@@ -1338,7 +1353,7 @@
       const stallR72Button = box.querySelector("#festivalStallR72"); if (stallR72Button && window.FestivalStallR72) stallR72Button.onclick = () => window.FestivalStallR72.open(s, { notify, save: () => { if (farm() && farm().safeSaveNow) farm().safeSaveNow(); }, onStart: () => { if (farm() && farm().closeModal) farm().closeModal("worldModal"); }, onReturnToStall: () => openFestivalStallPanel(), onClose: () => refresh(s) });
       const picked = [];
       box.querySelectorAll("[data-festival-entry]").forEach((button) => { button.onclick = () => { const id = button.dataset.festivalEntry; const index = picked.indexOf(id); if (index >= 0) picked.splice(index, 1); else if (picked.length < 3) picked.push(id); button.setAttribute("aria-pressed", String(picked.includes(id))); const submit = box.querySelector("#festivalJudge"); submit.disabled = picked.length !== 3; submit.textContent = `參加作物評比（已選 ${picked.length}/3）`; }; });
-      const submit = box.querySelector("#festivalJudge"); if (submit) submit.onclick = () => { const result = A.judgeFestivalEntry(s, picked, Date.now()); if (result.ok && farm() && farm().safeSaveNow) farm().safeSaveNow(); const breakdown = result.ok && window.StoryR76 && window.StoryR76.festivalBreakdown ? window.StoryR76.festivalBreakdown(result) : null; const breakdownHtml = breakdown ? `<p class="r76b-judge-total" data-r76b-judge-total>總分 ${breakdown.total}／${breakdown.max}・${esc(breakdown.thresholdText)}</p><ul class="r76b-judge-breakdown" data-r76b-judge-breakdown>${breakdown.rows.map((row) => `<li>${row.got ? ico("check") : "沒得分"} ${esc(row.label)}</li>`).join("")}</ul>` : ""; const detail = result.ok ? `${breakdownHtml}${result.stallReputation ? `<p class="r77c-stall-reputation" data-r77c-stall-reputation>${esc(result.stallReputation.text)}</p>` : ""}<ul>${result.details.map((row) => `<li><b>${esc(row.name)}</b>：${esc(row.sources.length ? row.sources.join("、") : "本次沒有加分")}</li>`).join("")}</ul><p><b>下次提示：</b>${esc(result.tip)}</p><p><b>獎勵：</b>${esc(result.rewardText)}</p>` : ""; modal("作物評比結果", `<img class="r70-judge-art" src="assets/generated/content-r70/judge-table.png?v=content-r95-20261226-1" alt="作物評比桌" draggable="false"><p class="r64a-stars" aria-label="${result.ok ? result.stars : 0} 顆星">${result.ok && result.stars ? ico("sparkle").repeat(result.stars) : "0 顆星"}</p><p>${esc(result.message)}</p>${detail}`); refresh(s); };
+      const submit = box.querySelector("#festivalJudge"); if (submit) submit.onclick = () => { const result = A.judgeFestivalEntry(s, picked, Date.now()); if (result.ok && farm() && farm().safeSaveNow) farm().safeSaveNow(); const breakdown = result.ok && window.StoryR76 && window.StoryR76.festivalBreakdown ? window.StoryR76.festivalBreakdown(result) : null; const breakdownHtml = breakdown ? `<p class="r76b-judge-total" data-r76b-judge-total>總分 ${breakdown.total}／${breakdown.max}・${esc(breakdown.thresholdText)}</p><ul class="r76b-judge-breakdown" data-r76b-judge-breakdown>${breakdown.rows.map((row) => `<li>${row.got ? ico("check") : "沒得分"} ${esc(row.label)}</li>`).join("")}</ul>` : ""; const detail = result.ok ? `${breakdownHtml}${result.stallReputation ? `<p class="r77c-stall-reputation" data-r77c-stall-reputation>${esc(result.stallReputation.text)}</p>` : ""}<ul>${result.details.map((row) => `<li><b>${esc(row.name)}</b>：${esc(row.sources.length ? row.sources.join("、") : "本次沒有加分")}</li>`).join("")}</ul><p><b>下次提示：</b>${esc(result.tip)}</p><p><b>獎勵：</b>${esc(result.rewardText)}</p>` : ""; modal("作物評比結果", `<img class="r70-judge-art" src="assets/generated/content-r70/judge-table.png?v=content-r96-20261227-1" alt="作物評比桌" draggable="false"><p class="r64a-stars" aria-label="${result.ok ? result.stars : 0} 顆星">${result.ok && result.stars ? ico("sparkle").repeat(result.stars) : "0 顆星"}</p><p>${esc(result.message)}</p>${detail}`); refresh(s); };
     }
     stall.onclick = (event) => { event.stopPropagation(); openFestivalStallPanel(); };
     world.appendChild(stall);
@@ -1527,22 +1542,28 @@
   }
   function welcome(s, offline) {
     current = s;
-    if (!s.adventure.welcomeSeen) {
-      const box = modal("籃底有祖母留下的便箋", '<p class="project-desc">班伯一早就去修釣台，還沒吃早飯。到田邊小灶種兩畦小麥，烤張熱餅給他吧。</p><button type="button" class="btn buy" id="stoveWelcome">跟葛瑞種麥，烤餅給班伯</button><button class="btn buy" aria-description="先種下第一株小麥，跟著第一道光照料它，等麥穗成熟後親手收成。留好兩份小麥，再把第一份餐籃送給鎮長葛瑞。" id="worldSunBegin">開始種小麥，跟著光走</button><button class="btn ghost" id="worldBegin">先逛逛農場</button>');
-      const finish = () => { s.adventure.welcomeSeen = true; farm().closeModal("worldModal"); farm().safeSaveNow(); };
-      box.querySelector(".sun-welcome-scene")?.removeAttribute("srcset");
-      const scene = box.querySelector(".sun-welcome-scene");
-      if (scene) {
-        scene.src = "assets/generated/r90/homecoming.png" + (window.FARM_VERSION_QUERY || "");
-        scene.alt = "米莉帶著祖母的便箋，在田邊和老農班伯碰面";
+    if (s.adventure.welcomeSeen) return;
+    // 在田邊就能動手。點其他農務也能收起便箋，從生活選單再回來。
+    s.adventure.welcomeSeen=true;
+    s.flags.r90Breakfast=true;
+    farm().safeSaveNow();
+    renderObjective(s);
+    const intro=document.createElement("button");
+    intro.type="button";
+    intro.id="stoveWelcome";
+    intro.innerHTML='<i class="valley-print" aria-hidden="true"></i><span>班伯一早就去修釣台，還沒吃早餐。種兩畦小麥，烤張餅帶去河邊吧。</span><strong>跟葛瑞一起種麥</strong>';
+    document.querySelector(".wrap").append(intro);
+    const dismiss=()=>{intro.remove();document.removeEventListener('click',dismiss);};
+    intro.onclick=()=>{
+      dismiss();
+      if(s!==farm().state())return;
+      if(window.FieldKitchen.status(s,Date.now()).stage==='visit'){
+        const visit=window.FieldKitchen.action(s,'visit',Date.now());
+        if(visit.ok){farm().safeSaveNow();farm().refresh();}
       }
-      box.querySelector("#stoveWelcome").onclick = () => { s.flags.r90Breakfast = true; finish(); window.FieldKitchen.open(); };
-      box.querySelector("#worldBegin").onclick = finish;
-      box.querySelector("#worldSunBegin").onclick = () => { window.FarmHeirloom.start(s); finish(); farm().refresh(); };
-      box.querySelector(".world-modal-close").onclick = finish;
-    } else if (offline && offline.offlineMs >= 300000 && s.settings.offlineSummary !== false) {
-      notify(`你離開時，農場仍在生長。離線收益 ${offline.coins || 0} 金，成熟作物等你回來。`);
-    }
+      window.FieldKitchen.open();
+    };
+    document.addEventListener('click',dismiss);
   }
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") { closePanels(); stopFishing(); }

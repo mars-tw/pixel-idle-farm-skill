@@ -22,7 +22,7 @@ body:has(#worldModal.show[data-content-view^='gathering']) .farm-gathering{visib
 .serving-foods button{position:relative;min-width:0;border:1px solid #8b5e34;padding:5px 2px;font-size:13px}
 .serving-foods button span{display:block;word-break:keep-all}.serving-foods button img{width:44px;height:40px;object-fit:contain}
 .serving-foods button[aria-pressed='true']{outline:3px solid #d95737;outline-offset:-3px;background:#fff0c3!important}
-.serving-foods button[aria-pressed='true']::after{content:'✓ 已選';display:block;font-weight:700;color:#8a321f}
+.serving-foods button[aria-pressed='true']::after{content:'已選';display:block;font-weight:700;color:#8a321f}
 .gather-stage .shared-dish-label{display:block!important;visibility:visible!important;z-index:15;top:113px;left:156px;box-sizing:border-box;width:54px;padding:1px 2px;font:12px/16px 'Microsoft JhengHei',sans-serif;text-align:center;white-space:nowrap;pointer-events:none}
 .gather-stage .serving-plate,.farm-gathering .serving-plate{width:63px!important;height:51px!important;transform:translate(-10.5px,-8.5px)}
 .gather-stage .meal-player,.gather-stage .meal-person-child,.farm-gathering .meal-player,.farm-gathering .meal-person-child{z-index:10}

@@ -179,6 +179,18 @@
     const shell=el('farmMenu');if (!shell||el('r90Paths'))return;
     const grid=doc.createElement('div');grid.id='r90Paths';
     const choices=[
+      ['weather','四季曆','r89/sprout-32.png',()=>host.FarmYear.open()],
+      ['animals','陪動物','r85/bow-32.png',()=>host.FarmVisits.open('animals')],
+      ['river','河邊釣魚','r89/creel-2.png',()=>host.FarmSkillsU3.openFishing(f().state())],
+      ['cook','灶邊料理','r89/basket-32.png',()=>host.FarmSkillsU3.openKitchen()],
+      ['sunpath','陽光餐籃','r85/sun-32.png',()=>{
+        const s=f().state();
+        host.FarmHeirloom.start(s);
+        s.flags.r90Breakfast=false;
+        f().safeSaveNow();
+        f().refresh();
+        f().toast('在陽光下收小麥，留兩份給葛瑞。','sprout');
+      }],
       ['collection','外觀館','r89/hat-32.png',()=>host.FarmRewards90.openShop()],
       ['collection-book','收藏','r89/miri-0.png',()=>host.FarmRewards90.openCollection()],
       ['decor','布置','r88/flowers-64.png',()=>host.FarmDecor90.open()],
@@ -201,10 +213,32 @@
       const icon=new Image();icon.alt='';icon.width=28;icon.height=28;icon.src=art(src);b.prepend(icon);grid.append(b);
     }
     shell.prepend(grid);
+    const tabs=doc.createElement('div');
+    tabs.id='lifeTabs';
+    const groups={town:'生活',yard:'庭院',tools:'管理'};
+    function select(group){
+      shell.dataset.life=group;
+      tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lifeTab===group)));
+      for(const b of grid.querySelectorAll('[data-r90]')){
+        const id=b.dataset.r90;
+        const place=['collection','collection-book','decor'].includes(id)?'yard':['bonus','backup'].includes(id)?'tools':'town';
+        b.hidden=place!==group || (id==='visit'&&!host.FarmRewards90?.hasVisit(f().state())) ||
+          (id==='sunpath'&&!!f().state().heirloom?.delivered);
+      }
+      shell.scrollTop=0;
+    }
+    for(const [group,label] of Object.entries(groups)){
+      const b=button(label,'r90-soft',()=>select(group));
+      b.dataset.lifeTab=group;tabs.append(b);
+    }
+    const visit=button('今天誰來了？','r90-soft',()=>host.FarmVisits.open());
+    visit.id='lifeVisit';
+    shell.prepend(tabs,visit);
+    doc.getElementById('mapFitToggle').addEventListener('click',()=>{shell.hidden=true;el('farmMore').setAttribute('aria-expanded','false')});
     const sync=()=>{
       const s=f().state();
-      grid.querySelector('[data-r90=visit]').hidden=!host.FarmRewards90?.hasVisit?.(s);
-      grid.querySelector('[data-r90=meal]').hidden=false;
+      visit.textContent=host.FarmVisits?.hint(s)||'今天誰來了？';
+      select('town');
       if(!shell.hidden)shell.scrollTop=0;
     };
     sync();
@@ -256,6 +290,23 @@
     mark();host.addEventListener('resize',mark);
     doc.addEventListener('visibilitychange',resumeFestival);
     host.addEventListener('farm-rewards90-dismiss',()=>{waiting=false;resumeFestival()});
+    // 畫面畫出來才計時。只擋換頁後同位置落到另一顆按鈕的第二下。
+    let lastTouch=null;
+    doc.addEventListener('click',e=>{
+      if(!e.isTrusted || !e.detail)return;
+      const target=e.target.closest?.('button,summary,a,[role=button],[data-tile-id],.r90-touch');
+      if(!target)return;
+      const prev=lastTouch;
+      const reel=target.closest('#farmSkill[data-phase="reel"]');
+      const reeling=reel && reel===prev?.reel && ['fast','slow','give'].includes(target.dataset.skill)
+        && target.dataset.skill===prev.node.dataset.skill;
+      if(prev && !reeling && prev.node!==target && Math.hypot(e.clientX-prev.x,e.clientY-prev.y)<24 &&
+          (!prev.painted || performance.now()-prev.painted<550)){
+        e.stopImmediatePropagation();e.preventDefault();return;
+      }
+      const touch=lastTouch={node:target,reel,x:e.clientX,y:e.clientY,painted:0};
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{touch.painted=performance.now()}));
+    },true);
     // A change of orientation cancels a press but never settles a new action.
     let pressed=null,rotated=false;
     doc.addEventListener('pointerdown',e=>{pressed=e.target.closest?.('button,[data-tile-id]');rotated=false},true);

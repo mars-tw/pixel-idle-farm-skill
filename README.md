@@ -6,7 +6,7 @@
 
 ## 下載
 
-[App Store](https://apps.apple.com/tw/app/id6819987687)　[Android 安裝檔（APK）](https://github.com/mars-tw/pixel-idle-farm-skill/releases/download/v1.2.2/pixel-idle-farm-skill-1.2.2.apk)
+[App Store](https://apps.apple.com/tw/app/id6819987687)　[Android 安裝檔（APK）](https://github.com/mars-tw/pixel-idle-farm-skill/releases/download/v1.3.0/pixel-idle-farm-skill-1.3.0.apk)
 
 ## 遊戲畫面
 
@@ -20,7 +20,8 @@
 - 看陽光落在哪一畦。趁光還在的時候收割，能多收一份作物。
 - 守著小灶添柴、掀蓋，烤好的麥餅可以裝進餐籃送給鄰居。
 - 帶著收成上市集，聽客人點菜，趕在收攤前把貨送到對的人手上。
-- 下次回來再收成。你離開時，作物和動物還會繼續長大，最多累積八小時。
+- 翻開四季曆，看看今天的天氣適合做哪些農活。也可以挑幾件免費擺飾，把小院布置成自己喜歡的樣子。
+- 離開農場後，作物照樣生長，母雞也會下蛋。離線收成最多累積八小時。
 
 ## 自己編譯
 

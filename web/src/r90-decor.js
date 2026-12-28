@@ -5,6 +5,8 @@
   const node = typeof module === "object" && module.exports;
   const C = node ? require("./config.js") : root;
   const G = node ? require("./game.js") : root;
+  const garden = node ? require("./garden-u3.js") : root.FarmGardenU3;
+  const freeDecor = id => garden.catalog[id];
   const names = {
     wreath: "麥穗花環", chime: "木雕魚風鈴", butterfly: "蝴蝶花牌", flag: "蘋果旗飾",
     lantern: "河畔星燈", plaque: "木刻紀念門牌", daisy: "雛菊盆栽",
@@ -14,18 +16,18 @@
   const furniture = ["wreath", "chime", "butterfly", "flag", "lantern", "plaque"];
   const units = {stonepath:"格", fence:"段", flowerbed:"座", bench:"件"};
   const repeat = id => Object.hasOwn(units,id);
-  const singles = ["daisy", ...furniture.flatMap(k => [k, "gold-" + k])];
+  const singles = ["daisy", ...furniture.flatMap(k => [k, "gold-" + k]), ...garden.ids];
   const pieces = [...singles, ...Object.keys(units)];
   const clothes = ["hat", "outfit", "cottage"];
   const sku = key => key.split(":",1)[0];
   const base = key => sku(key).replace(/^gold-/, "");
   const gilded = id => id.startsWith("gold-");
-  const title = id => (gilded(id) ? "黃金" : "") + names[base(id)].replace(gilded(id) ? /^木雕|^木刻/ : /^$/, "");
-  const owns = (s, id) => !!root.FarmRewards90?.owns?.(s, id);
+  const title = id => freeDecor(id)?.name || (gilded(id) ? "黃金" : "") + names[base(id)].replace(gilded(id) ? /^木雕|^木刻/ : /^$/, "");
+  const owns = (s, id) => !!freeDecor(id) || !!root.FarmRewards90?.owns?.(s, id);
   const tileAt = (s, id) => s.map.tiles.find(t => t.id === id);
   const restored = (s, key) => !!s.adventure?.projects?.[key]?.restored;
   const groundKinds = ["daisy", "butterfly", "lantern", ...Object.keys(units)];
-  const isGround = id => groundKinds.includes(base(id));
+  const isGround = id => !!freeDecor(id) || groundKinds.includes(base(id));
   const turnOf = turn => Number.isInteger(turn) ? ((turn % 4) + 4) % 4 : 0;
   const structure = id => C.STRUCTURES.find(x => x.id === id);
   let state, editor, previewBox, lastWorld = "", lastCheck = "", lastLayout, currentHouse, lastMap, lastWallet;
@@ -155,9 +157,12 @@
     }
     const before = reachable(null);
     return t => {
-      if (!t || t.terrain !== "grass" || t.plotIndex != null || t.bridge || t.event || t.forage ||
+      if (!t || t.terrain !== "grass" || t.plotIndex != null || t.blocked || t.bridge || t.event || t.forage ||
           t.adventureSite || t.region || t.structureId || t.station || t.buildingId || t.object) return "這裡要留給農務，請選草地";
       if (t.npc || forbidden.has(t.id)) return "這裡要留給鄰居和通道";
+      // The story basket straddles two cells on the porch path. Reserve
+      // them for new scenery without displacing older collection pieces.
+      if (freeDecor(key) && (t.id==="t8_5" || t.id==="t9_5")) return "這裡要放陽光餐籃";
       if (!floor && t.id === s.player.tileId) return "你正站在這裡";
       if (taken.has(t.id)) return "這裡已有擺飾";
       if (!before.has(t.id) || !walk.has(t.id)) return "這塊地走不到";
@@ -207,7 +212,7 @@
       if (!singles.includes(k) && !repeat(sku(k))) continue;
       if (!pos?.anchor && !layout)layout=board(s);
       if (slotOwned(s,k,counts) && validPosition(s,k,pos,out.placed,layout)) {
-        out.placed[k] = { anchor: pos.anchor || "", tileId: pos.anchor ? "" : pos.tileId, turn: turnOf(pos.turn) };
+        out.placed[k] = { anchor: pos.anchor || "", tileId: pos.anchor ? "" : pos.tileId, turn: freeDecor(k) ? 0 : turnOf(pos.turn) };
         checkedPositions.set(out.placed[k],k);
       } else removed.push(k);
     }
@@ -233,6 +238,7 @@
     return ART + "decor/" + id + "-" + (clothes.includes(id) ? 0 : turnOf(turn)) + "-" + (clothes.includes(id) ? 96 : size) + ".png" + version;
   }
   function icon(id, turn = 0, size = 96) {
+    if (freeDecor(id)) return garden.icon(id);
     if (!pieces.includes(id) && !clothes.includes(id)) return "";
     return '<img class="r90d-icon" alt="" draggable="false" src="' + picture(id, turn, size) + '" width="40" height="40">';
   }
@@ -365,19 +371,22 @@
     else el.style.removeProperty("--r90d-house");
   }
 
-  function drawItem(key, p, pt, size) {
+  function drawItem(key, p, pt, size, featured=false) {
     const id=sku(key);
     const el=doc.createElement("span");
     el.className="r90d-prop r90d-"+base(id)+(gilded(id)?" r90d-gilded":"");
     el.dataset.decorId=id;el.dataset.decorSlot=key;
     el.dataset.turn=String(p.turn); el.dataset.anchor=p.anchor; el.dataset.tileId=p.tileId;
     el.setAttribute("aria-hidden","true");
-    const w=size*(repeat(id)?1:pt.anchor?.length ? .72 : .92);
+    const item=freeDecor(id);
+    if (item) el.dataset.gardenRole=item.role;
+    const w=size*(item || repeat(id) ? 1 : pt.anchor?.length ? .72 : .92);
     el.style.width=el.style.height=w+"px";
     posStyle(el,pt,size);
     if(id==="stonepath")el.style.zIndex="1";
     el.innerHTML=icon(id,p.turn,64);
-    if(gilded(id))for(const n of [1,2]){
+    if(featured) el.dataset.gardenFavorite="true";
+    if(gilded(id) || featured)for(const n of [1,2]){
       const glint=doc.createElement("img");glint.alt="";glint.draggable=false;glint.className="r90d-glint r90d-glint-"+n;glint.src=ART+"icons/sparkle.png"+version;el.appendChild(glint);
     }
     return el;
@@ -385,9 +394,10 @@
   function placedWorld(world, s, size) {
     world.querySelectorAll(":scope > .r90d-prop").forEach(e=>e.remove());
     const slots=hooks(s);
+    const featured=new Set(garden.review(s).scenes.filter(x=>x.done).map(x=>x.main));
     for (const [key,pos] of Object.entries(s.r90Decor.placed)) {
       const pt=geometry(s,pos,slots);
-      if (pt && (checkedPositions.get(pos)===key || slotOwned(s,key))) world.appendChild(drawItem(key,pos,pt,size));
+      if (pt && (checkedPositions.get(pos)===key || slotOwned(s,key))) world.appendChild(drawItem(key,pos,pt,size,featured.has(key)));
     }
   }
   function init(s) {
@@ -541,7 +551,7 @@
     if (painted) {
       const layer=doc.createElement("div");
       layer.className="r90d-copy";
-      Object.assign(layer.style,{inset:back.inset,backgroundImage:back.backgroundImage,backgroundSize:back.backgroundSize,backgroundRepeat:back.backgroundRepeat});
+      Object.assign(layer.style,{inset:back.inset,backgroundImage:back.backgroundImage,backgroundSize:back.backgroundSize,backgroundRepeat:back.backgroundRepeat,backgroundPosition:back.backgroundPosition,filter:back.filter});
       canvas.appendChild(layer);
     }
     for (const original of world.querySelectorAll("#groundLayer > .gtile,:scope > .ob,:scope > .world-site,:scope > #player,:scope > .r13-creek,:scope > .r75a-map-node,:scope > .r75b-map-node,:scope > .r66b-map-node")) {
@@ -567,14 +577,37 @@
         if(style.backgroundImage==="none")continue;
         Object.assign(clone.style,{backgroundImage:style.backgroundImage,backgroundSize:style.backgroundSize,backgroundPosition:style.backgroundPosition,backgroundRepeat:style.backgroundRepeat,opacity:style.opacity,filter:style.filter});
       } else if (original.classList.contains("gtile")) {
-        clone.style.backgroundColor=original.classList.contains("water")?"#439fb4":"#86b958";
-        if(original.classList.contains("farm-plot"))clone.style.backgroundColor="#b68053";
+        const style=getComputedStyle(original);
+        Object.assign(clone.style,{backgroundImage:style.backgroundImage,backgroundSize:style.backgroundSize,
+          backgroundPosition:style.backgroundPosition,backgroundRepeat:style.backgroundRepeat,filter:style.filter,
+          outline:"none",boxShadow:"none"});
+      } else if (original.matches(".icon-ob,.world-site") && !clone.style.backgroundImage) {
+        const img=original.querySelector("img");
+        if (img?.src) {
+          clone.style.backgroundImage='url("'+img.src+'")';
+          clone.style.backgroundSize="contain";
+          clone.style.backgroundPosition="center";
+        }
       }
       if (original.dataset.structureId==="farmhouse") dressHouse(clone,state.r90Decor.wear.cottage);
+      // The fit map may use 18 px tiles. Never enlarge a fixed HUD-sized
+      // character into a four-tile sprite when the editor magnifies that map.
+      if (original.dataset.kind==="npc") {
+        clone.dataset.npc=original.dataset.npc;
+        const t=tileAt(state,original.dataset.tileId);
+        if (t && original.dataset.npc==="mayor") {
+          const h=from*86/64;
+          Object.assign(clone.style,{left:t.x*from+"px",top:((t.y+1)*from-h)+"px",
+            width:from+"px",height:h+"px",backgroundSize:"100% 100%",backgroundPosition:"0 0"});
+        }
+      }
       if (original.id==="player") {
         const isMale=state.gender==="m";
         const f=dressFrame(isMale?"walk_m":"walk","walk_down",0,state.r90Decor.wear);
         if(f) clone.style.backgroundImage="url("+f.toDataURL()+")";
+        const w=from*(isMale?1.18:1);
+        clone.dataset.actor="player";
+        clone.style.width=w+"px";clone.style.height=(w*64/48)+"px";
         clone.style.transform="translate(-50%,-86%)";clone.style.backgroundSize="100% 100%";
       }
       if(original.classList.contains("unrestored"))clone.style.opacity=".65";
@@ -596,27 +629,63 @@
     e.view.scrollTop=pt.y*e.size-e.view.clientHeight/2;
   }
   function inventory(e) {
-    const available=pieces.filter(id=>owns(state,id)), items=e.d.querySelector(".r90d-tray");
-    const left=items.scrollLeft;
+    const group=garden.groups.find(g=>g.id===e.group);
+    const available=group ? group.ids : pieces.filter(id=>!freeDecor(id) && owns(state,id));
+    const items=e.d.querySelector(".r90d-tray");
+    const focused=items.contains(doc.activeElement);
+    const left=items.dataset.group===e.group ? items.scrollLeft : 0;
+    items.dataset.group=e.group;
+    e.review=garden.review(state);
+    for (const btn of e.d.querySelectorAll("[data-garden-group]")) {
+      const key=btn.dataset.gardenGroup;
+      const done=e.review.scenes.find(s=>s.group.id===key)?.done;
+      btn.setAttribute("aria-pressed",String(key===e.group));
+      btn.dataset.complete=String(!!done);
+      btn.setAttribute("aria-label",btn.textContent+(done?"，已成景":""));
+    }
     items.innerHTML=available.map(id=>{
       const placed=placedCount(state,id),free=repeat(id)?quantity(state,id)-placed:0;
       const badge=repeat(id)?(free?"剩 "+free:"全放好"):placed?"已放":"";
-      const label=title(id)+(repeat(id)?"，可放 "+free+units[id]+"，已放 "+placed+units[id]:placed?"，已擺放":"");
+      const role=garden.roles[freeDecor(id)?.role];
+      const label=title(id)+(role?"，"+role:"")+(repeat(id)?"，可放 "+free+units[id]+"，已放 "+placed+units[id]:placed?"，已擺放":"");
       return '<button type="button" data-piece="'+id+'" aria-pressed="'+String(e.id===id)+'" aria-label="'+
-        label+'">'+icon(id)+'<span>'+title(id)+'</span>'+(badge?'<i>'+badge+'</i>':'')+'</button>';
+        label+'">'+icon(id)+'<span>'+title(id)+'</span>'+(role?'<small>'+role+'</small>':'')+(badge?'<i>'+badge+'</i>':'')+'</button>';
     }).join("");
     if(!available.length){
-      items.innerHTML='<span>還沒有擺飾。完成第一餐就能拿到麥穗花環。</span>';
+      items.innerHTML='<span>完成第一餐能拿到麥穗花環。其他六類擺飾都能免費用。</span>';
     }
     items.scrollLeft=left;
     const chosen=items.querySelector('[aria-pressed="true"]');
     if(chosen) {
+      if(focused)chosen.focus({preventScroll:true});
       const r=chosen.getBoundingClientRect(), box=items.getBoundingClientRect();
       if(r.left<box.left||r.right>box.right)items.scrollLeft+=r.left-(box.left+(box.width-r.width)/2);
     }
   }
+  function gardenSummary(e, reason) {
+    const scene=e.review.scenes.find(x=>x.group.id===e.group);
+    if (!scene) {
+      e.status.textContent=reason || "點選擺飾，再點地圖上的新位置。";
+      return;
+    }
+    const {group,needed,done}=scene;
+    e.label.textContent=(done?group.title:group.name)+" "+e.review.count+"／6 景";
+    if (done) {
+      const who=group.visitor;
+      e.face.src="assets/generated/content-"+(who==="mayor"?"r77":"r76")+"/portrait-"+who+".png"+version;
+      e.face.alt=({mayor:"葛瑞",child:"圖圖",merchant:"蘿拉",elder:"班伯"})[who];
+      e.face.hidden=false;
+      e.status.textContent=reason || "「"+group.note+"」";
+    } else {
+      const hint=needed.length===3?"免費布置。主景、配景、小物各放一件，擺在同一個九宮格裡。":
+        "還差"+needed.map(k=>garden.roles[k]).join("和")+"，擺在同一個九宮格裡。";
+      e.status.textContent=reason || hint;
+    }
+  }
   function drawDraft(e, reason="") {
     const pt=e.spot, id=e.id;
+    const item=freeDecor(id);
+    e.face.hidden=true;
     e.surface.querySelector(".r90d-draft")?.remove();
     e.origin?.classList.toggle("r90d-origin",!!pt);
     const stored=state.r90Decor.placed[e.key];
@@ -624,16 +693,22 @@
     e.find.hidden=!multi || !n;
     e.confirm.disabled=!(id && pt);
     e.remove.disabled=!id || !stored;
-    e.rotate.disabled=!id || !pt;
+    e.rotate.textContent=item?"換位置":"旋轉";
+    e.rotate.disabled=!id || (item ? e.choices.list.length<2 : !pt);
     e.cancel.disabled=!id;
     e.label.textContent=id ? title(id)+(multi?" · "+(stored?"移動":"新增"):"") : "布置農場";
     e.confirm.textContent=stored?"確認移動":"確認擺放";
-    if (!id) {e.status.textContent=reason || "拖動畫面看看四周，點選擺飾就能移動。";return;}
-    if(!pt){e.status.textContent=reason || (e.choices.list.length?
+    if (!id) {gardenSummary(e,reason);return;}
+    if(!pt){e.status.textContent=reason || (multi && e.choices.list.length?
       "已放 "+n+"／"+quantity(state,id)+" "+units[id]+"，點空位繼續。":"找不到空位，收藏不會減少。");return;}
     const ghost=drawItem(e.key,{...pt,turn:e.turn},pt,e.size);
     ghost.classList.add("r90d-draft");
     e.surface.appendChild(ghost);
+    if(item) {
+      e.label.textContent=title(id)+" · "+garden.roles[item.role];
+      e.status.textContent=reason || "點嫩芽換位置，也能拖曳擺飾。";
+      return;
+    }
     const dir=["朝南","朝西","朝北","朝東"][e.turn];
     e.status.textContent=reason || (multi?
       "已放"+n+"/"+quantity(state,id)+units[id]+" "+dir:
@@ -645,6 +720,7 @@
     for(const pt of e.choices.list){
       const mark=doc.createElement("span");
       mark.className="r90d-target"+(pt.anchor?" r90d-hook":"");
+      mark.setAttribute("aria-hidden","true");
       mark.dataset.anchor=pt.anchor;mark.dataset.tileId=pt.tileId;
       posStyle(mark,pt,e.size);
       e.surface.appendChild(mark);
@@ -658,6 +734,7 @@
     }
     e.id=id;e.key=key;e.spot=null;e.turn=0;
     if(id){
+      e.group=freeDecor(id)?.group || "owned";
       const current=state.r90Decor.placed[key];
       e.turn=current?.turn ?? nextTurn ?? 0;
       e.choices=targets(state,key);
@@ -666,7 +743,9 @@
       const guess=startAt||{x:state.player.x,y:state.player.y};
       // An explicit next tap selects another tile. A double tap on Save
       // must never place an additional piece at an automatically chosen spot.
-      e.spot=current?geometry(state,current):nextTurn!==null?null:nearest(e.choices,guess.x,guess.y,true);
+      const viewCenter={x:(e.view.scrollLeft+e.view.clientWidth/2)/e.size, y:(e.view.scrollTop+e.view.clientHeight/2)/e.size};
+      e.spot=current?geometry(state,current):nextTurn!==null?null:
+        freeDecor(id)?garden.suggest(state,id,e.choices,viewCenter):nearest(e.choices,guess.x,guess.y,true);
       if(focus)center(e,e.spot);
     }
     placeMarkers(e);paintItems(e);inventory(e);drawDraft(e);
@@ -677,13 +756,13 @@
     const terrain="t"+Math.floor(x)+"_"+Math.floor(y);
     const reason=pt.tileId && pt.tileId!==terrain ? e.choices.reasons.get(terrain) :
       pt.anchor && Math.hypot(pt.x-x,pt.y-y)>1.5 ? "這裡沒有合適的掛點" : "";
-    if(repeat(e.id) && reason) {
+    if((freeDecor(e.id) || repeat(e.id)) && reason) {
       e.spot=null;
-      drawDraft(e,reason+"。請點亮點。");
+      drawDraft(e,reason+"。請點嫩芽。");
       return;
     }
     e.spot=pt;
-    drawDraft(e,reason?reason+"。可放在亮框處。":"");
+    drawDraft(e,reason?reason+"。可放在發亮處。":"");
   }
   function changePosition(e,remove) {
     if(!e.id || !owns(state,e.id)) return;
@@ -693,15 +772,27 @@
       choose(e,id,true,key);e.status.textContent="這裡不能放了，請換個位置。";return;
     }
     const ok=commit(next=>{
-      if(remove)delete next.placed[key];
-      else next.placed[key]={tileId:pt.tileId,anchor:pt.anchor,turn:e.turn};
+      // Replay a moved piece last on reload, in the same order in which
+      // the protected route check just accepted the placement.
+      delete next.placed[key];
+      if(!remove)next.placed[key]={tileId:pt.tileId,anchor:pt.anchor,turn:e.turn};
     });
     if(!ok){e.status.textContent="儲存失敗，原來的擺飾還在。";return;}
     if(repeat(id) && !remove && !stored && freeSlot(state,id)) {
       choose(e,id,false,"",e.turn);
       return;
     }
+    const previous=e.review.count;
     choose(e,"",false);
+    if (freeDecor(id)) {
+      root.FarmAudio?.play?.(e.review.count>previous?"reward":remove?"ui_tap":"build_done");
+      if (remove) {
+        drawDraft(e,title(id)+"已收回，隨時可以再放。");
+      } else if (e.review.count<previous) {
+        drawDraft(e,"擺飾離得太遠了。把三件擺回同一個九宮格吧。");
+      }
+      return;
+    }
     drawDraft(e,(remove?title(id)+"已收回收藏。":title(id)+"放好了。")+
       (repeat(id)?"已放 "+placedCount(state,id)+"／"+quantity(state,id)+" "+units[id]:""));
   }
@@ -791,12 +882,14 @@
       Object.keys(places).map(k=>'<button type="button" data-place="'+k+'">'+places[k]+'</button>').join("")+
       '</div><button type="button" data-action="exit">回農場</button></div>'+
       '<div class="r90d-view"><div class="r90d-surface"><div class="r90d-map" aria-hidden="true"></div></div></div>'+
-      '<div class="r90d-bottom"><div class="r90d-summary"><strong></strong><span role="status"></span><button type="button" data-action="find" hidden>找已放</button></div>'+
+      '<div class="r90d-bottom"><div class="r90d-summary"><img class="garden-face" hidden alt=""><strong></strong><span role="status"></span><button type="button" data-action="find" hidden>找已放</button></div>'+
+      '<div class="garden-groups" role="group" aria-label="六款免費主題與原有收藏">'+
+      [...garden.groups,{id:"owned",name:"收藏"}].map(g=>'<button type="button" data-garden-group="'+g.id+'">'+g.name+'</button>').join("")+'</div>'+
       '<div class="r90d-tray" aria-label="擺飾收藏"></div><div class="r90d-actions">'+
       '<button type="button" data-action="remove">收回</button><button type="button" data-action="turn">旋轉</button>'+
       '<button type="button" data-action="cancel">取消</button><button type="button" class="r90d-ok" data-action="save">確認擺放</button></div></div></div>';
     const $=selector=>d.querySelector(selector);
-    const e=editor={d,view:$(".r90d-view"),surface:$(".r90d-surface"),canvas:$(".r90d-map"),label:$("strong"),
+    const e=editor={d,group:garden.groups[0].id,face:$(".garden-face"),view:$(".r90d-view"),surface:$(".r90d-surface"),canvas:$(".r90d-map"),label:$("strong"),
       status:$("[role=status]"),confirm:$('[data-action="save"]'),remove:$('[data-action="remove"]'),
       rotate:$('[data-action="turn"]'),cancel:$('[data-action="cancel"]'),find:$('[data-action="find"]')};
     d.oncancel=ev=>{ev.preventDefault();if(e.id)choose(e,"",false);else close();};
@@ -807,14 +900,22 @@
       const btn=ev.target.closest("button"); if(!btn||btn.disabled)return;
       if(btn.dataset.action && ev.detail && e.actionTap==null)return;
       e.actionTap=null;
+      if(btn.dataset.gardenGroup){
+        e.group=btn.dataset.gardenGroup;
+        choose(e,"",false);
+        const scene=e.review.scenes.find(x=>x.group.id===e.group);
+        const pos=state.r90Decor.placed[scene?.members[0]];
+        if(pos)center(e,geometry(state,pos));
+        return;
+      }
       if(btn.dataset.piece){choose(e,btn.dataset.piece,true);return;}
       if(btn.dataset.place){
         const dest=landmark(state,btn.dataset.place);
         if(!dest)return;
         if(e.id) {
-          if(repeat(e.id)){e.spot=nearest(e.choices,dest.x,dest.y,false);drawDraft(e);}
+          if(freeDecor(e.id)||repeat(e.id)){e.spot=nearest(e.choices,dest.x,dest.y,false);drawDraft(e);}
           else moveDraft(e,dest.x,dest.y);
-          if(e.spot && Math.hypot(e.spot.x-dest.x,e.spot.y-dest.y)>2.6)e.status.textContent="這裡沒有合適的位置。亮框是最近的空位。";
+          if(e.spot && Math.hypot(e.spot.x-dest.x,e.spot.y-dest.y)>2.6)e.status.textContent="這裡放不下，已幫你找了最近的空位。";
           center(e,e.spot||dest);
         }else center(e,dest);
         return;
@@ -827,7 +928,14 @@
           break;
         }
         case "cancel":choose(e,"",false);break;
-        case "turn":e.turn=turnOf(e.turn+1);drawDraft(e);break;
+        case "turn":
+          if (freeDecor(e.id)) {
+            const list=e.choices.list;
+            const i=list.findIndex(p=>p.tileId===e.spot?.tileId);
+            e.spot=list[(i+1)%list.length];
+            center(e,e.spot);
+          } else e.turn=turnOf(e.turn+1);
+          drawDraft(e);break;
         case "remove":changePosition(e,true);break;
         case "save":changePosition(e,false);break;
       }

@@ -15,28 +15,48 @@
     const close=box.querySelector('.world-modal-close');
     window.FarmAudio?.play('pot_lid');
     let last='',busy=false,served='',message='',dirty=false,page='stove',pressed=null;
-    let swipe=null,skipClick=false,receipt=null;
+    let swipe=null,skipClick=false,receipt=null,sunTip=null;
+    const harvestTarget='.r90-touch[data-ripe],[data-stove="harvest"]';
+    const plotIndex=node=>Number(node.dataset.plot??node.dataset.idx);
     const names={wheat:'小麥',carrot:'胡蘿蔔',tomato:'番茄',stone:'石材',wood:'木料',compost:'堆肥'};
     const exitPage=()=>{if(page==='basket'){page='stove';last='';message='';draw();return true;}return false};
     area.addEventListener('pointerdown',e=>{
       if(!e.isPrimary||e.button!==0)return;
       skipClick=false;
       pressed=e.target.closest('button,.r90-touch');
-      if(!pressed?.matches('.r90-touch[data-ripe]'))return;
-      swipe={pointer:e.pointerId,first:Number(pressed.dataset.plot)};
+      if(!pressed?.matches(harvestTarget))return;
+      swipe={pointer:e.pointerId,first:plotIndex(pressed)};
+      trace(e);
     });
+    // 光束跟著手指。放手前只有預覽，取消手勢不動庫存。
+    function trace(e){
+      if(!swipe || e.pointerId!==swipe.pointer)return;
+      const field=area.querySelector('.stove-plots');
+      if(!field)return;
+      const rect=field.getBoundingClientRect();
+      const x=Math.max(0,Math.min(rect.width,e.clientX-rect.left));
+      field.style.setProperty('--sweep-x',x+'px');
+      field.classList.add('pushing');
+      for(const tile of field.querySelectorAll('[data-ripe]')){
+        const r=tile.getBoundingClientRect(), mid=r.left+r.width/2;
+        tile.classList.toggle('sun-passed',plotIndex(tile)===swipe.first||Math.abs(mid-e.clientX)<r.width*.46);
+      }
+    }
+    area.addEventListener('pointermove',trace);
+    const clearLight=()=>area.querySelectorAll('.pushing,.sun-passed').forEach(n=>n.classList.remove('pushing','sun-passed'));
     const unlock=e=>{
       if(swipe && e.pointerId!=null && e.pointerId!==swipe.pointer)return;
       const start=swipe;
+      if(start)clearLight();
       pressed=swipe=null;
       if(!start||e.type!=='pointerup')return;
-      const end=document.elementFromPoint(e.clientX,e.clientY)?.closest('.r90-touch[data-ripe]');
-      if(end && area.contains(end) && Number(end.dataset.plot)===start.first)return;
+      const end=document.elementFromPoint(e.clientX,e.clientY)?.closest(harvestTarget);
+      if(end && area.contains(end) && plotIndex(end)===start.first)return;
       // 手指移出田地就取消。忽略觸控裝置在放開後補送回起點的 click。
       skipClick=true;
-      if(end && area.contains(end))perform('sweep',start.first,Number(end.dataset.plot));
+      if(end && area.contains(end))perform('sweep',start.first,plotIndex(end));
     };
-    const orient=()=>{pressed=swipe=null;};
+    const orient=()=>{clearLight();pressed=swipe=null;};
     window.addEventListener("resize",orient);
     for(const type of ['pointerup','pointercancel','blur'])window.addEventListener(type,unlock,true);
     const stop=()=>{window.removeEventListener('resize',orient);clearInterval(timer);observer.disconnect();for(const type of ['pointerup','pointercancel','blur'])window.removeEventListener(type,unlock,true)};
@@ -48,6 +68,9 @@
       if(!box.classList.contains('show') || !area.isConnected || s!==farm.state()){stop();return}
       const x=kitchen.status(s,Date.now());
       if(pressed)return;
+      if(sunTip!==null && !x.plots.some(p=>p.i===sunTip && p.action==='wait')){
+        message='';sunTip=null;
+      }
       const y=kitchen.picnic(s);
       const key=[page,y.turn,y.index,y.open,...y.needs.map(n=>n.stock),x.stage,x.wheat,s.coins,x.seeds,x.turn,served,message,dirty,...x.plots.map(p=>[p.i,p.action,p.sec,p.ratio>.43,!!p.sunMs])].join('/');
       if(key===last)return;
@@ -87,7 +110,12 @@
         const supplies=y.needs.map(r=>'<span class="'+(r.stock>=r.count?'ready':'')+'">'+names[r.id]+' '+r.stock+' / '+r.count+'</span>').join('');
         buttons=link('toStove','回小灶')+(y.canPack?link('pack','送餐換'+gift,y.turn,'r89/basket-32.png'):link('back','回田裡'));
         hint+='<div class="basket-list">'+supplies+'</div>';
-        if(!y.canPack)hint+='還差 '+y.needs.filter(r=>r.count>r.stock).map(r=>names[r.id]+' ×'+(r.count-r.stock)).join('、')+'。'+(y.trip.unlock>1?'到 '+y.trip.unlock+' 級可種。':'');
+        if(!y.canPack){
+          const missing=y.needs.filter(r=>r.count>r.stock);
+          hint+='還差 '+missing.map(r=>names[r.id]+' ×'+(r.count-r.stock)).join('、')+'。';
+          if(s.level<y.trip.unlock)hint+='到 '+y.trip.unlock+' 級可種。';
+          if(missing.some(r=>r.id==='carrot')&&!s.upgrades.plotCount)hint+='先從「升級」開墾農地，才能種胡蘿蔔。';
+        }
       }else if(served){
         title=served;hint=x.album===7?'三位鄰居都來吃過了。帶著魚竿去河邊走走吧。':'下一位是'+visitor.name+'。想繼續烤餅，或帶著魚竿去河邊？';
         picture='r89/table-result-512.webp';
@@ -107,7 +135,7 @@
         title='小麥 '+x.wheat+' / '+x.target+' 份';
         const ripe=x.plots.filter(p=>p.action==='harvest').length;
         const sunny=x.plots.some(p=>p.sunMs);
-        hint=ripe===2?'兩畦都熟了！手指滑過圖上的兩畦，一次收好。也能分開點。':
+        hint=ripe===2?'兩畦都熟了！橫滑兩畦或下方的收成鈕，一次收好。也能分開點。':
           ripe?'點金黃的麥穗就能收。':x.plots.some(p=>p.action==='water')?'點水壺澆水，麥子會長得更快。':
           sunny?'每畦能曬一次。等太陽出現在麥苗旁再點，最多早 3 秒收成。':
           x.plots.every(p=>p.action==='wait')?'麥穗變金黃就能收了。先回農場逛逛也行。':
@@ -147,7 +175,7 @@
       const gain=receipt&&Date.now()<receipt.until?'<strong class="stove-haul" aria-hidden="true">'+image('r89/wheat-32.png')+receipt.text+'</strong>':'';
       area.innerHTML='<div class="stove-art">'+image(picture)+fieldArt+'<span>'+label+'</span>'+gain+'</div>'+
         '<div class="stove-right"><div class="stove-book">'+ribbons+'</div><h3>'+title+'</h3><div class="stove-hint">'+hint+'</div>'+meters+'<div class="stove-controls">'+buttons+'</div>'+nav+
-        '<div class="stove-info" role="status">'+(dirty?'暫時無法存檔，請先別關掉遊戲。':message||(page==='basket'?'送出會使用上面列出的食材。':'從「更多」點「田邊小灶」，隨時都能回來。'))+'</div></div>';
+        '<div class="stove-info" role="status">'+(dirty?'暫時無法存檔，請先別關掉遊戲。':message||(page==='basket'?'送出會使用上面列出的食材。':'從「生活」點「田邊小灶」，隨時都能回來。'))+'</div></div>';
       area.querySelectorAll('[data-stove=wait]').forEach(b=>{b.disabled=true;});
       if(active!==null)area.querySelector('[data-idx="'+active+'"]:not(:disabled)')?.focus({preventScroll:true});
     }
@@ -198,6 +226,7 @@
           farm.refresh();
           window.FarmWorld.renderObjective(s);
         }
+        sunTip=op==='catch'&&result.ok?index:null;
         message=op==='visit'&&result.ok?'兩畦各種一次，就夠開市和烤餅了。':op==='cook'&&result.ok?'麥餅烤好了，這份要給誰？':result.message||'這次沒有變動。';
         draw();
       }finally{busy=false}

@@ -67,7 +67,9 @@
   }
   function renderPage(s, body) {
     const h = H.status(s);
-    const guidance = A && A.nextGuidance ? A.nextGuidance(s, Date.now()) : null;
+    const guidance = !h.delivered && !h.ready && !h.started ?
+      {text:'先到田裡找陽光，趁麥穗發亮的時候收成。'} :
+      A && A.nextGuidance ? A.nextGuidance(s, Date.now()) : null;
     const guidanceHtml = guidance ? `<section class="r82a-grandma-guidance" data-r82a-grandma-guidance><b>現在做</b><p>${guidance.text}</p></section>` : "";
     if (h.delivered) {
       body.innerHTML = guidanceHtml + `<article class="heirloom-paper"><span class="daily-kicker">第一份陽光餐籃・已送達</span><h3>${h.note.title}</h3><p>${h.note.text}</p><p class="heirloom-reply">葛瑞：「${h.note.reply}」</p><p class="heirloom-caption">這一頁留在日誌裡。今日農務的印章，還會帶來兩頁手記。</p></article>`;
