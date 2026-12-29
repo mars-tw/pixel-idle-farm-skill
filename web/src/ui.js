@@ -204,7 +204,7 @@
     const key = String(msg);
     // R53：對話中延後的提示同一句只排一次；畫面上已有同一句也不再重複疊加
     if (!deferCount && pendingToasts.has(key)) return;
-    if ([...zone.children].some((n) => n.textContent === key)) { pendingToasts.delete(key); return; }
+    if ([...zone.children].some((n) => n.textContent === (window.PlayLocale?.translate(key) || key))) { pendingToasts.delete(key); return; }
     const dlg = $("worldDialogue"); if (dlg && !dlg.hidden && (deferCount || 0) < 40) { pendingToasts.add(key); setTimeout(() => { recentToasts.delete(key); toast(msg, icon, (deferCount || 0) + 1); }, 300); return; }
     pendingToasts.delete(key);
     const at = Date.now();
@@ -1588,7 +1588,7 @@
       const el = document.createElement("button");
       el.className = "tool" + (currentTool() === id ? " sel" : "");
       el.type = "button";
-      if (el.setAttribute) el.setAttribute("aria-label", t.name);
+      if (el.setAttribute) { el.setAttribute("data-farm-tool-id", id); el.setAttribute("aria-label", t.name); }
       el.title = t.desc;
       el.innerHTML = `<span class="ti">${uiIcon(TOOL_UI_ICONS[id])}</span><span class="tn">${t.name}</span>`;
       el.onclick = () => setTool(id);
@@ -1723,10 +1723,88 @@
   }
 
   // ---------- 訂單 ----------
+  // Use actual shortfalls after reserving stock for quests and other orders.
+  function orderErrand(row) {
+    if (!row || row.ready) return null;
+    const at = now(), active = G.activePlotCount(state), choices = [];
+    const fields = state.map.tiles.filter(tile => tile.plotIndex != null && tile.plotIndex < active);
+    const empty = fields.find(t => !state.plots[t.plotIndex]?.cropId);
+    for (const id of Object.keys(row.missing)) {
+      const crop = window.CROPS[id];
+      if (!crop) {
+        const animal = state.animals.find(a => window.ANIMALS[a.type]?.product === id);
+        const home = animal && state.buildings.find(b => b.id === animal.homeId);
+        if (home) choices.push({priority:3,kind:"animal",id,tileId:home.tileId,label:"去看"+window.ANIMALS[animal.type].name});
+        continue;
+      }
+      const planted = fields.filter(t => state.plots[t.plotIndex]?.cropId === id);
+      for (const tile of planted) {
+        const prog = G.getCropProgress(state, state.plots[tile.plotIndex], at);
+        const target = {id,tileId:tile.id};
+        if (prog.ready && !heldReadyTile(tile)) choices.push({...target,priority:0,kind:"harvest",label:"收"+crop.name});
+        else if (!prog.ready && !prog.wet) choices.push({...target,priority:1,kind:"water",label:"幫"+crop.name+"澆水"});
+        else choices.push({...target,priority:4,kind:"check",label:"看"+crop.name+"進度",time:prog.remainingMs});
+      }
+      if (!planted.length && empty && G.isCropUnlocked(state,id)) {
+        choices.push({priority:2,kind:"seed",id,tileId:empty.id,label:"帶我種"+crop.name});
+      }
+    }
+    choices.sort((a,b) => a.priority-b.priority || (a.time||0)-(b.time||0));
+    return choices[0] || null;
+  }
+  function followOrder(id,shown) {
+    const next = orderErrand(G.orderAllocationFor(state,id));
+    if (!next || next.kind!==shown.kind || next.id!==shown.id) {
+      renderOrders(); toast("田裡有變化，已更新這張訂單。"); return;
+    }
+    const tile = G.getTileById(state,next.tileId);
+    if (!tile || !G.planMoveTo(state,tile.id)) { toast("先清出一條路，再去那裡。"); return; }
+    document.querySelector(".side-panel")?.classList.remove("world-panel-open");
+    selectedTileId=tile.id; state.interaction.selectedTileId=tile.id;
+    if (next.kind==="harvest" || next.kind==="water") {
+      clearCameraFocus();
+      runSceneAction(next.kind,tile.id);
+      return;
+    }
+    if (next.kind==="seed") {
+      setTool("hand"); chooseSeed(next.id);
+      toast("已選好"+window.CROPS[next.id].name+"，點這塊空地播種。");
+    } else if (next.kind==="animal") toast("到住處看看，收成後再來交貨。");
+    else toast(next.time>0 ? "再等"+fmtTime(next.time)+"就能收了。" : "這畦正在等陽光。");
+    focusCameraOnTile(tile.id);
+    renderSceneActionsForSelection();
+  }
+  let latestDelivery = "";
+  function deliveryPreview(farmState, order, time) {
+    // The game increments the streak before calculating the actual payout.
+    const quality = G.orderQualityBonus(farmState, order);
+    const next = { ...farmState, orderStreak: (farmState.orderStreak || 0) + 1 };
+    const pay = G.orderPayout(next, order, time, quality);
+    const stock = Object.fromEntries(Object.entries(order.wants).map(([id,qty]) => {
+      const premium = farmState.storage.quality?.[id] || 0;
+      const count = (farmState.storage.items[id] || 0) + premium;
+      return [id, {count, qty, left:count-qty, premium:Math.min(premium,qty)}];
+    }));
+    return {stock, gold:farmState.coins, coins:pay.coins, xp:pay.xp, quality};
+  }
+  function seedBudget(errand) {
+    if (errand?.kind !== "seed") return "";
+    const packs = state.adventure?.r58?.r59?.seedPacks?.[errand.id] || 0;
+    const cost = window.CROPS[errand.id].seedCost;
+    if (packs > 0) return "先帶路，不扣錢。播種用 1 包種子，剩 " + fmtNum(packs-1) + " 包。";
+    return "帶路免費。播種才扣 " + fmtNum(cost) + " 金，" +
+      (state.coins >= cost ? "會剩 " + fmtNum(state.coins-cost) + " 金。" : "還差 " + fmtNum(cost-state.coins) + " 金。");
+  }
   function orderSig() {
     // 田裡直接收割也會改變訂單優先順序，即使訂單編號完全沒變。
     const stock = state.storage;
-    return state.orders.map(o => o.id + ":" + Object.keys(o.wants).map(id =>
+    const moment = now();
+    const fieldState = state.plots.slice(0,G.activePlotCount(state)).map(plot => {
+      if (!plot?.cropId) return "";
+      const progress = G.getCropProgress(state,plot,moment);
+      return plot.cropId+(progress.ready?"r":progress.wet?"w":"d");
+    }).join(",");
+    return fieldState + "#" + state.coins + "#" + state.orders.map(o => o.id + ":" + Object.keys(o.wants).map(id =>
       [id,stock.items[id] || 0,stock.quality?.[id] || 0,G.mainStoryReserve(state,id)].join("/")
     ).join(",")).join("|") + "#" + state.orderStreak + "#" + G.orderBonusLeft(state);
   }
@@ -1774,6 +1852,13 @@
     const ordered = state.orders.slice();
     const allocationById = Object.fromEntries((G.orderAllocation ? G.orderAllocation(state, ordered) : []).map((row) => [row.orderId, row]));
     const visibleOrders = visibleListItems("orders", ordered, 4);
+    if (latestDelivery) {
+      const receipt = document.createElement("div");
+      receipt.className = "delivery-result";
+      receipt.setAttribute("role","status");
+      receipt.textContent = latestDelivery;
+      box.appendChild(receipt);
+    }
     const sharedNeeds = {};
     const sharedCounts = {};
     state.orders.forEach((order) => Object.entries(order.wants || {}).forEach(([id, qty]) => {
@@ -1782,15 +1867,21 @@
     }));
     visibleOrders.forEach((o) => {
       const rarity = window.ORDER_RARITY[o.rarity];
-      const qualityBonus = G.orderQualityBonus ? G.orderQualityBonus(state, o) : 0;
-      const pay = G.orderPayout(state, o, now(), qualityBonus);
+      const pay = deliveryPreview(state, o, now());
+      const qualityBonus = pay.quality;
       const can = allocationById[o.id] ? allocationById[o.id].ready : G.canFulfill(state, o);
+      const errand = !can && orderErrand(allocationById[o.id]);
       const narrative = G.orderNarrative ? G.orderNarrative(state, o) : null;
       const storyImpact = G.orderStoryImpact ? G.orderStoryImpact(state, o) : null;
       const wantsHtml = Object.entries(o.wants).map(([cid, q]) => {
         const item = allocationById[o.id] && allocationById[o.id].items && allocationById[o.id].items[cid];
         const available = item ? item.available : (state.storage.items[cid] || 0);
         const ok = available >= q;
+        const stock = pay.stock[cid];
+        if (can) {
+          const quality = stock.premium ? "（優質 " + fmtNum(stock.premium) + " 份先交）" : "";
+          return `<span class="w have">${px(itemIconId(cid))} ${escapeHtml(itemName(cid))} ${fmtNum(stock.count)} 份，交 ${fmtNum(q)} 份後剩 ${fmtNum(stock.left)} 份${quality}</span>`;
+        }
         const allocationText = G.orderItemStatusText ? G.orderItemStatusText(state, o, cid) : item && item.missing ? "還要 " + fmtNum(item.missing) + " 份" : "已經夠了";
         return `<span class="w ${ok ? "have" : "miss"}">${px(itemIconId(cid))} ${allocationText}</span>`;
       }).join("");
@@ -1813,6 +1904,7 @@
           <div class="o-wants">${wantsHtml}</div>
           ${sharedHtml}
           <div class="o-reward">${px("coin")} ${fmtNum(pay.coins)}${pay.coins > o.rewardCoins ? `<small class="o-bonus">（含加成 +${fmtNum(pay.coins - o.rewardCoins)}）</small>` : ""} · <span class="xp">${px("xp")} ${pay.xp}</span><small class="r72a-quality-premium" data-audit="quality-premium">${px("sparkle")}交優質可多拿 ${fmtNum(Math.round(o.rewardCoins * 0.5))} 金${qualityBonus ? `・現有 +${fmtNum(qualityBonus)}` : ""}</small></div>
+          ${can ? `<div class="order-balance">現有 ${fmtNum(pay.gold)} 金，交貨後 ${fmtNum(pay.gold+pay.coins)} 金</div>` : errand?.kind==="seed" ? `<div class="order-balance">${escapeHtml(seedBudget(errand))}</div>` : ""}
           <div class="o-meta">${o.firstBatch ? "首批不限時" : `${rarity.label} · ${px("hourglass")} ${fmtOrderCountdown(Math.max(0, o.expiresAt - now()))}`}</div>
           ${storyImpact && storyImpact.storyNeed > 0 && can ? `<div class="o-story-impact${storyImpact.risky ? " risky" : ""}" data-audit="order-story-impact">${escapeHtml(storyImpact.text)}</div>` : ""}
           ${G.orderPriorityAdvice && G.orderPriorityAdvice(state, o) ? `<div class="o-story-impact" data-audit="order-priority-advice">${escapeHtml(G.orderPriorityAdvice(state, o))}</div>` : ""}
@@ -1823,11 +1915,18 @@
             ? `<button class="btn ghost small trash-cancel">保留</button>
           <button class="btn small trash-confirm">確認丟棄</button>`
             : `<button class="btn buy small ful" ${can ? "" : "disabled"}>${can ? (storyImpact && storyImpact.risky ? "交付前請確認" : "交付") : escapeHtml(allocationById[o.id] && !allocationById[o.id].ready ? `還差 ${Object.values(allocationById[o.id].missing || {}).reduce((x, y) => x + y, 0)} 份` : G.orderAllocationText ? G.orderAllocationText(state, o) : G.orderMissingText ? G.orderMissingText(state, o) : "缺少作物")}</button>
-          ${can ? "" : `<button class="btn ghost small order-go">${Object.keys(o.wants || {}).some((id) => !window.CROPS[id] && Object.values(window.ANIMALS || {}).some((a) => a.product === id)) ? "去雞舍" : "去田裡"}</button>`}
+          ${errand ? `<button class="btn ghost small order-go" data-errand="${errand.kind}" style="min-height:44px">${escapeHtml(errand.label)}</button>` : ""}
           <button class="btn ghost small trash">丟棄</button>`}
         </div>`;
       const fulfill = el.querySelector(".ful");
-      if (fulfill) fulfill.onclick = () => {
+      if (fulfill) fulfill.onclick = (event) => {
+        // Rebuilding removes this button. The outer click handler must not mistake it for a tap outside.
+        event.stopPropagation();
+        const current = state.orders.find(row => row.id===o.id);
+        if (!current || !G.orderAllocationFor(state,o.id)?.ready ||
+            JSON.stringify(deliveryPreview(state,current,now()))!==JSON.stringify(pay)) {
+          renderOrders(); toast("庫存或報酬變了，請看更新後的數量。"); return;
+        }
           if (storyImpact && storyImpact.risky && fulfill.dataset.confirmed !== "true") {
             fulfill.dataset.confirmed = "true";
             fulfill.textContent = "仍要交付";
@@ -1835,7 +1934,12 @@
             return;
           }
           const r = G.fulfillOrder(state, o.id, now());
-          if (r.ok) { clearPendingOrderTrash(); G.advanceStory(state, "deliver"); orderCompleteFx(el, r.coins); playSound("order"); enqueueResultFeedback(r); afterChange(true); renderOrders(); }
+          if (r.ok) {
+          clearPendingOrderTrash(); G.advanceStory(state,"deliver");
+          const left = Object.keys(pay.stock).map(cid => itemName(cid)+"剩 "+fmtNum((state.storage.items[cid]||0)+(state.storage.quality?.[cid]||0))+" 份");
+          latestDelivery = "上筆實收 "+fmtNum(r.coins)+" 金，交貨後 "+fmtNum(state.coins)+" 金。"+left.join("、")+"。";
+          orderCompleteFx(el,r.coins); playSound("order"); enqueueResultFeedback(r); afterChange(true); renderOrders();
+        }
           else {
             renderOrders();
             toast(r.reason==="gone" ? "這張訂單已結束，請看看新訂單。" : "庫存有變動，請看更新後的需求。");
@@ -1844,20 +1948,7 @@
       const trash = el.querySelector(".trash");
       if (trash) trash.onclick = () => requestOrderTrash(o.id);
       const orderGo = el.querySelector(".order-go");
-      if (orderGo) orderGo.onclick = () => {
-        const cropId = Object.keys(o.wants || {})[0];
-        const animal = Object.values(window.ANIMALS || {}).find((a) => a.product === cropId); // R68 整合：動物產物的訂單帶去動物的家，不帶去田裡
-        if (animal && !window.CROPS[cropId]) { const home = state.map.tiles.find((row) => row.buildingId && (row.buildingId === "b_coop" && animal.home === "chickenCoop" || row.buildingId.includes(String(animal.home || "").replace(/[A-Z].*/, "")))); const panel = document.querySelector(".side-panel"); if (panel) panel.classList.remove("world-panel-open"); if (home) focusCameraOnTile(home.id); toast(`${animal.name}在${animal.home === "chickenCoop" ? "雞舍" : "牧場"}，等牠產出就能交貨。`); return; }
-        const tile = state.map.tiles.find((row) => row.plotIndex != null && row.plotIndex < G.activePlotCount(state) && !state.plots[row.plotIndex].cropId);
-        if (tile) {
-          const panel = document.querySelector(".side-panel");
-          if (panel) panel.classList.remove("world-panel-open");
-          if (cropId && G.isCropUnlocked(state, cropId)) chooseSeed(cropId);
-          focusCameraOnTile(tile.id);
-          toast(`已選好${window.CROPS[cropId] ? window.CROPS[cropId].name : "訂單作物"}種子，帶你到可種植的田地。`);
-        }
-        else toast("田裡沒有空格，先收成成熟作物。");
-      };
+      if (orderGo) orderGo.onclick = () => followOrder(o.id, errand);
       const cancelTrash = el.querySelector(".trash-cancel");
       if (cancelTrash) cancelTrash.onclick = () => { clearPendingOrderTrash(o.id, true); toast("已保留訂單"); };
       const confirmTrash = el.querySelector(".trash-confirm");
@@ -2377,7 +2468,7 @@
     if (!status || !status.available) return [];
     return [
       { id: "meal", title: "先做農家麥餅", reward: "推進故事", next: "用 2 份小麥做餅：先拿經驗、第 1 章更快完成；剩下的小麥留著接小單。", selected: status.selected === "meal", tracked: status.tracked === "meal" },
-      { id: "order", title: "先接蘿拉的 4 份大單", reward: "先賺金幣", next: status.orderCompleted ? "訂單已完成，已回到主線。" : `交出 4 份小麥：馬上 +${(() => { const o = (farmState.orders || []).find((x) => x.id === "beginner_wheat_4"); return o && G.orderPayout ? G.orderPayout(farmState, o).coins : 28; })()} 金（現有 ${(farmState && farmState.coins) || 0} 金），但要再種一輪小麥才能做餅。`, selected: status.selected === "order", tracked: status.tracked === "order", disabled: status.orderCompleted },
+      { id: "order", title: "先接蘿拉的 4 份大單", reward: "先賺金幣", next: status.orderCompleted ? "訂單已完成，已回到主線。" : `交出 4 份小麥：馬上 +${(() => { const o = (farmState.orders || []).find((x) => x.id === "beginner_wheat_4"); return o && G.orderPayout ? deliveryPreview(farmState, o, now()).coins : 28; })()} 金（現有 ${(farmState && farmState.coins) || 0} 金），但要再種一輪小麥才能做餅。`, selected: status.selected === "order", tracked: status.tracked === "order", disabled: status.orderCompleted },
     ];
   }
   function earlyChoiceRoutesHtml(farmState) {
@@ -3271,6 +3362,26 @@
       const kind = lockedArea ? "locked-area" : "";
       const frame = terrainFrame(tile, prog);
       const bankSides = tile.terrain === "water" ? edgeSidesFor(tile) : [];
+      // A turn shares two full road edges. Feather the missing diagonal only, so no grid appears on straight roads.
+      if (tile.terrain === "path") {
+        const edges = edgeSidesFor(tile);
+        cell.el.dataset.verge = edges.join("");
+        const masks = [];
+        for (const side of edges) {
+          const origin = {n:"bottom",s:"top",e:"left",w:"right"}[side];
+          masks.push("linear-gradient(to "+origin+",transparent,#000 36%)");
+        }
+        for (const ns of ["n","s"]) for (const ew of ["e","w"]) {
+          if (edges.includes(ns) || edges.includes(ew)) continue;
+          if (terrainKind(G.getTileXY(state, tile.x+DIR4[ew][0], tile.y+DIR4[ns][1])) === "path") continue;
+          const corner = (ns==="n"?"top":"bottom")+" "+(ew==="e"?"right":"left");
+          masks.push("radial-gradient(circle farthest-side at "+corner+",transparent,#000 36%)");
+        }
+        cell.el.style.setProperty("--snow-verge",masks.join(",") || "none");
+      } else {
+        delete cell.el.dataset.verge;
+        cell.el.style.removeProperty("--snow-verge");
+      }
       if (bankSides.length) cls += bankSides.map((d) => " bank-" + d).join("");
       const sig = cls + "|" + kind + "|" + frame;
       if (cell.groundSig === sig) continue;
@@ -4081,6 +4192,26 @@
   // camera：跟隨玩家置中，clamp 到世界邊界（世界比視口大才平移）
   // 鏡頭動畫（180ms）結束後只重算浮動標籤位置，不再呼叫 updateCamera、不移動鏡頭。
   let cameraLabelTimer = 0;
+  // The order board is taller than its navigation tile. Keep the entire sign clear of the quest card.
+  function clearOrderBoard(camX, camY, dock, playerRect, hud, scene, vw, vh) {
+    if (!dock || !window.FarmWorld || !dock.height || mapViewMode() !== "natural") return { x: camX, y: camY };
+    const sign = worldEl.querySelector('[data-station="order_board"]');
+    if (!sign || sign.hidden || !sign.offsetWidth) return { x: camX, y: camY };
+    const x = scene.left + sign.offsetLeft + camX, y = scene.top + sign.offsetTop + camY;
+    const box = { left:x, right:x + sign.offsetWidth, top:y, bottom:y + sign.offsetHeight };
+    const hit = (a,b) => a.left < b.right + 6 && a.right > b.left - 6 && a.top < b.bottom + 6 && a.bottom > b.top - 6;
+    if (!hit(box,dock) || box.right < 0 || box.bottom < 0) return { x:camX, y:camY };
+    const shifts = [[dock.right+12-x,0],[0,dock.bottom+12-y]].sort((a,b)=>a[0]+a[1]-b[0]-b[1]);
+    const move = (r,dx,dy) => ({left:r.left+dx,right:r.right+dx,top:r.top+dy,bottom:r.bottom+dy});
+    for (const [dx,dy] of shifts) {
+      if (camX+dx>TILE*4 || camY+dy>TILE*4 || dx+dy>TILE*2.5) continue;
+      const board = move(box,dx,dy), hero = move(playerRect,dx,dy);
+      if (board.right>vw || board.bottom>vh || hero.right>vw || hero.bottom>vh) continue;
+      if (hud.some(h=>hit(board,h)||hit(hero,h))) continue;
+      return { x:camX+dx, y:camY+dy };
+    }
+    return {x:camX,y:camY};
+  }
   function updateCamera(animate) {
     if (animate && typeof setTimeout === "function") { clearTimeout(cameraLabelTimer); cameraLabelTimer = setTimeout(() => { try { syncFloatingLabels(); } catch (e) {} }, 240); }
     if (!worldEl) return;
@@ -4135,7 +4266,10 @@
       camX = worldW <= vw ? (vw - worldW) / 2 : Math.min(0, Math.max(vw - worldW, camX));
       camY = worldH <= vh ? (vh - worldH) / 2 : Math.min(0, Math.max(vh - worldH, camY));
     }
-    if (window.FarmWorld) { const hudSels = ["#questDock", ".seed-hud", "#worldMinimap", "header", ".tool-bar", ".side-tabs", "#farmDock", "#mobileControls", "#sceneActionBar", ".sun-chip", "#worldDialogue:not([hidden])"]; const hudRects = hudSels.flatMap((sel) => [...document.querySelectorAll(sel)]).filter((n) => !n.hidden && getComputedStyle(n).display !== "none" && getComputedStyle(n).visibility !== "hidden").map((n) => n.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0); const tileRectAt = (cx, cy) => ({ left: px0 - TILE / 2 + cx, right: px0 + TILE / 2 + cx, top: py0 - TILE / 2 + cy, bottom: py0 + TILE / 2 + cy }); const hitHud = (rect) => hudRects.find((h) => rect.left < h.right + 4 && rect.right > h.left - 4 && rect.top < h.bottom + 4 && rect.bottom > h.top - 4); for (let i = 0; i < 6; i++) { const rect = tileRectAt(camX, camY); const h = hitHud(rect); if (!h) break; const dxR = h.right + 8 - rect.left, dxL = h.left - 8 - rect.right, dyD = h.bottom + 8 - rect.top, dyU = h.top - 8 - rect.bottom; const opts = [{ d: Math.abs(dxR), x: dxR, y: 0 }, { d: Math.abs(dxL), x: dxL, y: 0 }, { d: Math.abs(dyD), x: 0, y: dyD }, { d: Math.abs(dyU), x: 0, y: dyU }].sort((a, b) => a.d - b.d); camX += opts[0].x; camY += opts[0].y; } const fringe2 = TILE * 4; if (mapViewMode() === "natural") { camX = Math.min(fringe2, Math.max(vw - worldW - fringe2, camX)); camY = Math.min(fringe2, Math.max(vh - worldH - fringe2, camY)); } ({ x: camX, y: camY } = r85AvoidGuideTarget(camX, camY, tileRectAt(camX, camY), hudRects, vw, vh)); } state.camera.x = camX; state.camera.y = camY;
+    if (window.FarmWorld) { const hudSels = ["#questDock", ".seed-hud", "#worldMinimap", "header", ".tool-bar", ".side-tabs", "#farmDock", "#mobileControls", "#sceneActionBar", ".sun-chip", "#worldDialogue:not([hidden])"]; const hudRects = hudSels.flatMap((sel) => [...document.querySelectorAll(sel)]).filter((n) => !n.hidden && getComputedStyle(n).display !== "none" && getComputedStyle(n).visibility !== "hidden").map((n) => n.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0); const tileRectAt = (cx, cy) => ({ left: px0 - TILE / 2 + cx, right: px0 + TILE / 2 + cx, top: py0 - TILE / 2 + cy, bottom: py0 + TILE / 2 + cy }); const hitHud = (rect) => hudRects.find((h) => rect.left < h.right + 4 && rect.right > h.left - 4 && rect.top < h.bottom + 4 && rect.bottom > h.top - 4); for (let i = 0; i < 6; i++) { const rect = tileRectAt(camX, camY); const h = hitHud(rect); if (!h) break; const dxR = h.right + 8 - rect.left, dxL = h.left - 8 - rect.right, dyD = h.bottom + 8 - rect.top, dyU = h.top - 8 - rect.bottom; const opts = [{ d: Math.abs(dxR), x: dxR, y: 0 }, { d: Math.abs(dxL), x: dxL, y: 0 }, { d: Math.abs(dyD), x: 0, y: dyD }, { d: Math.abs(dyU), x: 0, y: dyU }].sort((a, b) => a.d - b.d); camX += opts[0].x; camY += opts[0].y; } const fringe2 = TILE * 4; if (mapViewMode() === "natural") { camX = Math.min(fringe2, Math.max(vw - worldW - fringe2, camX)); camY = Math.min(fringe2, Math.max(vh - worldH - fringe2, camY)); } ({ x: camX, y: camY } = r85AvoidGuideTarget(camX, camY, tileRectAt(camX, camY), hudRects, vw, vh));
+      ({ x:camX, y:camY }=clearOrderBoard(camX,camY,questDockRect,tileRectAt(camX,camY),hudRects,sceneRect,vw,vh));
+    }
+    state.camera.x = camX; state.camera.y = camY;
     if (!animate) worldEl.style.transition = "none";
     worldEl.style.transform = "translate(" + Math.round(camX) + "px," + Math.round(camY) + "px)";
     if (!animate) { void worldEl.offsetWidth; worldEl.style.transition = ""; }
@@ -4858,7 +4992,11 @@
     if (carePopoverTileId && carePopoverTileId !== tileId) clearCarePopover();
 
     // 站點：任何工具點站點都走過去 + 播站點動作 + 觸發效果
-    if (tile.station) { if (isTouch) { spawnRing(tile.id, true); updateMap(now()); return; } useStation(tile); updateMap(now()); return; }
+    if (tile.station) {
+      // Reading orders is free. Walking up to the board must never submit or spend anything.
+      if (isTouch && tile.station !== "order_board") { spawnRing(tile.id, true); updateMap(now()); return; }
+      useStation(tile); updateMap(now()); return;
+    }
     // 多格建築/結構：走過去互動（雞舍/畜舍收集、市集賣出、農舍歇息）
     if (tile.structureId) { if (isTouch) { spawnRing(tile.id, true); updateMap(now()); return; } useStructure(tile); updateMap(now()); return; }
     // Stage 5：斷橋（走過去修橋 / 過橋）、事件點（走過去觸發）
@@ -6500,7 +6638,7 @@
       paintMap: () => { buildStaticObjects(); updateMap(now()); },
       careAnimal: careAnimalFromBubble,
     };
-    // R75：測試專用入口只留在本機開發網址（file:// 與 http://localhost、127.0.0.1）。
+    // 行動版不開啟本機開發功能。
     // 正式網址與上架包只留遊戲模組實際會用到的介面，其餘一律拿掉。
     // 沒有 location 的環境只會是離線測試用的假 DOM（瀏覽器與上架包一定有），當成本機開發。
     const loc = window.location, nativeApp = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());

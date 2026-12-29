@@ -18,7 +18,8 @@
 .player::after{content:'';position:absolute;pointer-events:none;left:50%;bottom:-3%;width:70%;height:8%;translate:calc(-50% + var(--stance-x,0px)) 0;border:1px solid #fff1b5aa;border-radius:50%;z-index:-1}
 .ob[data-kind='npc']::after,.ob[data-kind='prop']::after,.ob[data-kind='obstacle']::after,.ob[data-kind='station']::after,.ob[data-kind='structure']::after,.ob[data-kind='garden-bucket']::after,.ob[data-frame^='oak']::after,.ob[data-frame^='fruit_tree']::after{content:'';position:absolute;pointer-events:none;left:5%;bottom:-1%;width:90%;height:11%;background:radial-gradient(ellipse,#293d4699 8%,#53697950 40%,transparent 74%);z-index:-1}
 .ob[data-kind='building']{filter:saturate(.75)}
-.world-location{top:calc(var(--safe-top,0px) + 142px)!important;bottom:auto!important;left:auto!important;right:12px!important;max-width:160px;font-size:10px;pointer-events:none}
+/* 資源列換行時，沿用 syncHeaderVars 量出的底界和 12px 間距。 */
+.world-location{top:max(calc(var(--safe-top,0px) + 142px),var(--world-system-top,0px))!important;bottom:auto!important;left:auto!important;right:12px!important;max-width:160px;font-size:10px;pointer-events:none}
 .qmarker{animation:none!important;opacity:.8}
 .qmarker[data-npc]{margin-left:calc(var(--tile-size,72px) * .65)}
 .qmarker .qdot{width:9px;height:9px}

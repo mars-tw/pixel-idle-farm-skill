@@ -1756,7 +1756,7 @@
       if (node.style.left !== left) node.style.left = left;
       if (node.style.top !== top) node.style.top = top;
       if (node.style.zIndex !== z) node.style.zIndex = z;
-      const span = node.querySelector("span"), short = String(node.getAttribute("aria-label") || "").split("，")[0];
+      const span = node.querySelector("span"), short = String(window.PlayLocale?.original(node,"aria-label") || node.getAttribute("aria-label") || "").split("，")[0];
       if (span && short && span.textContent !== short) span.textContent = short;
       node.dataset.r80cMoved = "1";
     });

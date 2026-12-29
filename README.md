@@ -6,7 +6,19 @@
 
 ## 下載
 
-[App Store](https://apps.apple.com/tw/app/id6819987687)　[Android 安裝檔（APK）](https://github.com/mars-tw/pixel-idle-farm-skill/releases/download/v1.3.0/pixel-idle-farm-skill-1.3.0.apk)
+[App Store](https://apps.apple.com/app/id6819987687)　[Android 安裝檔（APK）](https://github.com/mars-tw/pixel-idle-farm-skill/releases/download/v1.3.1/pixel-idle-farm-skill-1.3.1.apk)
+
+## 庫存夠不夠？交貨前先算給你看
+
+兩張訂單都要小麥，先交哪一張？點開告示牌，就能看庫存、交貨後剩多少，這一趟又能賺多少。
+
+市集可以比較不同份量的價格。平板上資源列換行時，下方地名也會跟著移動。
+
+第一次開啟會跟著手機語言顯示。到遊戲設定，可以切換繁體中文、英文、日文、韓文或簡體中文。
+
+以上是 Android 開源版 1.3.1 的更新。iPhone 請以 App Store 頁面顯示的版本為準。
+
+Android 下載檔使用開發簽章。如果手機提示簽章不符，請保留原 App，先備份進度。
 
 ## 遊戲畫面
 

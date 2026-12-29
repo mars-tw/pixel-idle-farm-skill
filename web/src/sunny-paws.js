@@ -245,7 +245,7 @@ const markup=`<div class="shell">
 
 function mountPaws(root,adapter){
 const $=id=>root.getElementById(id);
-let en=(localStorage.getItem('paws.lang')||'zh')==='en';
+let en=window.PlayLocale ? window.PlayLocale.lang==='en' : (localStorage.getItem('paws.lang')||'zh')==='en';
 let data, busy=false, notice, glad;
 const T=(zh,eng)=>en?eng:zh;
 const words={
@@ -323,7 +323,8 @@ function showPet(happy){
   if(happy&&!full)glad=setTimeout(()=>showPet(false),1400);
 }
 function paint(){
-  root.host.lang=en?'en':'zh-Hant';
+  root.host.lang=window.PlayLocale?.lang || (en?'en':'zh-Hant');
+  if(window.PlayLocale)$('lang').style.display='none';
   for(const e of root.querySelectorAll('[data-t]'))e.textContent=w(e.dataset.t);
   $('lang').textContent=T('EN','中文');
   $('lang').ariaLabel=T('Switch to English','換成中文');
@@ -404,7 +405,9 @@ function showPaws(trigger) {
   shadow.innerHTML='<style>'+styles+'</style><dialog id="paws-window" aria-label="動物救援隊">'+markup+'</dialog>';
   const win=shadow.getElementById('paws-window');
   const leave=()=>win.close();
+  const unwatch=window.PlayLocale?.watch(shadow);
   win.onclose=()=>{
+    unwatch?.();
     frame.remove();
     if(trigger.closest('#worldModal'))window.__farm.closeModal('worldModal');
     else document.querySelector('.side-panel')?.classList.remove('world-panel-open');

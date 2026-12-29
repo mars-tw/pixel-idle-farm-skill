@@ -271,7 +271,7 @@
       if(top.dispatchEvent(ask)&&top.open)top.close();
       return true;
     }
-    const closers='[data-r76b-close],.r72b-close,.r80a-facility-close,.world-modal-close,.world-close,.build-close,.settings-close,[aria-label^="關閉"],[aria-label^="離開"]';
+    const closers='[data-r76b-close],.r72b-close,.r80a-facility-close,.world-modal-close,.world-close,.build-close,.settings-close,[aria-label^="關閉"],[aria-label^="離開"],[data-ui-dismiss]';
     const open='[role=dialog]:not(.modal),.modal.show,.side-panel.world-panel-open,#farmMenu:not([hidden]),#buildWheel:not([hidden])';
     const layers=[...doc.querySelectorAll(open)].filter(seen);
     const layer=layers.at(-1);

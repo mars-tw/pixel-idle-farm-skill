@@ -1,0 +1,112 @@
+[data-play-language]{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:4px 0;font:inherit}
+[data-play-language] select{min-width:132px;max-width:68%;height:44px;padding:0 8px;font:inherit;font-size:15px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px}
+[data-play-language] option{background:#fff;color:#142035}
+html:is(:lang(en),:lang(ja),:lang(ko)) button{word-break:normal;overflow-wrap:anywhere;letter-spacing:normal}
+html:lang(ko) :is(button,p,small){word-break:keep-all}
+html:not(:lang(zh-Hant)) .title .farm-logo{display:none}
+html:not(:lang(zh-Hant)) .title::after{content:attr(data-short-brand);font-weight:900;font-size:clamp(15px,3vw,21px);color:#76401b;text-shadow:0 1px #fff1c1}
+html:lang(en) #farmDock button{font-size:11px;line-height:1.1;padding-inline:3px;white-space:normal}
+html:lang(en) #stoveWelcome{max-height:82vh;overflow:auto}
+html:lang(en) #stoveScene button,html:lang(ko) #stoveScene button{line-height:1.2;font-size:13px;white-space:normal}
+html:lang(en) #questDock{line-height:1.26}
+html:not(:lang(zh)) #settingsList label{white-space:normal}
+html:not(:lang(zh)) .o-wants .w{min-width:0;line-height:1.4}
+/* The secondary tools stay in Life even after the accessibility name changes. */
+#farmDock .tool:is([data-farm-tool-id="clear"],[data-farm-tool-id="inspect"]){display:none!important}
+html:not(:lang(zh)) .setting-toggle[data-enabled="true"]::before{left:calc(100% - 26px)}
+html:not(:lang(zh)) .setting-toggle[data-enabled="true"]::after{left:8px;right:auto}
+html:not(:lang(zh)) .setting-toggle[data-enabled]::before{top:calc(50% - 11px)}
+html:lang(en) #questDock button{padding-inline:4px;font-size:12px}
+/* Localized captions on generated controls */
+html:lang(en) #dailyModal[data-story='true'] .heirloom-paper::before{content:"Basket journal"!important}
+html:lang(ja) #dailyModal[data-story='true'] .heirloom-paper::before{content:"かごの手記"!important}
+html:lang(ko) #dailyModal[data-story='true'] .heirloom-paper::before{content:"바구니 일지"!important}
+html:lang(zh-Hans) #dailyModal[data-story='true'] .heirloom-paper::before{content:"篮底的手记"!important}
+html:lang(en) .pond-help[open] summary::after{content:"(Less)"!important}
+html:lang(ja) .pond-help[open] summary::after{content:"（閉じる）"!important}
+html:lang(ko) .pond-help[open] summary::after{content:"(접기)"!important}
+html:lang(zh-Hans) .pond-help[open] summary::after{content:"（收起）"!important}
+html:lang(en) .serving-foods button[aria-pressed='true']::after{content:"Selected"!important}
+html:lang(ja) .serving-foods button[aria-pressed='true']::after{content:"選択中"!important}
+html:lang(ko) .serving-foods button[aria-pressed='true']::after{content:"선택됨"!important}
+html:lang(zh-Hans) .serving-foods button[aria-pressed='true']::after{content:"已选"!important}
+html:lang(en) .pond-stage[data-blind='true'][data-result='late']::after{content:"Too late · Ripples gone"!important}
+html:lang(ja) .pond-stage[data-blind='true'][data-result='late']::after{content:"遅かった・波紋が消えた"!important}
+html:lang(ko) .pond-stage[data-blind='true'][data-result='late']::after{content:"놓쳤어요 · 잔물결이 사라져요"!important}
+html:lang(zh-Hans) .pond-stage[data-blind='true'][data-result='late']::after{content:"错过了・水纹散开"!important}
+html:lang(en) .delivery-goal::after{content:"Deliver here"!important}
+html:lang(ja) .delivery-goal::after{content:"ここで渡す"!important}
+html:lang(ko) .delivery-goal::after{content:"여기서 전달"!important}
+html:lang(zh-Hans) .delivery-goal::after{content:"站这里交篮"!important}
+html:lang(en) .carry-label[data-anchor='edge']::after{content:"Follow the arrow"!important}
+html:lang(ja) .carry-label[data-anchor='edge']::after{content:"矢印の方へ"!important}
+html:lang(ko) .carry-label[data-anchor='edge']::after{content:"화살표를 따라가세요"!important}
+html:lang(zh-Hans) .carry-label[data-anchor='edge']::after{content:"箭头：先走这个方向"!important}
+html:lang(en) .carry-label[data-r21-station-cue='true']::before{content:"Follow the path"!important}
+html:lang(ja) .carry-label[data-r21-station-cue='true']::before{content:"道に沿って届ける"!important}
+html:lang(ko) .carry-label[data-r21-station-cue='true']::before{content:"길을 따라 전달"!important}
+html:lang(zh-Hans) .carry-label[data-r21-station-cue='true']::before{content:"沿路线走近交篮"!important}
+html:lang(en) .setting-toggle[data-enabled="true"]::after{content:"On"!important}
+html:lang(ja) .setting-toggle[data-enabled="true"]::after{content:"オン"!important}
+html:lang(ko) .setting-toggle[data-enabled="true"]::after{content:"켜기"!important}
+html:lang(zh-Hans) .setting-toggle[data-enabled="true"]::after{content:"开"!important}
+html:lang(en) .setting-toggle[data-enabled="false"]::after{content:"Off"!important}
+html:lang(ja) .setting-toggle[data-enabled="false"]::after{content:"オフ"!important}
+html:lang(ko) .setting-toggle[data-enabled="false"]::after{content:"끄기"!important}
+html:lang(zh-Hans) .setting-toggle[data-enabled="false"]::after{content:"关"!important}
+html:lang(en) .gtile.next-plot::after{content:"Next"!important}
+html:lang(ja) .gtile.next-plot::after{content:"次"!important}
+html:lang(ko) .gtile.next-plot::after{content:"다음"!important}
+html:lang(zh-Hans) .gtile.next-plot::after{content:"下一格"!important}
+html:lang(en) #questDock .world-objective-routes .route[data-first-choice="meal"] b::before{content:"Story ·"!important}
+html:lang(ja) #questDock .world-objective-routes .route[data-first-choice="meal"] b::before{content:"物語｜"!important}
+html:lang(ko) #questDock .world-objective-routes .route[data-first-choice="meal"] b::before{content:"이야기 ·"!important}
+html:lang(zh-Hans) #questDock .world-objective-routes .route[data-first-choice="meal"] b::before{content:"主线｜"!important}
+html:lang(en) #questDock .world-objective-routes .route[data-first-choice="order"] b::before{content:"Market ·"!important}
+html:lang(ja) #questDock .world-objective-routes .route[data-first-choice="order"] b::before{content:"市場｜"!important}
+html:lang(ko) #questDock .world-objective-routes .route[data-first-choice="order"] b::before{content:"시장 ·"!important}
+html:lang(zh-Hans) #questDock .world-objective-routes .route[data-first-choice="order"] b::before{content:"市集｜"!important}
+html:lang(en) #questDock .world-objective-routes .route::after{content:"Follow"!important}
+html:lang(ja) #questDock .world-objective-routes .route::after{content:"選ぶ"!important}
+html:lang(ko) #questDock .world-objective-routes .route::after{content:"선택"!important}
+html:lang(zh-Hans) #questDock .world-objective-routes .route::after{content:"选这条"!important}
+html:lang(en) #questDock .world-objective-routes .route.tracked::after{content:"Tracking"!important}
+html:lang(ja) #questDock .world-objective-routes .route.tracked::after{content:"追跡中"!important}
+html:lang(ko) #questDock .world-objective-routes .route.tracked::after{content:"추적 중"!important}
+html:lang(zh-Hans) #questDock .world-objective-routes .route.tracked::after{content:"追踪中"!important}
+html:lang(en) .r77a-refract-ghost::after{content:"Aim light here"!important}
+html:lang(ja) .r77a-refract-ghost::after{content:"光をここへ"!important}
+html:lang(ko) .r77a-refract-ghost::after{content:"빛을 이곳으로"!important}
+html:lang(zh-Hans) .r77a-refract-ghost::after{content:"把光折到这里"!important}
+html:lang(en) .farm-gathering::after{content:"Tap to read"!important}
+html:lang(ja) .farm-gathering::after{content:"タップで手記を読む"!important}
+html:lang(ko) .farm-gathering::after{content:"눌러 일지 보기"!important}
+html:lang(zh-Hans) .farm-gathering::after{content:"点桌子・翻聚餐手记"!important}
+html:lang(en) #r76cStampCard .r85b-fold-toggle::before{content:"Help"!important}
+html:lang(ja) #r76cStampCard .r85b-fold-toggle::before{content:"ヘルプ"!important}
+html:lang(ko) #r76cStampCard .r85b-fold-toggle::before{content:"도움말"!important}
+html:lang(zh-Hans) #r76cStampCard .r85b-fold-toggle::before{content:"说明"!important}
+html:lang(en) #r76cStampCard.r85b-open .r85b-fold-toggle::before{content:"Collapse"!important}
+html:lang(ja) #r76cStampCard.r85b-open .r85b-fold-toggle::before{content:"閉じる"!important}
+html:lang(ko) #r76cStampCard.r85b-open .r85b-fold-toggle::before{content:"접기"!important}
+html:lang(zh-Hans) #r76cStampCard.r85b-open .r85b-fold-toggle::before{content:"收起"!important}
+html:lang(en) .pond-stage[data-reel='active']::after{content:"Bite! Reel in"!important}
+html:lang(ja) .pond-stage[data-reel='active']::after{content:"今だ！釣り上げて"!important}
+html:lang(ko) .pond-stage[data-reel='active']::after{content:"물었어요! 낚아채세요"!important}
+html:lang(zh-Hans) .pond-stage[data-reel='active']::after{content:"咬稳了・提竿"!important}
+html:lang(en) #settingsModal summary::after{content:"More"!important}
+html:lang(ja) #settingsModal summary::after{content:"開く"!important}
+html:lang(ko) #settingsModal summary::after{content:"더 보기"!important}
+html:lang(zh-Hans) #settingsModal summary::after{content:"展开"!important}
+html:lang(en) #settingsModal details[open] > summary::after{content:"Collapse"!important}
+html:lang(ja) #settingsModal details[open] > summary::after{content:"閉じる"!important}
+html:lang(ko) #settingsModal details[open] > summary::after{content:"접기"!important}
+html:lang(zh-Hans) #settingsModal details[open] > summary::after{content:"收起"!important}
+html:lang(en) #visitU3 .vu-album summary::after{content:"More"!important}
+html:lang(ja) #visitU3 .vu-album summary::after{content:"開く"!important}
+html:lang(ko) #visitU3 .vu-album summary::after{content:"더 보기"!important}
+html:lang(zh-Hans) #visitU3 .vu-album summary::after{content:"展开"!important}
+html:lang(en) #visitU3 .vu-album[open] summary::after{content:"Collapse"!important}
+html:lang(ja) #visitU3 .vu-album[open] summary::after{content:"閉じる"!important}
+html:lang(ko) #visitU3 .vu-album[open] summary::after{content:"접기"!important}
+html:lang(zh-Hans) #visitU3 .vu-album[open] summary::after{content:"收起"!important}

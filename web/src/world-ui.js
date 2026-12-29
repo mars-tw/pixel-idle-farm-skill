@@ -1360,12 +1360,35 @@
   }
   function paintR66WorldEvent(s, size, world, now) {
     world.querySelectorAll(".r66a-world-event").forEach((node) => node.remove());
+    world.querySelectorAll("[data-event-shift]").forEach(plate => {
+      plate.style.removeProperty("translate"); delete plate.dataset.eventShift;
+    });
     const active = A.worldEventObject ? A.worldEventObject(s, now) : null; if (!active) return;
     const tile = window.getTileById(s, active.tileId); if (!tile) return;
     const button = document.createElement("button"); button.type = "button"; button.className = "r66a-world-event"; button.dataset.r66aWorldEvent = active.id; button.dataset.tileId = active.tileId;
     button.innerHTML = `<span aria-hidden="true">${ico(active.id === "crow_steal" ? "crow" : "chick")}</span><b>${esc(active.label)}</b>`; button.setAttribute("aria-label", `${active.label}，點一下處理`); button.style.cssText = `left:${(tile.x + .5) * size}px;top:${(tile.y + .3) * size}px;z-index:${Math.round((tile.y + 1) * size)};`;
     button.onclick = (event) => { event.stopPropagation(); const live = A.worldEventObject(s, Date.now()); if (!live) { notify("這件小事已經結束了。"); refresh(s); return; } const panel = modal(live.name, `<p>${esc(live.dialogue)}</p><p class="project-desc">剩 ${Math.max(1, Math.ceil(live.remainingMs / 1000))} 秒</p><div class="r66a-event-options">${live.options.map((option) => `<button type="button" data-r66a-event-choice="${esc(option.id)}" ${option.available ? "" : "disabled"}>${esc(option.label)}<small>${esc(option.available ? option.resultText : option.unavailableReason)}</small></button>`).join("")}</div>`); panel.querySelectorAll("[data-r66a-event-choice]").forEach((choice) => { choice.onclick = () => { const result = A.resolveRandomEvent(s, choice.dataset.r66aEventChoice, Date.now()); notify(result.message); if (result.ok && farm() && farm().safeSaveNow) farm().safeSaveNow(); farm().closeModal("worldModal"); refresh(s); }; }); }; /* 要用 closeModal：直接把視窗拿掉，後面的農場會一直鎖著，什麼都按不了 */
     world.appendChild(button);
+    // Event badges mount after NPCs. Offset only their names, keeping both tap targets on the original tile.
+    const badge = button.getBoundingClientRect();
+    const plates = [...world.querySelectorAll(".npc-nameplate,.npc-footname")];
+    const overlap = (a,b) => a.left < b.right+4 && a.right > b.left-4 && a.top < b.bottom+4 && a.bottom > b.top-4;
+    const scale = world.offsetWidth ? world.getBoundingClientRect().width/world.offsetWidth : 1;
+    for (const plate of plates) {
+      const rect = plate.getBoundingClientRect();
+      if (!rect.width || !overlap(rect,badge)) continue;
+      const sides = [[badge.right+8-rect.left,0],[badge.left-8-rect.right,0]];
+      const above = [0,badge.top-8-rect.bottom];
+      const shifts = plate.classList.contains("npc-footname") ? [...sides,above] : [above,...sides];
+      for (const [dx,dy] of shifts) {
+        const target={left:rect.left+dx,right:rect.right+dx,top:rect.top+dy,bottom:rect.bottom+dy};
+        if (target.left<0 || target.right>innerWidth || target.top<0 || target.bottom>innerHeight) continue;
+        if (plates.some(other=>other!==plate && overlap(target,other.getBoundingClientRect()))) continue;
+        plate.style.translate = Math.round(dx/(scale||1))+"px "+Math.round(dy/(scale||1))+"px";
+        plate.dataset.eventShift="1";
+        break;
+      }
+    }
   }
   function paintFringe(s, size, world) {
     const sig = `${size}|${s.map.width}|${s.map.height}`;

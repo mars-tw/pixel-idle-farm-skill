@@ -816,7 +816,7 @@
         const farm = root.__farm;
         const state = farm && typeof farm.state === "function" ? farm.state() : null;
         const judging = state && state.adventure && state.adventure.r61 && state.adventure.r61.festival && state.adventure.r61.festival.judging;
-        if (!body || !title || title.textContent !== "作物評比結果" || !judging) return;
+        if (!body || !title || (window.PlayLocale?.sourceText(title) || title.textContent) !== "作物評比結果" || !judging) return;
         const view = judgingSummary(judging);
         const escHtml = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
         const stars = view.stars + " 顆星";

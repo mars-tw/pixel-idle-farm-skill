@@ -42,7 +42,7 @@
       document.addEventListener("click", e => {
         const button = e.target.closest?.("button");
         if (!button || button.disabled || button.dataset.settingKey || button.hasAttribute("data-stove")) return;
-        const label = button.getAttribute("aria-label") || button.textContent.trim();
+        const label = window.PlayLocale?.original(button,"aria-label") || button.getAttribute("aria-label") || window.PlayLocale?.sourceText(button)?.trim() || button.textContent.trim();
         if (/^(返回|關閉|取消|回到|離開|收起|先不要|×)/.test(label)) this.play("ui_back");
         else if (/^(確定|確認|出發|開始|好，|就這樣)/.test(label)) this.play("ui_confirm");
         else this.play("ui_tap", { db: -5 });

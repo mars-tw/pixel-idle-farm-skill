@@ -1224,6 +1224,9 @@ body:has(#worldDialogue:not([hidden])) #mobileControls { visibility: visible; }
 <link rel="stylesheet" href="src/visits-u3.css?v=content-r96-20261227-1">
 <link rel="stylesheet" href="src/skills-u3.css?v=content-r96-20261227-1">
 <link rel="stylesheet" href="src/year-u3.css?v=content-r96-20261227-1">
+<link rel="stylesheet" href="src/i18n.css?v=content-r96-20261227-1">
+<script src="src/locale-data.js?v=content-r96-20261227-1"></script>
+<script src="src/i18n.js?v=content-r96-20261227-1"></script>
 <style id="mars-native-farm-safearea">
 @media (max-width: 859px), (any-pointer: coarse) and (max-height: 500px) {
   .toolbar { top: calc(12px + env(safe-area-inset-top, 0px)) !important; right: max(12px, env(safe-area-inset-right, 0px)) !important; }
@@ -1395,6 +1398,7 @@ body:has(#worldDialogue:not([hidden])) #mobileControls { visibility: visible; }
   <div class="modal-card settings-card">
     <h2 id="settingsTitle"><span class="ui-icon i-system-settings" aria-hidden="true"></span>設定</h2>
     <button class="settings-close" id="settingsClose" type="button" data-audit="settings-close" aria-label="關閉設定">×</button>
+    <label data-play-language translate="no"><span>語言</span><select aria-label="語言"></select></label>
     <div class="settings-list modal-body" id="settingsList"></div>
     <button class="btn" id="settingsOk">完成</button>
   </div>

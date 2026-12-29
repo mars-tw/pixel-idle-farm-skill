@@ -60,7 +60,14 @@ body:has(.modal.show,dialog[open],.world-panel-open,#farmMenu:not([hidden]),#wor
 html[data-season="夏"] body .wrap #mapWorld::before{background-image:url(../assets/generated/u3/summer.webp)!important}
 html[data-season="秋"] body .wrap #mapWorld::before{background-image:url(../assets/generated/u3/autumn.webp)!important}
 html[data-season="冬"] body .wrap #mapWorld::before{background-image:url(../assets/generated/u3/winter.webp)!important}
-html[data-season="冬"] body .wrap #groundLayer .gtile.path{opacity:.19;filter:saturate(.56)}
+/* Fade the painted road out into the snow, retaining continuous coverage across connected cells. */
+html[data-season="冬"] body .wrap #groundLayer .gtile.path{
+  opacity:.16;filter:saturate(.56);
+  -webkit-mask-image:var(--snow-verge,none);
+  -webkit-mask-composite:source-in;
+  mask-image:var(--snow-verge,none);
+  mask-composite:intersect;
+}
 @media(min-width:760px) and (min-height:700px){
   html body #worldModal.show:has(#yearBook) .modal-card{width:min(87vw,675px)!important;padding:18px 24px}
   html body #yearBook,html body #yearBook button{font-size:18px}
@@ -86,3 +93,8 @@ html #mapScene[data-weather="windy"] #groundLayer::after{display:none!important}
 html #mapScene #weatherLayer.windy::after{background:url(../assets/generated/r89/canopy-shadow.png) center/cover;opacity:.18;mix-blend-mode:multiply}
 html #mapScene #weatherLayer.sunny::after{background:url(../assets/generated/r89/sunshaft-384.png) top right/auto 80% no-repeat;opacity:.18;animation:none}
 html body #farmMenu[data-life=yard] #sideTabs,html body #farmMenu[data-life=tools] #sideTabs{display:none!important}
+
+#orders .order-balance,#orders .delivery-result{color:#285637;font-weight:700;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+#orders .order-balance{margin-top:3px;font-size:14px}
+#orders .delivery-result{padding:8px 10px;background:#eef4d8;border:1px solid #65936d;border-radius:9px;margin:4px 0 8px}
+#orders button.ful{min-height:44px}
