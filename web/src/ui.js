@@ -772,7 +772,7 @@
         <div><div>Lv ${state.level}</div><div class="xp-track"><div class="xp-fill" style="width:${xpPct}%"></div></div></div>
         <span class="sub">${nextXp != null ? xpInLv + "/" + xpNeed : "MAX"}</span>
       </div>
-      <div class="res storage" title="背包：${used} 份／${cap} 份" aria-label="背包 ${used} 份，容量 ${cap}${used > cap ? '，待整理 ' + (used - cap) + ' 份' : ''}">${uiIcon("system_storage")}<span class="res-name">背包</span> ${Math.min(used, cap)}<span class="sub">/${cap}${used > cap ? '・另存 ' + (used - cap) + ' 份待整理' : ''}</span></div>
+      <div class="res storage" title="倉庫：${used} 份／${cap} 份" aria-label="倉庫 ${used} 份，容量 ${cap}${used > cap ? '，待整理 ' + (used - cap) + ' 份' : ''}">${uiIcon("system_storage")}<span class="res-name">倉庫</span> ${Math.min(used, cap)}<span class="sub">/${cap}${used > cap ? '・另存 ' + (used - cap) + ' 份待整理' : ''}</span></div>
       ${weatherUnlocked ? `<div class="res weather" title="${w.name}"><span class="ic">${px(w.icon)}</span><span class="sub">${w.name}</span></div>` : ""}
       <div class="res season" title="${seasonText}" aria-label="${seasonText}"><span class="ic">${px(season.icon)}</span><span class="sub season-chip"><span class="r76-season-full">${seasonText}</span><span class="r76-season-short" aria-hidden="true">${seasonShort}</span></span></div>
       ${window.FarmSunplay && window.FarmSunplay.jarChipHtml ? window.FarmSunplay.jarChipHtml(state) : ""}
@@ -4267,14 +4267,64 @@
       camY = worldH <= vh ? (vh - worldH) / 2 : Math.min(0, Math.max(vh - worldH, camY));
     }
     if (window.FarmWorld) { const hudSels = ["#questDock", ".seed-hud", "#worldMinimap", "header", ".tool-bar", ".side-tabs", "#farmDock", "#mobileControls", "#sceneActionBar", ".sun-chip", "#worldDialogue:not([hidden])"]; const hudRects = hudSels.flatMap((sel) => [...document.querySelectorAll(sel)]).filter((n) => !n.hidden && getComputedStyle(n).display !== "none" && getComputedStyle(n).visibility !== "hidden").map((n) => n.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0); const tileRectAt = (cx, cy) => ({ left: px0 - TILE / 2 + cx, right: px0 + TILE / 2 + cx, top: py0 - TILE / 2 + cy, bottom: py0 + TILE / 2 + cy }); const hitHud = (rect) => hudRects.find((h) => rect.left < h.right + 4 && rect.right > h.left - 4 && rect.top < h.bottom + 4 && rect.bottom > h.top - 4); for (let i = 0; i < 6; i++) { const rect = tileRectAt(camX, camY); const h = hitHud(rect); if (!h) break; const dxR = h.right + 8 - rect.left, dxL = h.left - 8 - rect.right, dyD = h.bottom + 8 - rect.top, dyU = h.top - 8 - rect.bottom; const opts = [{ d: Math.abs(dxR), x: dxR, y: 0 }, { d: Math.abs(dxL), x: dxL, y: 0 }, { d: Math.abs(dyD), x: 0, y: dyD }, { d: Math.abs(dyU), x: 0, y: dyU }].sort((a, b) => a.d - b.d); camX += opts[0].x; camY += opts[0].y; } const fringe2 = TILE * 4; if (mapViewMode() === "natural") { camX = Math.min(fringe2, Math.max(vw - worldW - fringe2, camX)); camY = Math.min(fringe2, Math.max(vh - worldH - fringe2, camY)); } ({ x: camX, y: camY } = r85AvoidGuideTarget(camX, camY, tileRectAt(camX, camY), hudRects, vw, vh));
-      ({ x:camX, y:camY }=clearOrderBoard(camX,camY,questDockRect,tileRectAt(camX,camY),hudRects,sceneRect,vw,vh));
+      // 直式手機也有任務卡。只避開畫面上實際可見的卡片，不讓隱藏的新手卡影響鏡頭。
+      const orderDock = $("questDock");
+      const signDock = orderDock && !orderDock.hidden && getComputedStyle(orderDock).visibility === "visible"
+        ? orderDock.getBoundingClientRect() : null;
+      ({ x:camX, y:camY }=clearOrderBoard(camX,camY,signDock,tileRectAt(camX,camY),hudRects,sceneRect,vw,vh));
     }
     state.camera.x = camX; state.camera.y = camY;
     if (!animate) worldEl.style.transition = "none";
     worldEl.style.transform = "translate(" + Math.round(camX) + "px," + Math.round(camY) + "px)";
     if (!animate) { void worldEl.offsetWidth; worldEl.style.transition = ""; }
     window.ContentR6?.fitMapLabels(); syncFloatingLabels(); } function syncFloatingLabels() { try { keepTreasureReachable(); const hud2 = ["#questDock", ".seed-hud", "#worldMinimap", "header", ".tool-bar", ".sun-chip"].flatMap((sel) => [...document.querySelectorAll(sel)]).filter((n) => !n.hidden && getComputedStyle(n).display !== "none" && getComputedStyle(n).visibility !== "hidden").map((n) => n.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0); const worldScale = worldEl.offsetWidth ? worldEl.getBoundingClientRect().width / worldEl.offsetWidth : 1; worldEl.querySelectorAll(".ob-bar, .ob-dot-ready-crop, .tile-state-label").forEach((lab) => { let r = lab.getBoundingClientRect(); if (lab.classList.contains("tile-state-label")) { /* R75：標籤多了光性說明變高，鏡頭停好後原位仍撞到任務卡等 HUD 時也改掛田格下方（下方同樣被擋就維持原樣；鏡頭還在移動時不判斷，等 240ms 後那次同步）。 */ const hitsHud = (b) => hud2.some((h) => b.left < h.right && b.right > h.left && b.top < h.bottom && b.bottom > h.top); const downTop = r.bottom + (TILE + 12) * worldScale; const downFree = !hitsHud({ left: r.left, right: r.right, top: downTop, bottom: downTop + r.height }) && downTop + r.height <= window.innerHeight - 4; let camMoving = false; try { const tm = /translate\((-?[\d.]+)px,\s*(-?[\d.]+)px\)/.exec(worldEl.style.transform || ""); const cm = tm ? new DOMMatrixReadOnly(getComputedStyle(worldEl).transform) : null; camMoving = !!cm && (Math.abs(cm.m41 - Number(tm[1])) > 0.5 || Math.abs(cm.m42 - Number(tm[2])) > 0.5); } catch (e) { camMoving = false; } if (lab.dataset.labelBelow !== "true" && (r.top < 4 || (!camMoving && hitsHud(r) && downFree)) && Number.isFinite(parseFloat(lab.style.top))) { lab.dataset.labelBelow = "true"; lab.dataset.labelTop = lab.style.top; lab.classList.add("tile-state-label-below"); lab.style.top = (parseFloat(lab.style.top) + TILE + 12) + "px"; let r2 = lab.getBoundingClientRect(); let need = 4; for (const hd of hud2) { if (r2.left < hd.right && r2.right > hd.left && r2.top < hd.bottom && r2.bottom > hd.top) need = Math.max(need, hd.bottom + 4); } let shift = TILE + 12; if (r2.top < need) { const dy = (need - r2.top) / (worldScale || 1); lab.style.top = (parseFloat(lab.style.top) + dy) + "px"; shift += dy; } lab.dataset.labelShift = String(shift); } else if (lab.dataset.labelBelow === "true") { const upBottom = r.top - (parseFloat(lab.dataset.labelShift) || (TILE + 12)) * worldScale; if (upBottom - r.height >= 4 && !hitsHud({ left: r.left, right: r.right, top: upBottom - r.height, bottom: upBottom })) { lab.classList.remove("tile-state-label-below"); if (lab.dataset.labelTop) lab.style.top = lab.dataset.labelTop; delete lab.dataset.labelBelow; delete lab.dataset.labelTop; delete lab.dataset.labelShift; } else { let need = 4; for (const hd of hud2) { if (r.left < hd.right && r.right > hd.left && r.top < hd.bottom && r.bottom > hd.top) need = Math.max(need, hd.bottom + 4); } if (r.top < need && Number.isFinite(parseFloat(lab.style.top))) { const dy = (need - r.top) / (worldScale || 1); lab.style.top = (parseFloat(lab.style.top) + dy) + "px"; lab.dataset.labelShift = String((parseFloat(lab.dataset.labelShift) || (TILE + 12)) + dy); } } } /* R77A：改掛田格下方時若蓋到田格動作列（折光、澆水鈕），整張標籤往左或往右移到動作列旁邊（不出畫面、不撞 HUD；兩邊都放不下就維持原位）；標籤回到上方或重畫時移回原位。 */ if (lab.dataset.labelBelow === "true" && Number.isFinite(parseFloat(lab.style.left))) { const baseLeft = lab.dataset.labelLeft != null ? parseFloat(lab.dataset.labelLeft) : parseFloat(lab.style.left); const cur = lab.getBoundingClientRect(), off = (parseFloat(lab.style.left) - baseLeft) * (worldScale || 1); const base = { left: cur.left - off, right: cur.right - off, top: cur.top, bottom: cur.bottom }; const sab = document.getElementById("sceneActionBar"), sabRect = sab && !sab.hidden ? sab.getBoundingClientRect() : null; let dx = 0; if (sabRect && sabRect.width > 0 && base.left < sabRect.right && base.right > sabRect.left && base.top < sabRect.bottom && base.bottom > sabRect.top) { const side = [sabRect.right + 6 - base.left, sabRect.left - 6 - base.right].filter((d) => base.left + d >= 4 && base.right + d <= window.innerWidth - 4 && !hitsHud({ left: base.left + d, right: base.right + d, top: base.top, bottom: base.bottom })).sort((a, b) => Math.abs(a) - Math.abs(b)); if (side.length) dx = side[0]; } if (dx) { lab.dataset.labelLeft = String(baseLeft); lab.style.left = (baseLeft + dx / (worldScale || 1)) + "px"; } else if (lab.dataset.labelLeft != null) { lab.style.left = baseLeft + "px"; delete lab.dataset.labelLeft; } } else if (lab.dataset.labelLeft != null) { lab.style.left = lab.dataset.labelLeft + "px"; delete lab.dataset.labelLeft; } r = lab.getBoundingClientRect(); } const hit = hud2.some((h) => r.left < h.right && r.right > h.left && r.top < h.bottom && r.bottom > h.top); lab.style.visibility = hit ? "hidden" : ""; lab.dataset.hudHidden = hit ? "true" : "false"; }); } catch (e) {}
+    queueMapNameFit();
   }
+  // 既有鏡頭更新及停穩回呼共用。等本輪語言替換完才量字寬，避免用中文寬度判斷英文字。
+  let mapNameFitPending = false;
+  function queueMapNameFit() {
+    if (mapNameFitPending || !worldEl) return;
+    mapNameFitPending = true;
+    Promise.resolve().then(() => {
+      mapNameFitPending = false;
+      const scene = $("mapScene");
+      if (!scene || !worldEl || !worldEl.offsetWidth) return;
+      const view = scene.getBoundingClientRect();
+      const viewX = view.left + scene.clientLeft, viewY = view.top + scene.clientTop;
+      const left = Math.max(0, viewX), right = Math.min(innerWidth, viewX + scene.clientWidth);
+      const top = Math.max(0, viewY), bottom = Math.min(innerHeight, viewY + scene.clientHeight);
+      const world = worldEl.getBoundingClientRect();
+      const scale = world.width / worldEl.offsetWidth || 1;
+      // 鏡頭平移前先收起將被截斷的字，停穩後再以實際位置恢復，不逐幀量測。
+      const target = /^translate\((-?\d+)px,\s*(-?\d+)px\)$/.exec(worldEl.style.transform);
+      const panX = target ? viewX + Number(target[1]) - world.left : 0;
+      const panY = target ? viewY + Number(target[2]) - world.top : 0;
+      const changes = [];
+      // 只調整不接收點擊的文字，保留人物、任務標記、方向箭頭和設施按鈕。
+      for (const label of worldEl.querySelectorAll(".npc-nameplate,.npc-footname,.world-site-label")) {
+        const box = label.getBoundingClientRect();
+        if (!box.width) continue;
+        // 任務名牌是相對定位，其他名牌是絕對定位。扣回上次補償，保留避讓人物的原位。
+        const prop = label.parentElement.classList.contains("qmarker") ? "left" : "marginLeft";
+        const x = box.left - (parseFloat(label.style[prop]) || 0) * scale;
+        const center = x + box.width / 2;
+        const leaving = (Math.abs(panX) > 1 && (x + panX < left || x + box.width + panX > right))
+          || (Math.abs(panY) > 1 && (box.top + panY < top || box.bottom + panY > bottom));
+        const hide = leaving || center <= left || center >= right || box.top < top || box.bottom > bottom || box.width > right - left;
+        const dx = hide ? 0 : Math.max(left, Math.min(right - box.width, x)) - x;
+        const offset = dx ? dx / scale + "px" : "";
+        const visibility = hide ? "hidden" : "";
+        if (label.style[prop] !== offset || label.style.visibility !== visibility) {
+          changes.push({ label, prop, offset, visibility });
+        }
+      }
+      for (const { label, prop, offset, visibility } of changes) {
+        label.style[prop] = offset;
+        label.style.visibility = visibility;
+      }
+    });
+  }
+  window.addEventListener("play-language", queueMapNameFit);
   // Re-evaluate against the unshifted marker after camera moves. Never shift
   // the actual map tile or the player's path when keeping a tap target clear.
   function keepTreasureReachable() {

@@ -1318,7 +1318,9 @@
     document.querySelectorAll('.farm-gathering .meal-layout').forEach(layout=>{if(!layout.querySelector('.reserved-table'))ensureResidentPoseScene(layout);});
     syncWorldHitTargets();
     const location = s.player.x >= 17 ? "東林・溪畔採集地" : s.player.y >= 9 ? "河畔・復興計畫" : "陽光農場・祖母的田";
-    if (el("worldLocation").textContent !== location) el("worldLocation").textContent = location;
+    const locationLabel = el("worldLocation");
+    const locationSource = window.PlayLocale?.sourceText(locationLabel) ?? locationLabel.textContent;
+    if (locationSource !== location) locationLabel.textContent = location;
   }
   function paintFestivalScene(s, size, world, now) {
     world.querySelectorAll(".r63a-festival-scene").forEach((node) => node.remove());
